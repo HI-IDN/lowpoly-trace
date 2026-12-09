@@ -35,7 +35,7 @@ open the URL printed by Make. The viewer is static HTML and needs no server-side
 
 ## Licence
 
-[CC BY 4.0](LICENSE). Third-party fonts and the paper kit keep their own licences; source PDF templates are not included.
+Code: [MIT](LICENSE). Docs, papers and example data: [CC BY 4.0](LICENSE-docs). Third-party fonts and the paper kit keep their own licences; source PDF templates are not included.
 
 ## Credit
 

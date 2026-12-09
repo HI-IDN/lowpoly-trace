@@ -7,7 +7,7 @@ name = "lowpoly-pdf2svg"
 dynamic = ["version"]
 description = "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
 readme = "README.md"
-license = "CC-BY-4.0"
+license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Helga Ingimundardóttir", email = "helgaingim@hi.is" }]
 requires-python = ">=3.10"
