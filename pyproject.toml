@@ -9,7 +9,7 @@ description = "Convert low poly papercraft PDF templates into Inkscape and Cricu
 readme = "README.md"
 license = "CC-BY-4.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Helga Ingimundardóttir" }]
+authors = [{ name = "Helga Ingimundardóttir", email = "helgaingim@hi.is" }]
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2.0",
