@@ -2,15 +2,27 @@
 title: "Install"
 ---
 
-Python 3.10 or newer, [Poppler](https://poppler.freedesktop.org/) (`pdftoppm`) and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (`tesseract`).
+Python 3.10 or newer, plus two programs that pip cannot install: [Poppler](https://poppler.freedesktop.org/) (`pdftoppm`, renders the PDF pages) and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (`tesseract`, reads the edge numbers).
+
+| system | command |
+|---|---|
+| Debian/Ubuntu | `sudo apt install poppler-utils tesseract-ocr` |
+| macOS (Homebrew) | `brew install poppler tesseract` |
+| Windows (winget) | `winget install oschwartz10612.Poppler UB-Mannheim.TesseractOCR` |
+
+Then install the package from a clone:
 
 ```bash
-git clone https://github.com/tungufoss/lowpoly-pdf-to-svg.git
-cd lowpoly-pdf-to-svg
-make install         # python -m pip install -r requirements.txt
+git clone https://github.com/HI-IDN/lowpoly-pdf2svg.git
+cd lowpoly-pdf2svg
+make install         # python -m pip install -e .
 ```
 
-If Poppler is not on `PATH`, pass `--pdftoppm C:\path\to\pdftoppm.exe` to the converter.
+Extras: `pip install -e ".[fold3d]"` for the folded 3D model and re-cutting (`make -f fold3d.mk install` does the same), `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`).
+
+This installs one command with a subcommand per stage; `lowpoly-pdf2svg` alone lists them, and `lowpoly-pdf2svg <stage> --help` shows the options of one stage. For example, `lowpoly-pdf2svg trace --config data/example/example.yaml` is the same as `make`. The Makefile targets keep working without installing.
+
+If a program is not on `PATH`, the converter stops with a message saying which one. Pass `--pdftoppm C:\path\to\pdftoppm.exe` for Poppler, or `--allow-no-ocr` to trace without Tesseract (edge numbers become `?`).
 
 ## For this site
 

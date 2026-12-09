@@ -100,7 +100,7 @@ example:
 	  cairosvg.svg2pdf(bytestring=s.read_text().replace('stroke=\"black\"', 'stroke=\"#7f7f7f\"', 1).encode(), write_to='data/example/example.pdf')"
 
 install:
-	$(PYTHON) -m pip install -r requirements.txt
+	$(PYTHON) -m pip install -e .
 
 clean:
 	rm -rf $(OUT)/previews $(OUT)/$(PROJECT).svg $(OUT)/$(PROJECT)-export.svg $(OUT)/$(PROJECT)-labels.csv $(OUT)/edge-numbers.csv $(OUT)/number-misreads.csv $(OUT)/README.md $(OUT)/pieces $(OUT)/cache $(OUT)/review.png $(OUT)/check-page.json output/$(PROJECT)
