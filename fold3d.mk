@@ -13,7 +13,7 @@
 #   make -f fold3d.mk headfit  fit the folded mask to a head (YAML `fit:`, HEAD=child|female|male
 #                              overrides it): head-fit.json with the scale, head-fit-views.svg and
 #                              head-fit-eyes.svg (A4, sight holes at 1:1); COMPARE=1 prints every preset
-#   make -f fold3d.mk install  extra Python dependencies (scipy, shapely, matplotlib)
+#   make -f fold3d.mk install  extra Python dependency (matplotlib)
 # Needs data/<project>/<project>.svg from a full `make` first.
 # Checkpoints after piece placement and reuses the pose on retries or geometry edits;
 # pass COLD=1 for a full rebuild. The join between colour units moves only units changed since
@@ -41,7 +41,7 @@ headfit:   # no rebuild: uses the fold3d.json there is
 	$(PYTHON) -m src.lowpoly_pdf_to_svg.headfit --config $(CONFIG) $(if $(HEAD),--head $(HEAD),) $(if $(filter 1,$(COMPARE)),--compare,)
 
 install:
-	$(PYTHON) -m pip install -r requirements-fold3d.txt
+	$(PYTHON) -m pip install -e ".[fold3d]"
 
 view:   # no rebuild: run `make -f fold3d.mk` first
 	@echo "Open http://127.0.0.1:$(PORT)/$(VIEWER_PATH)?json=/data/$(PROJECT)/fold3d.json&svg=/data/$(PROJECT)/$(PROJECT).svg"
