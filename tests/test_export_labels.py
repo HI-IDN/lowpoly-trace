@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from src.lowpoly_pdf_to_svg.export import Edge, GluePairs, LabelAlphabet, ExportWriter, Materials, SVG
+from lowpoly_pdf_to_svg.export import Edge, GluePairs, LabelAlphabet, ExportWriter, Materials, SVG
 
 
 def edge(number, piece, partner):

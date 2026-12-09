@@ -27,6 +27,10 @@
 #   make clean      remove generated files (keeps the PDF and YAML)
 
 PYTHON  ?= python3
+# Run from a clone without installing: put src/ on the import path (an install with
+# `make install` works the same way).
+PATHSEP := $(if $(filter Windows_NT,$(OS)),;,:)
+export PYTHONPATH := $(CURDIR)/src$(if $(PYTHONPATH),$(PATHSEP)$(PYTHONPATH))
 # The public repository ships a synthetic example; a real model lives in its own folder (or
 # repository) and is passed in, e.g. make CONFIG=/path/to/data/<model>/<model>.yaml
 CONFIG  ?= data/example/example.yaml
@@ -34,7 +38,7 @@ PROJECT ?= $(basename $(notdir $(CONFIG)))
 OUT     ?= $(patsubst %/,%,$(dir $(CONFIG)))
 DPI     ?= 180
 SOURCES := $(filter-out %/export.py %/fold3d.py,$(wildcard src/lowpoly_pdf_to_svg/*.py))
-CONVERT  = $(PYTHON) -m src.lowpoly_pdf_to_svg --config $(CONFIG) --output $(OUT) --dpi $(DPI)
+CONVERT  = $(PYTHON) -m lowpoly_pdf_to_svg --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
 .PHONY: all page redo piece number fix export export-check assembly segment partition example install clean
 
@@ -54,41 +58,41 @@ redo:
 piece:
 	@test -n "$(PIECE)" || { echo "usage: make piece PIECE=piece-05-08"; exit 2; }
 	@test -f $(OUT)/$(PROJECT).svg || { echo "run make first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.piece --config $(CONFIG) $(PIECE)
+	$(PYTHON) -m lowpoly_pdf_to_svg.piece --config $(CONFIG) $(PIECE)
 
 number:
 	@test -n "$(NUMBER)" || { echo "usage: make number NUMBER=20"; exit 2; }
 	@test -f $(OUT)/$(PROJECT).svg || { echo "run make first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.piece --config $(CONFIG) --number $(NUMBER)
+	$(PYTHON) -m lowpoly_pdf_to_svg.piece --config $(CONFIG) --number $(NUMBER)
 
 fix:
 	@test -f $(OUT)/number-misreads.csv || { echo "run make first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.fixer --config $(CONFIG) --dpi $(DPI)
+	$(PYTHON) -m lowpoly_pdf_to_svg.fixer --config $(CONFIG) --dpi $(DPI)
 
 export: $(OUT)/$(PROJECT)-export.svg
 
 $(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_pdf_to_svg/export.py src/lowpoly_pdf_to_svg/retab.py src/lowpoly_pdf_to_svg/assembly.py
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.export --config $(CONFIG) --output $(OUT)
+	$(PYTHON) -m lowpoly_pdf_to_svg.export --config $(CONFIG) --output $(OUT)
 
 assembly:
 	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.assembly --fold3d $(OUT)/fold3d.json
+	$(PYTHON) -m lowpoly_pdf_to_svg.assembly --fold3d $(OUT)/fold3d.json
 
 SEGMENT ?= $(if $(MATERIAL),$(MATERIAL),segment)
 segment:
 	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.segment --fold3d $(OUT)/fold3d.json --name $(SEGMENT) \
+	$(PYTHON) -m lowpoly_pdf_to_svg.segment --fold3d $(OUT)/fold3d.json --name $(SEGMENT) \
 	  $(if $(PIECES),--pieces $(PIECES),) $(if $(MATERIAL),--material $(MATERIAL),) $(if $(RESTARTS),--restarts $(RESTARTS),)
 
 partition:
 	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.partition --fold3d $(OUT)/fold3d.json --name $(SEGMENT)-partition \
+	$(PYTHON) -m lowpoly_pdf_to_svg.partition --fold3d $(OUT)/fold3d.json --name $(SEGMENT)-partition \
 	  $(if $(PIECES),--pieces $(PIECES),) $(if $(MATERIAL),--material $(MATERIAL),) \
 	  $(if $(RESTARTS),--restarts $(RESTARTS),) $(if $(SOLVER),--solver $(SOLVER),)
 
 export-check:
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.export --config fixtures/export/sample.yaml --svg fixtures/export/sample-review.svg
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.export --check fixtures/export/sample-export.svg
+	$(PYTHON) -m lowpoly_pdf_to_svg.export --config fixtures/export/sample.yaml --svg fixtures/export/sample-review.svg
+	$(PYTHON) -m lowpoly_pdf_to_svg.export --check fixtures/export/sample-export.svg
 	git diff --exit-code -- fixtures/export
 
 # A synthetic template with exact ground truth: one A4 page, cut lines grey like the real

@@ -4,7 +4,7 @@ title: "Reference"
 
 ## Command line
 
-`python -m src.lowpoly_pdf_to_svg [options]`
+`python -m lowpoly_pdf_to_svg [options]`
 
 | Option | Default | Description |
 |---|---|---|
@@ -128,7 +128,7 @@ that fold to within 2 mm of mirrored, against all tied pairs.
 
 ## Head fit {#head-fit}
 
-`make -f fold3d.mk headfit` (or `python -m src.lowpoly_pdf_to_svg.headfit --config …`) puts a
+`make -f fold3d.mk headfit` (or `python -m lowpoly_pdf_to_svg.headfit --config …`) puts a
 real head shape inside the folded model (`fold3d.json`): the MakeHuman base mesh (CC0) from the
 neck up, `assets/head/makehuman-head.obj`, scaled to the head's circumference above the brows
 (`scripts/make-head-mesh.py` rebuilds it from MakeHuman). By default the wearer looks out through
@@ -179,7 +179,7 @@ of them; the pupil distance only moves the pupil marks.
 
 ## 3D fold-up
 
-`make -f fold3d.mk` (or `python -m src.lowpoly_pdf_to_svg.fold3d --config …`) folds the traced
+`make -f fold3d.mk` (or `python -m lowpoly_pdf_to_svg.fold3d --config …`) folds the traced
 pieces into `data/<project>/fold3d.obj` and its tables. A cold build of a large model takes about
 half an hour, so later runs reuse earlier work. On Bowser (4 cores), a warm run that moves
 every unit takes about 4.5 minutes, and a run after a one-unit edit takes about 5 seconds.

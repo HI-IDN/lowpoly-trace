@@ -1,6 +1,6 @@
 """Export: the last step, turning the finished review SVG into a cut-ready file.
 
-    python -m src.lowpoly_pdf_to_svg.export --config data/bowser/bowser.yaml
+    python -m lowpoly_pdf_to_svg.export --config data/bowser/bowser.yaml
 
 reads data/bowser/bowser.svg and edge-numbers.csv (both as left by make, make fix and
 the piece review) and writes
