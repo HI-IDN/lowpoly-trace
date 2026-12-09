@@ -1,6 +1,6 @@
 import math
 import unittest
-from src.lowpoly_pdf_to_svg.fold3d import FlatPiece
+from lowpoly_pdf_to_svg.fold3d import FlatPiece
 
 
 class FoldCornerTests(unittest.TestCase):

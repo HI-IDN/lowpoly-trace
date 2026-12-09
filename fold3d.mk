@@ -20,6 +20,9 @@
 # the saved pose; REJOIN=1 lets it move every unit.
 
 PYTHON  ?= python3
+# src/ on the import path, so this runs from a clone without installing.
+PATHSEP := $(if $(filter Windows_NT,$(OS)),;,:)
+export PYTHONPATH := $(CURDIR)/src$(if $(PYTHONPATH),$(PATHSEP)$(PYTHONPATH))
 CONFIG  ?= data/example/example.yaml
 PROJECT ?= $(basename $(notdir $(CONFIG)))
 OUT     ?= $(patsubst %/,%,$(dir $(CONFIG)))
@@ -32,13 +35,13 @@ VIEWER_PATH ?= $(if $(wildcard $(VIEW_ROOT)/app/fold3d-viewer.html),app/fold3d-v
 fold3d: $(OUT)/fold3d.obj
 
 $(OUT)/fold3d.obj: $(OUT)/$(PROJECT).svg src/lowpoly_pdf_to_svg/fold3d.py src/lowpoly_pdf_to_svg/glueplan.py
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.fold3d --config $(CONFIG) $(if $(filter 1,$(COLD)),--cold,) $(if $(filter 1,$(REJOIN)),--rejoin,)
+	$(PYTHON) -m lowpoly_pdf_to_svg.fold3d --config $(CONFIG) $(if $(filter 1,$(COLD)),--cold,) $(if $(filter 1,$(REJOIN)),--rejoin,)
 
 plan: $(OUT)/$(PROJECT).svg
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.glueplan --config $(CONFIG)
+	$(PYTHON) -m lowpoly_pdf_to_svg.glueplan --config $(CONFIG)
 
 headfit:   # no rebuild: uses the fold3d.json there is
-	$(PYTHON) -m src.lowpoly_pdf_to_svg.headfit --config $(CONFIG) $(if $(HEAD),--head $(HEAD),) $(if $(filter 1,$(COMPARE)),--compare,)
+	$(PYTHON) -m lowpoly_pdf_to_svg.headfit --config $(CONFIG) $(if $(HEAD),--head $(HEAD),) $(if $(filter 1,$(COMPARE)),--compare,)
 
 install:
 	$(PYTHON) -m pip install -e ".[fold3d]"
