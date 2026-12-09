@@ -21,4 +21,4 @@ Code: [MIT](LICENSE). Docs, papers and example data: [CC BY 4.0](LICENSE-docs). 
 
 The Bowser papercraft mask is by Remy Del Toro (© 2017), free for personal use; this repository does not redistribute the PDF. 3D model on [Sketchfab](https://sketchfab.com/3d-models/papercraft-bowser-mask-92627b8a93c941b89dad9f6ab62a8fe9).
 
-![Bowser papercraft mask preview](assets/bowser-preview.png)
+![Our 3D reconstruction of the Bowser mask, folded from the traced pieces](assets/bowser-mask-render.png)
