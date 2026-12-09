@@ -197,6 +197,26 @@ is laid exactly onto the mirror image of the other, worst pair first, and the gl
 (`mirror snap` in the log). A flap whose sides match a tab on its twin is marked as a tab too, so twins keep the same surface
 (the traced shape is not changed).
 
+### 2D/3D correspondence (`fold3d.json`)
+
+After tracing a project SVG, `make -f fold3d.mk` also writes the viewer data:
+
+```sh
+make -f fold3d.mk CONFIG=data/<project>/<project>.yaml
+```
+
+The target writes `fold3d.obj` and `fold3d.mtl`, a PNG preview, glue and inspection CSV files,
+and `fold3d.json`. The JSON is the correspondence data for `app/fold3d-viewer.html`: each entry
+in `faces` has an `id` such as `piece-04-01/0`, its SVG piece ID, the folded OBJ vertex indices
+(`v`), and the same face corners in the SVG's flat document coordinates (`flat`, in millimetres).
+Each OBJ face is emitted in this same piece and face order. The viewer uses that shared identity to
+highlight the matching piece in both views; `glues` carries the paired edge numbers and folded gap
+status. This JSON is generated from the traced SVG and folded geometry, so regenerate it whenever
+the source SVG or fold corrections change.
+
+To inspect the correspondence locally, run `make -f fold3d.mk view` after the fold finishes and
+open the URL printed by Make. The viewer is static HTML and needs no server-side component.
+
 ### Modular glue plan
 
 The glue is planned in three stages, and `fold3d.py` folds in the same order:

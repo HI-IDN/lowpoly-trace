@@ -13,10 +13,10 @@ project:
 lang: en
 
 website:
-  title: "lowpoly-pdf-to-svg"
+  title: "lowpoly-pdf2svg"
   description: "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
-  site-url: https://tungufoss.github.io/lowpoly-pdf-to-svg/
-  repo-url: https://github.com/tungufoss/lowpoly-pdf-to-svg
+  site-url: https://hi-idn.github.io/lowpoly-pdf2svg/
+  repo-url: https://github.com/HI-IDN/lowpoly-pdf2svg
   repo-subdir: report
   repo-actions: [edit, issue]
   favicon: img/hi/favicon.svg
@@ -45,7 +45,7 @@ website:
         href: reference.qmd
     right:
       - icon: github
-        href: https://github.com/tungufoss/lowpoly-pdf-to-svg
+        href: https://github.com/HI-IDN/lowpoly-pdf2svg
         aria-label: Source on GitHub
   sidebar:
     style: floating
@@ -76,7 +76,7 @@ website:
           - reference.qmd
           - export-contract.qmd
   page-footer:
-    left: 'Bowser papercraft by [Sweets The Cat](https://sweetsthecat.itch.io/), free for personal use'
+    left: 'Bowser papercraft by Remy Del Toro (2017), free for personal use'
     right:
       - text: "quarto-hi"
         href: https://github.com/HI-IDN/quarto-hi

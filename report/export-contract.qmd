@@ -2,7 +2,7 @@
 title: "Export SVG contract"
 ---
 
-The contract between `make export` (this repository) and downstream tools such as [papercraft-nester](https://github.com/tungufoss/papercraft-nester) ([converter issue #17](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/17), [nester issue #12](https://github.com/tungufoss/papercraft-nester/issues/12)). Version **`lowpoly-export/1`**. A consumer reads only what is listed here: `data-*` attributes, element names, `d`, `x`, `y` and `transform`. Styles, `inkscape:label`, layer nesting and element order are presentation and may change without a version bump.
+The contract between `make export` (this repository) and downstream tools such as [papercraft-nester](https://github.com/tungufoss/papercraft-nester) ([converter issue #17](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/17), [nester issue #12](https://github.com/tungufoss/papercraft-nester/issues/12)). Version **`lowpoly-export/1`**. A consumer reads only what is listed here: `data-*` attributes, element names, `d`, `x`, `y` and `transform`. Styles, `inkscape:label`, layer nesting and element order are presentation and may change without a version bump.
 
 The review SVG (`<project>.svg`) is **not** covered: it is work in progress and keeps the PDF numbers. Consume only `<project>-export.svg`.
 
