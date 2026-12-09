@@ -33,6 +33,10 @@ the source SVG or fold corrections change.
 To inspect the correspondence locally, run `make -f fold3d.mk view` after the fold finishes and
 open the URL printed by Make. The viewer is static HTML and needs no server-side component.
 
+## Licence
+
+[CC BY 4.0](LICENSE). Third-party fonts and the paper kit keep their own licences; source PDF templates are not included.
+
 ## Credit
 
 The Bowser papercraft mask is by [Sweets The Cat](https://sweetsthecat.itch.io/), free for personal use; this repository does not redistribute the PDF. 3D model on [Sketchfab](https://sketchfab.com/3d-models/papercraft-bowser-mask-92627b8a93c941b89dad9f6ab62a8fe9).
