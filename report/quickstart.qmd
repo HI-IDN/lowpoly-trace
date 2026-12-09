@@ -14,8 +14,8 @@ make report          # check the result on the Results pages
 Without `make`:
 
 ```bash
-python -m src.lowpoly_pdf_to_svg --config data/example/example.yaml
-python -m src.lowpoly_pdf_to_svg --config data/example/example.yaml --page 4 --output output/example/page-4
+python -m lowpoly_pdf_to_svg --config data/example/example.yaml
+python -m lowpoly_pdf_to_svg --config data/example/example.yaml --page 4 --output output/example/page-4
 ```
 
 Open `data/example/example.svg` in Inkscape 1.2 or newer and work through the [guide](usage.qmd).

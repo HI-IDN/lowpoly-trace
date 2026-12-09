@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from shapely.geometry import LineString, Polygon
 
-from src.lowpoly_pdf_to_svg.retab import Glue, Retabber, TabStyle
+from lowpoly_pdf_to_svg.retab import Glue, Retabber, TabStyle
 
 
 class FakeShape:

@@ -19,8 +19,8 @@ import potrace
 
 from .model import Polyline, Prediction
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.lowpoly_pdf_to_svg.skeleton import paths_from_skeleton, simplify, thin  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from lowpoly_pdf_to_svg.skeleton import paths_from_skeleton, simplify, thin  # noqa: E402
 
 
 def ink(gray: np.ndarray) -> np.ndarray:

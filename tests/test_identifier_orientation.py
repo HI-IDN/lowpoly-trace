@@ -1,5 +1,5 @@
 import unittest,xml.etree.ElementTree as E,numpy as np
-from src.lowpoly_pdf_to_svg.identifier_orientation import piece_angle,orient_identifiers
+from lowpoly_pdf_to_svg.identifier_orientation import piece_angle,orient_identifiers
 class IdentifierOrientationTest(unittest.TestCase):
  def model(self):return {'vertices':[[0,0,0],[0,10,0],[0,0,10]],'faces':[{'piece':'a','v':[0,1,2],'flat':[[0,0],[10,0],[0,10]]}]}
  def test_assembled_up_ignores_page_axes(self):self.assertAlmostEqual(piece_angle(self.model(),'a',[2,2]),90)

@@ -1,6 +1,6 @@
 import unittest
 import xml.etree.ElementTree as ET
-from src.lowpoly_pdf_to_svg.export import _inside, _place
+from lowpoly_pdf_to_svg.export import _inside, _place
 
 
 class ConcaveLabelTests(unittest.TestCase):

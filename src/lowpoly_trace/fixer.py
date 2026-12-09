@@ -1,6 +1,6 @@
 """Data for the number check page: data/<project>/check-page.json.
 
-    python -m src.lowpoly_pdf_to_svg.fixer --config data/example/example.yaml
+    python -m lowpoly_pdf_to_svg.fixer --config data/example/example.yaml
 
 One card per number that did not pair up: the PDF patch around it beside the patch
 around its partner (the suggested look-alike, or the copy it was paired with).

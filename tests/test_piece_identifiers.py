@@ -1,7 +1,7 @@
 import re
 import unittest
 import xml.etree.ElementTree as ET
-from src.lowpoly_pdf_to_svg.export import PieceNumbers, SVG
+from lowpoly_pdf_to_svg.export import PieceNumbers, SVG
 
 
 class PieceIdentifierTests(unittest.TestCase):
