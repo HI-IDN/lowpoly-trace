@@ -231,18 +231,18 @@ Three rules shape it.
    each one marks. The person judges a pair, not an isolated digit.
 3. **Keep every answer as data.** Corrections are plain CSV files kept in git. They make builds
    reproducible, they train the reader, and they form the record of human effort that research
-   question 3 needs ([#9](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/9)).
+   question 3 needs ([#9](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9)).
 
 ## Research use
 
 The pipeline is the system evaluated in papers 2 and 3. Paper 1 benchmarks existing methods
 only.
 
-* **Joint reasoning** ([#8](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/8)). Each
+* **Joint reasoning** ([#8](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/8)). Each
   repair source can be switched off: pair-up during reading, look-alike fixes, mirror twins,
   self-checks and the 3D hint. Rerunning without one measures what it adds. The ablation runs
   have not been done yet.
-* **Correction effort** ([#9](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/9)). The
+* **Correction effort** ([#9](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9)). The
   corrections file records what was decided but not how long it took, and not what a
   person would have had to look at without triage. Logging time per card, and replaying the
   saved corrections on an exhaustive review order, is the next step.

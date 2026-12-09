@@ -8,7 +8,7 @@ Conversion status (2026-10-16), written by `make`. Edit the YAML, not this file.
 
 | file | what | in git |
 |---|---|---|
-| `example.pdf` | source template | no, personal use only |
+| `example.pdf` | source template | only the synthetic example; a real template stays local (personal use) |
 | `example.yaml` | pages per cardstock, fold styles, sheet size | yes |
 | `example.svg` | Inkscape review file, one row of pages per cardstock | no, traced pattern |
 | `previews/` | rendered PDF pages, the SVG's faint Source layer | no |

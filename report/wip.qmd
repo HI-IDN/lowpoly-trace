@@ -10,21 +10,21 @@ What is still open, by issue. Everything described on the other pages is merged.
 
 | issue | what | state |
 |---|---|---|
-| [#68](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/68) | wider, interwoven glue tabs that never cross a fold; merge needlessly small pieces | generated tabs and flaps merged; merging small pieces not started; Bowser still cut with the PDF's tabs |
-| [#37](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/37) | modular glue: per-cardstock units, then joins between colours | plan and fold merged; review-server hook and viewer steps open |
-| [#35](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/35) | prebuilt same-cardstock components for a fast re-glue | merged; measured cold vs warm comparison still to run |
-| [#34](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/34) | rebuild only the pages a review edit touched | merged; one-piece edit check outstanding |
-| [#31](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/31) | folds still bent the wrong way | a few remain (counted in the viewer header) |
-| [#28](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/28) | export follow-ups and a real Design Space test | Bowser green is cut and assembled; the label audit over the whole model is pending |
+| [#68](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/68) | wider, interwoven glue tabs that never cross a fold; merge needlessly small pieces | generated tabs and flaps merged; merging small pieces not started; Bowser still cut with the PDF's tabs |
+| [#37](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/37) | modular glue: per-cardstock units, then joins between colours | plan and fold merged; review-server hook and viewer steps open |
+| [#35](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/35) | prebuilt same-cardstock components for a fast re-glue | merged; measured cold vs warm comparison still to run |
+| [#34](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/34) | rebuild only the pages a review edit touched | merged; one-piece edit check outstanding |
+| [#31](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/31) | folds still bent the wrong way | a few remain (counted in the viewer header) |
+| [#28](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/28) | export follow-ups and a real Design Space test | Bowser green is cut and assembled; the label audit over the whole model is pending |
 
 ## Research issues
 
 | issue | what | state |
 |---|---|---|
-| [#11](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/11) | benchmark corpus with ground truth | synthetic templates in [Benchmark](benchmark.qmd); real templates to come |
-| [#7](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/7) | RQ1: reconstruction against a gold set and baselines | baselines A to C and metrics F1 to F5 run in [Benchmark](benchmark.qmd) |
-| [#10](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/10) | RQ4: do digital metrics predict physical assembly? | metric correlations in [Benchmark](benchmark.qmd); 3D closure in [3D fold-up](fold3d.qmd); no physical test yet |
-| [#8](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/8) | RQ2: ablation of joint geometry, text and topology | not started |
-| [#9](https://github.com/tungufoss/lowpoly-pdf-to-svg/issues/9) | RQ3: correction effort, guided vs exhaustive review | not started; corrections are logged |
+| [#11](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/11) | benchmark corpus with ground truth | synthetic templates in [Benchmark](benchmark.qmd); real templates to come |
+| [#7](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/7) | RQ1: reconstruction against a gold set and baselines | baselines A to C and metrics F1 to F5 run in [Benchmark](benchmark.qmd) |
+| [#10](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/10) | RQ4: do digital metrics predict physical assembly? | metric correlations in [Benchmark](benchmark.qmd); 3D closure in [3D fold-up](fold3d.qmd); no physical test yet |
+| [#8](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/8) | RQ2: ablation of joint geometry, text and topology | not started |
+| [#9](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9) | RQ3: correction effort, guided vs exhaustive review | not started; corrections are logged |
 
 The paper 1 manuscript lives in `paper/` (`make paper`) and is not published on this site.

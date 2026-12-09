@@ -202,7 +202,7 @@ class EdgeTable:
                  "Edit the YAML, not this file.", "",
                  "## Files", "",
                  "| file | what | in git |", "|---|---|---|",
-                 f"| `{project}.pdf` | source template | no, personal use only |",
+                 f"| `{project}.pdf` | source template | only the synthetic example; a real template stays local (personal use) |",
                  f"| `{project}.yaml` | pages per cardstock, fold styles, sheet size | yes |",
                  f"| `{project}.svg` | Inkscape review file, one row of pages per cardstock | no, traced pattern |",
                  "| `previews/` | rendered PDF pages, the SVG's faint Source layer | no |",

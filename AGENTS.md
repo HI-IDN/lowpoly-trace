@@ -2,11 +2,11 @@
 
 ## Project Structure & Workflow
 
-This project converts paper craft PDFs into Cricut-ready SVGs. The public repository ships a synthetic example model in `data/example/` (from `bench/synth.py`); real templates live in their own folder or private repository and are passed in with `CONFIG=`. The planned workflow converts PDF pages to SVG, associates each paper piece with a cardstock color, and nests pieces to reduce waste on available 12 × 12 inch or A4 sheets. Each movable item group keeps its operations together: solid cut paths, dashed fold paths for Cricut scoring, and number labels drawn with Cricut pen. The cardstock color is an attribute of the item group, allowing groups made from the same material to be packed together. Keep source PDFs separate from generated SVGs and document directories added as the project grows.
+This project converts paper craft PDFs into Cricut-ready SVGs. The public repository ships a synthetic example model in `data/example/` (from `bench/synth.py`); real templates live in their own folder or private repository and are passed in with `CONFIG=`. The pipeline converts PDF pages to SVG, associates each paper piece with a cardstock color, and exports labelled pieces for nesting (done downstream by papercraft-nester) on 12 × 12 inch or A4 sheets. Each movable item group keeps its operations together: solid cut paths, dashed fold paths for Cricut scoring, and number labels drawn with Cricut pen. The cardstock color is an attribute of the item group, allowing groups made from the same material to be packed together. Keep source PDFs separate from generated SVGs and document directories added as the project grows.
 
 ## Build, Test, and Development
 
-`make` converts every page in `data/example/example.yaml` into one Inkscape review file, `data/example/example.svg` (`make CONFIG=<path>/<model>.yaml` for another model, absolute paths included); each model keeps its PDF, YAML, SVG, edge table and status `README.md` together in `data/<project>/`. `make page PAGE=4` converts a single page into `output/` for quick checks. The Python package in `src/lowpoly_pdf_to_svg/` keeps each stage (manifest, render, detect, model, SVG writer) in its own module. Preserve source PDFs and make SVGs reproducible. Start by checking a small input.
+`make` converts every page in `data/example/example.yaml` into one Inkscape review file, `data/example/example.svg` (`make CONFIG=<path>/<model>.yaml` for another model, absolute paths included); each model keeps its PDF, YAML, SVG, edge table and status `README.md` together in `data/<project>/`. `make page PAGE=4` converts a single page into `output/` for quick checks. The Python package `lowpoly_pdf_to_svg` (in `src/`, packaged by `pyproject.toml`) keeps each stage (manifest, render, detect, OCR, model, SVG writer, export, 3D fold-up) in its own module. `make install` runs `pip install -e .` and installs one command, `lowpoly-pdf2svg <stage>`; the Makefiles also work without installing (they put `src/` on `PYTHONPATH`). Poppler (`pdftoppm`) and Tesseract come from the OS. Preserve source PDFs and make SVGs reproducible. Start by checking a small input.
 
 ## Coding and Naming
 
@@ -14,11 +14,15 @@ Use descriptive lowercase kebab-case filenames, such as example-page-01.svg. Kee
 
 ## Quality Checks
 
-There is no automated test suite yet. Check that each SVG opens, has correct physical dimensions, and preserves the source artwork. Confirm each item remains a single movable group with distinct cut, dashed score, and pen-label operations; its number labels match the intended folds or piece; and its cardstock color is retained. Check that same-color groups fit the selected sheet without overlap or clipping, and compare the result with the PDF before cutting.
+Run `python -m pytest` (Python tests in `tests/`), `node tests/<name>.cjs` (viewer tests) and `make export-check` (export contract fixture); the Tests workflow runs all of these plus `make` on the synthetic example on every push and pull request. Beyond that, check that each SVG opens, has correct physical dimensions, and preserves the source artwork. Confirm each item remains a single movable group with distinct cut, dashed score, and pen-label operations; its number labels match the intended folds or piece; and its cardstock color is retained. Check that same-color groups fit the selected sheet without overlap or clipping, and compare the result with the PDF before cutting.
 
 ## Commits and Pull Requests
 
-No commit convention or pull request template is established. Use short imperative subjects, such as Add PDF to SVG conversion. Pull requests should describe the workflow stage changed, affected files, validation performed, and include an SVG or nesting preview when useful.
+No pull request template is established. Use short imperative subjects, such as Add PDF to SVG conversion. Pull requests should describe the workflow stage changed, affected files, validation performed, and include an SVG or nesting preview when useful.
+
+## Licences
+
+Code is MIT (`LICENSE`); docs, papers and example data are CC BY 4.0 (`LICENSE-docs`). Never commit a real template's PDF, page scans or traced pattern: they are the designer's, free for personal use only.
 
 ## Configuration and Safety
 
