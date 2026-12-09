@@ -20,15 +20,15 @@ class PieceIdentifierTests(unittest.TestCase):
         self.assertEqual([numbers.frames[p] for p in ids],
                          ['circle', 'square', 'triangle', 'circle', 'square'])
 
-    def test_unpaired_identifier_is_alphanumeric_inside_triangle(self):
+    def test_unpaired_identifier_is_plain_number_inside_triangle(self):
         pid = 'piece-01-01'
         piece = ET.Element(f'{{{SVG}}}g', {'id': pid})
         draw = ET.SubElement(piece, f'{{{SVG}}}g', {'data-operation': 'draw'})
         PieceNumbers([pid]).add(piece, [(0, 0), (100, 0), (100, 70), (0, 70)])
         text = draw.find(f'{{{SVG}}}text')
-        self.assertEqual(text.text, 'A1')
+        self.assertEqual(text.text, '1')
         path = next(p for p in draw.iter(f'{{{SVG}}}path') if p.get('data-mark') == 'triangle')
-        self.assertEqual(path.get('data-piece-number'), 'A1')
+        self.assertEqual(path.get('data-piece-number'), '1')
         coords = [tuple(map(float, match)) for match in re.findall(r'([-\d.]+),([-\d.]+)', path.get('d'))]
         self.assertEqual(coords[0], coords[-1])
         self.assertEqual(len(coords), 4)

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lowpoly-pdf2svg"
+dynamic = ["version"]
+description = "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Helga Ingimundardóttir", email = "helgaingim@hi.is" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.0",
+    "opencv-python-headless>=4.9",
+    "Pillow>=10.0",
+    "pypdf>=5.0",
+    "PyYAML>=6.0",
+    "pytesseract>=0.3.10",
+    "scipy>=1.11",
+    "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+fold3d = ["matplotlib>=3.8"]
+bench = ["potracer>=0.0.4", "cairosvg>=2.7"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+lowpoly-pdf2svg = "lowpoly_pdf_to_svg.cli:main"
+
+[project.urls]
+Documentation = "https://hi-idn.github.io/lowpoly-pdf2svg/"
+
+[tool.setuptools.dynamic]
+version = { attr = "lowpoly_pdf_to_svg.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
