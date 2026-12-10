@@ -20,6 +20,7 @@
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
+#   make toad       the same for the shipped toad mask (bench/toad/toad.obj), with mirror twins
 #   make reproduce  everything that can be shared, from a clean clone: example and bench
 #   make clean      remove generated files (keeps the PDF and YAML)
 
@@ -102,6 +103,16 @@ obj:
 	$(MAKE) CONFIG=data/$(NAME)/$(NAME).yaml
 	@if [ -d data/$(NAME)-flawed ]; then $(MAKE) CONFIG=data/$(NAME)-flawed/$(NAME)-flawed.yaml && \
 	  $(PYTHON) -m bench.numbers --data data --model $(NAME) --bench /dev/null --out data/$(NAME)-flawed/numbers.tex; fi
+
+# The shipped toad mask (bench/toad/toad.obj + toad.mtl, 256 faces, mirror-symmetric, five materials of
+# four colours, two eye openings): its template with mirror twins and a flawed copy, traced and
+# scored like `make obj`, in bench/toad/ and bench/toad-flawed/. 363 mm tall, the size of a worn mask.
+.PHONY: toad
+toad:
+	$(PYTHON) -m bench.objtemplate --obj bench/toad/toad.obj --name toad --size-mm 363 --mirror --faults "$(FAULTS)" --out bench
+	$(MAKE) CONFIG=bench/toad/toad.yaml
+	@if [ -d bench/toad-flawed ]; then $(MAKE) CONFIG=bench/toad-flawed/toad-flawed.yaml && \
+	  $(PYTHON) -m bench.numbers --data bench --model toad --bench /dev/null --out bench/toad-flawed/numbers.tex; fi
 
 # Everything that can be shared, in order (the paper's Bowser numbers come from data that cannot
 # be shared). Run from a tagged release after `pip install -e .[bench]`; needs Poppler, Tesseract, and R with

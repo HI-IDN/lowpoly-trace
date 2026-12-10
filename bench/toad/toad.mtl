@@ -1,0 +1,36 @@
+# Colours for toad.obj
+newmtl hat_white
+Kd 1 1 1
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl hat_underside
+Kd 1 1 1
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl spot_crimson
+Kd 0.863 0.078 0.235
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl face_peach
+Kd 0.965 0.780 0.651
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl mouth_dark
+Kd 0.231 0.078 0.094
+Ka 0 0 0
+Ks 0 0 0
+d 1
+illum 1
+

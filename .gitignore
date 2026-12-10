@@ -32,3 +32,12 @@ paper/figures/
 build/
 dist/
 *.egg-info/
+
+# make toad output: the template PDFs and traced pattern are regenerated (bench/toad/template/ is kept)
+bench/toad*/*.pdf
+bench/toad*/*.svg
+bench/toad*/*.png
+bench/toad*/previews/
+bench/toad*/pieces/
+bench/toad*/cache/
+bench/toad*/check-page.json

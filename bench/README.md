@@ -72,6 +72,16 @@ Example, a 20-face icosahedron in two colours: 36 of 36 numbers pair on the clea
 number faults are reported on the flawed one, none fixed without asking. Keep models you may
 not share out of the repository.
 
+`make toad` runs the same on the shipped toad mask, `bench/toad/toad.obj` with `toad.mtl`: a low
+poly mushroom-head mask, 256 faces, mirror-symmetric, five materials of four colours (hat top and
+underside both white) and two eye openings, 363 mm tall. It is cut with `--mirror`, so the reader's
+mirror check has real twins to compare; output goes to `bench/toad/` and `bench/toad-flawed/`.
+`bench/toad/template/` is the same model's printed
+template from another unfolder (scripts/unfold.py in the papercraft results repo: black lines,
+dashed mountain and dotted valley folds, hatched tabs, 17 A4 pages, one card colour per page,
+`pages.json` lists the pages and cards), kept as a second, independently made template of the
+same model. All toad files are CC BY 4.0 like the other example data.
+
 ## Known limits
 
 - Ground truth is synthetic: convex solids, triangles only, one fold style per template,
