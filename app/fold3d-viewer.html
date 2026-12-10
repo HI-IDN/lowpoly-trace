@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folded Model Viewer</title>
+<!-- The glued model from fold3d.py beside the traced pattern. Click a face in 3D to find it on the
+     pattern, or a face on the pattern to find it in 3D. Data: fold3d.json (fold3d.py) and the
+     review SVG; pass ?json=…&svg=… to load another model. The Labels switch shows the Cricut labels
+     and piece numbers from <p>-export.svg next to the SVG (or ?export=…). Needs http (make -f fold3d.mk view). -->
+<style>
+  :root {
+    --bg: #f7f6f3; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #dddbd5;
+    --pick: #1f6feb; --open: #d1242f; --wrong: #e8890c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151514; --panel: #1f1f1d; --ink: #ecebe7; --muted: #a09e98; --line: #34332f;
+      --pick: #58a6ff; --open: #ff6b6b; --wrong: #f2a33a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151514; --panel: #1f1f1d; --ink: #ecebe7; --muted: #a09e98; --line: #34332f;
+    --pick: #58a6ff; --open: #ff6b6b; --wrong: #f2a33a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-rows: auto auto 1fr auto; }
+  body > header { grid-row: 1; } body > main { grid-row: 3; } body > footer { grid-row: 4; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 10px 16px;
+    border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; }
+  header button { font: inherit; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--panel); color: var(--ink); cursor: pointer; }
+  header button:hover, #face-menu button:hover { background: color-mix(in srgb, var(--pick) 12%, var(--panel)); }
+  header .stats { color: var(--muted); }
+  header label { color: var(--muted); user-select: none; }
+  .tint-control { display: inline-flex; align-items: center; gap: 7px; }
+  .tint-control input { width: 105px; padding: 0; }
+  #tab-rebuild-progress { width: 150px; height: 12px; accent-color: var(--pick); vertical-align: middle; }
+  main { display: grid; grid-template-columns: var(--left, 1fr) 10px minmax(0, 1fr); min-height: 0; }
+  #split { position: relative; cursor: col-resize; background: var(--line); touch-action: none; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: 6px; z-index: 5; }
+  #split button { width: 18px; height: 28px; padding: 0; font-size: 11px; line-height: 1; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } #split { display: none; } }
+  .pane { position: relative; min-height: 0; min-width: 0; overflow: hidden; border-right: 1px solid var(--line); }
+  #three canvas { display: block; width: 100%; height: 100%; }
+  #orbit-pad { position: absolute; left: 10px; top: 10px; z-index: 2; display: grid;
+    grid-template: 34px 34px / 34px 34px 34px; gap: 2px; }
+  #orbit-pad { top: auto; bottom: 8px; }
+  #orbit-pad button { border: 1px solid var(--line); border-radius: 5px; background: color-mix(in srgb, var(--panel) 88%, transparent);
+    color: var(--ink); font: 18px/1 system-ui, sans-serif; cursor: pointer; }
+  #orbit-pad button:hover { background: var(--panel); }
+  #pair-bar, #build-bar { grid-row: 2; display: flex; flex-wrap: wrap;
+    align-items: center; gap: 6px 8px; padding: 6px 16px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--ink); }
+  #pair-bar[hidden], #build-bar[hidden] { display: none; }
+  #build-bar button { min-width: 2.6em; }
+  #pair-bar button, #build-bar button { font: inherit; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--panel); color: var(--ink); cursor: pointer; }
+  #pair-label, #build-label { flex: 1 1 200px; }
+  #build-label b { font-variant-numeric: tabular-nums; }
+  #face-menu { position: fixed; z-index: 10; min-width: 180px; padding: 5px; border: 1px solid var(--line);
+    border-radius: 7px; background: var(--panel); box-shadow: 0 4px 16px #0004; }
+  #face-menu[hidden] { display: none; }
+  #face-menu button { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 4px;
+    background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+  #piece-editor { position: absolute; inset: 0; z-index: 20; display: grid; place-items: stretch;
+    background: var(--panel); }
+  #piece-editor[hidden] { display: none; }
+  #piece-editor-card { width: 100%; height: 100%; display: grid;
+    grid-template-rows: auto auto 1fr; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 0; overflow: hidden; }
+  #piece-editor-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px;
+    border-bottom: 1px solid var(--line); }
+  #piece-editor-head h2 { margin: 0; font-size: 16px; }
+  #piece-editor-help { margin: 0; padding: 6px 14px; font-size: 12px; color: var(--muted); }
+  #piece-editor-frame { width: 100%; height: 100%; border: 0; background: var(--bg); }
+  #pattern { background: #e8efff; cursor: grab; touch-action: none; }
+  #pattern.dragging { cursor: grabbing; }
+  #pattern svg { width: 100%; height: 100%; display: block; }
+  .hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--muted);
+    background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 2px 6px; border-radius: 4px;
+    pointer-events: none; }
+  /* A fixed light-grey backdrop in both themes, so black cardstock stays visible in dark mode. */
+  #three { background: #d4d8de; }
+  #three .hint { left: 122px; right: 8px; font-size: 11px; color: #4d4c48; background: #d4d8decc; }
+  #pattern .hint { color: #6b6a66; background: #e8efffcc; }
+  /* After a find: just the pieces found, each cut from its page scan, side by side. */
+  #found { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-rows: auto 1fr;
+    background: #e8efff; color: #1d1d1b; cursor: default; }
+  #found[hidden] { display: none; }
+  #found-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; }
+  #found-head button { font: inherit; padding: 2px 8px; border: 1px solid #c9c7c0; border-radius: 5px;
+    background: #fff; color: #1d1d1b; cursor: pointer; }
+  #found-crops { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 0 8px 8px; min-height: 0; }
+  #found-crops figure { margin: 0; display: grid; grid-template-rows: auto 1fr; min-height: 0; min-width: 0;
+    background: #fff; border: 1px solid #c9c7c0; border-radius: 6px; overflow: hidden; }
+  #found-crops figcaption { padding: 3px 8px; font-size: 12px; color: #4d4c48; }
+  #found-crops polygon[data-face] { cursor: pointer; }
+  footer { border-top: 1px solid var(--line); background: var(--panel); padding: 10px 16px; min-height: 64px;
+    max-height: 30vh; overflow: auto; }
+  footer h2 { font-size: 14px; margin: 0 0 4px; }
+  footer .note { color: var(--muted); }
+  footer ul { margin: 4px 0 0; padding-left: 18px; columns: 2 260px; }
+  .open { color: var(--open); } .wrong { color: var(--wrong); }
+  #error { color: var(--open); padding: 16px; }
+  #controls-toggle { display: none; }
+  /* Phones: the model gets the screen. The header keeps the title, Overview and find; the rest
+     folds away behind Controls, the 3D model takes most of the height and the hints go. */
+  @media (max-width: 760px) {
+    html, body { height: 100dvh; overflow: hidden; }
+    header { gap: 6px 10px; padding: 8px 12px; max-height: 60dvh; overflow: auto; }
+    header .stats#stats { flex-basis: 100%; font-size: 12px; }
+    header button, header select, header input[type="search"] { min-height: 32px; }
+    #controls-toggle { display: inline-block; margin-left: auto; }
+    header:not(.expanded) > :not(h1, #stats, #fit-view, #build-open, #find, #controls-toggle) { display: none; }
+    #build-bar { padding: 6px 12px; gap: 6px; }
+    #build-bar button { min-height: 40px; min-width: 44px; font-size: 16px; }
+    #build-label { flex-basis: 100%; order: -1; font-size: 13px; }
+    header label, #inspection-legend { flex-basis: 100%; }
+    #inspection-list { max-width: 100% !important; width: 100%; }
+    /* 16px keeps iOS Safari from zooming the page when the box takes focus. */
+    #find-text { width: 8.5em; font-size: 16px; padding: 2px 6px; }
+    main { grid-template-rows: 3fr 2fr; }
+    .pane { border-right: 0; border-bottom: 1px solid var(--line); }
+    .hint, #orbit-pad { display: none; }
+    /* The face details shrink to their heading line; tap it to open the glue list. */
+    footer { min-height: 0; max-height: 40dvh; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    footer h2 { font-size: 13px; margin: 0; }
+    footer h2::after { content: " ▸"; color: var(--muted); }
+    footer.expanded h2::after { content: " ▾"; }
+    footer:not(.expanded) > :not(h2) { display: none; }
+    footer:not(.expanded):not(:has(h2)) > .note { display: inline; }
+    footer ul { columns: 1; margin-top: 2px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1 id="title">Folded model</h1>
+  <span class="stats" id="stats"></span>
+  <button id="fit-view" type="button">Overview</button>
+  <button id="build-open" type="button" hidden title="Build the model piece by piece in glue order: far from the neck first, twins together">Assemble</button>
+  <form id="find" role="search"><input id="find-text" type="search" size="14" placeholder="find 477, 2T, or 11-02"
+    aria-label="Find a glue number, Cricut label, or piece" title="A Cricut label or glue number finds its paired pieces; a piece id shows that piece and its twin"></form>
+  <button id="controls-toggle" type="button" aria-expanded="false">Controls</button>
+  <button id="pair-walk" type="button" title="Step through the mirror pairs, those needing the most work first">Mirror pairs</button>
+  <label>Issues <select id="inspection-list" aria-label="Needs inspection" style="max-width:38em"><option value="">Choose an issue…</option></select></label>
+  <label><input id="show-confirmed" type="checkbox">Show confirmed</label>
+  <span id="inspection-legend" style="font-size:0.85em"><span style="color:#ff8585">● Error: confirmed conflict</span> · <span style="color:#ffd166">● Needs checking: uncertain</span> · <span style="color:#8bdd9b">● Confirmed: accepted</span> · Blue marks show the affected geometry</span>
+  <label>Cardstock <select id="material-filter" aria-label="Show cardstock material"><option value="">All materials</option></select></label>
+  <label>3D numbers <select id="number-label-view" aria-label="3D number labels">
+    <option value="glue">Inside markers (Labels switch)</option><option value="cricut">Cricut labels on the faces</option><option value="ocr">OCR numbers on the faces</option>
+  </select></label>
+  <button id="save-tabs" type="button" disabled title="Mark a face as a tab to enable this">Save tab marks &amp; re-glue</button>
+  <progress id="tab-rebuild-progress" aria-label="Re-glue progress" hidden></progress>
+  <button id="recut-run" type="button" hidden title="Cut the pieces marked for recut again on fresh sheets (make recut) and open the Cricut upload">Make recut</button>
+  <label class="tint-control">Cardstock tint <input type="range" id="cardstock-tint" min="0" max="100" value="55" aria-label="Cardstock tint intensity"><span id="cardstock-tint-value">55%</span></label>
+  <span class="stats" id="viewer-status" aria-live="polite">Right-click a face to edit it or mark it as a tab.</span>
+  <label title="PDF: the numbers read from the template. Cricut: the short labels and piece numbers the pen draws (from the export)">Labels
+    <select id="label-mode" aria-label="Which labels to show"><option value="pdf">PDF numbers</option><option value="cricut">Cricut labels</option></select></label>
+  <label><input type="checkbox" id="show-scans" checked> page scans</label>
+  <label><input type="checkbox" id="show-open" checked> <span class="open">open glues</span></label>
+  <label><input type="checkbox" id="show-wrong" checked> <span class="wrong">folds bent the wrong way</span></label>
+  <label id="head-switch" hidden title="The head the mask is sized for (make headfit): MakeHuman base mesh, CC0"><input type="checkbox" id="show-head" checked> head</label>
+</header>
+<div id="pair-bar" role="toolbar" aria-label="Mirror pairs" hidden>
+  <button type="button" data-step="-1" title="Previous pair (B)">◀ Back</button>
+  <span id="pair-label"></span>
+  <button type="button" data-step="1" title="Next pair (N)">Next ▶</button>
+  <button type="button" id="pair-edit">Edit pair…</button>
+  <button type="button" id="pair-close" aria-label="Stop stepping through pairs">✕</button>
+</div>
+<div id="build-bar" role="toolbar" aria-label="Assembly steps" hidden>
+  <button type="button" data-build="first" aria-label="First step" title="First step (Home)">⏮</button>
+  <button type="button" data-build="-1" aria-label="Previous piece" title="Previous piece (B)">◀</button>
+  <button type="button" id="build-play" aria-label="Play" title="Play: add the pieces one by one (space)">▶ Play</button>
+  <button type="button" data-build="1" aria-label="Next piece" title="Next piece (N)">▶</button>
+  <button type="button" data-build="last" aria-label="Last step" title="Last step (End)">⏭</button>
+  <span id="build-label" aria-live="polite"></span>
+  <button type="button" id="build-close" aria-label="Stop assembling">✕</button>
+</div>
+<main>
+  <div class="pane" id="three">
+    <div id="orbit-pad" aria-label="Rotate model">
+      <span></span><button type="button" data-turn="up" aria-label="Rotate up" title="Rotate up">↑</button><span></span>
+      <button type="button" data-turn="left" aria-label="Rotate left" title="Rotate left">←</button>
+      <button type="button" data-turn="down" aria-label="Rotate down" title="Rotate down">↓</button>
+      <button type="button" data-turn="right" aria-label="Rotate right" title="Rotate right">→</button>
+    </div>
+    <div class="hint">drag to turn · right-drag to pan · scroll to zoom · arrow keys rotate · Shift + arrows pan · click a face</div>
+  </div>
+  <div id="split" role="separator" aria-orientation="vertical" title="Drag to move the split between the 3D model and the pattern">
+    <button type="button" data-collapse="three" title="Hide the 3D model (pattern and piece editor full width)">◀</button>
+    <button type="button" data-collapse="even" title="Split evenly">⇔</button>
+    <button type="button" data-collapse="pattern" title="Hide the pattern (3D model full width)">▶</button>
+  </div>
+  <div class="pane" id="pattern"><div class="hint">drag to pan · scroll to zoom · click a face</div>
+    <section id="found" aria-label="Pieces found" hidden>
+      <div id="found-head"><span id="found-label"></span><button id="found-close" type="button">Show all pages</button></div>
+      <div id="found-crops"></div>
+    </section>
+    <section id="piece-editor" role="dialog" aria-modal="false" aria-labelledby="piece-editor-title" hidden>
+      <div id="piece-editor-card">
+        <div id="piece-editor-head"><h2 id="piece-editor-title">Edit piece</h2><button id="close-piece-editor" type="button">Close</button></div>
+        <p id="piece-editor-help">Edit the fold lines or corners, then choose Save and close. If this stays blank, start Piece Review with <code>make review MODEL=&lt;model&gt;</code>.</p>
+        <iframe id="piece-editor-frame" title="Piece Review editor"></iframe>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="info"><span class="note">Click a face in either view.</span></footer>
+<div id="face-menu" role="menu" hidden>
+  <button type="button" data-edit role="menuitem">Edit piece in Piece Review…</button>
+  <button type="button" data-tab="true" role="menuitem">Mark as tab · show white</button>
+  <button type="button" data-tab="false" role="menuitem">Mark as surface</button>
+  <button type="button" data-tab="auto" role="menuitem">Use automatic mark</button>
+  <button type="button" data-recut role="menuitem">Recut this piece</button>
+</div>
+
+<script type="module">
+// On a phone the header controls fold away behind one button.
+{
+  const header = document.querySelector("header"), toggle = document.getElementById("controls-toggle");
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-expanded", String(header.classList.toggle("expanded")));
+  });
+  const info = document.getElementById("info");
+  info.addEventListener("click", e => { if (!e.target.closest("a, button, input, select")) info.classList.toggle("expanded"); });
+}
+// The split between the 3D model and the pattern (where the piece editor opens): drag it, or
+// collapse either side with its buttons; the place is remembered.
+{
+  const main = document.querySelector("main"), split = document.getElementById("split");
+  const place = left => {
+    main.style.setProperty("--left", left);
+    try { localStorage.setItem("fold3d-split", left); } catch (e) {}
+  };
+  try { const saved = localStorage.getItem("fold3d-split"); if (saved) main.style.setProperty("--left", saved); } catch (e) {}
+  let drag = null;
+  split.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    drag = e.pointerId; split.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  split.addEventListener("pointermove", e => {
+    if (drag === null) return;
+    const box = main.getBoundingClientRect();
+    const left = Math.max(0, Math.min(box.width - 10, e.clientX - box.left - 5));
+    place(`${(100 * left / box.width).toFixed(1)}%`);
+  });
+  split.addEventListener("pointerup", () => { drag = null; });
+  split.querySelectorAll("[data-collapse]").forEach(b => b.addEventListener("click", () =>
+    place({three: "0px", even: "1fr", pattern: "calc(100% - 10px)"}[b.dataset.collapse])));
+}
+import * as THREE from "three";
+import { TrackballControls } from "three/addons/controls/TrackballControls.js";
+
+const params = new URLSearchParams(location.search);
+// Only files from this site: the SVGs are imported into the page, so a shared link must not load them from elsewhere.
+function showError(message) {
+  const box = document.createElement("div"), code = document.createElement("code");
+  box.id = "error"; code.textContent = "make -f fold3d.mk view";
+  box.append(`Could not load the model: ${message}. Run `, code, " and open the address it prints.");
+  document.querySelector("main").replaceChildren(box);
+}
+const sameOrigin = (url, name) => {
+  if (new URL(url, location.href).origin === location.origin) return url;
+  showError(`${name} must be a file on this site`);
+  throw new Error(`${name} must be on this site`);
+};
+const PLAY_MS = 1200;   // assembly player: one step per 1.2 s
+const jsonUrl = sameOrigin(params.get("json") || "../data/example/fold3d.json", "json");
+const svgUrl = sameOrigin(params.get("svg") || "../data/example/example.svg", "svg");
+const modelName = params.get("model") || jsonUrl.match(/\/data\/([^/]+)\//)?.[1] || "";
+// The Cricut export (make export) next to the SVG, for the "Cricut labels" switch; optional.
+const exportUrl = sameOrigin(params.get("export") || (svgUrl.startsWith("/api/svg")
+  ? svgUrl.replace("/api/svg", "/api/export") : svgUrl.replace(/\.svg($|\?)/, "-export.svg$1")), "export");
+const SVGNS = "http://www.w3.org/2000/svg";
+
+class Model {
+  constructor(data) {
+    Object.assign(this, data);
+    this.facesOf = new Map();
+    this.faces.forEach((f, i) => {
+      if (!this.facesOf.has(f.piece)) this.facesOf.set(f.piece, []);
+      this.facesOf.get(f.piece).push(i);
+    });
+    this.autoTabs = this.findTabs();
+    this.tabStorageKey = `fold3d-tab-overrides:${jsonUrl}`;
+    try { this.tabOverrides = new Map(Object.entries(JSON.parse(localStorage.getItem(this.tabStorageKey) || "{}"))); }
+    catch { this.tabOverrides = new Map(); }
+    this.recut = new Set();  // piece ids marked for recut (filled by the viewer from recut.txt)
+    this.tabDirty = this.tabOverrides.size > 0;
+  }
+  gluesOf(piece) { return this.glues.filter(g => g.piece === piece || g.tab_piece === piece); }
+  isOpen(g) { return !/^(closes|proposed, closes)$/.test(g.status); }
+  isTab(index) {
+    const face = this.faces[index];
+    return this.tabOverrides.has(face.id) ? this.tabOverrides.get(face.id) === true :
+      face.tab === true || this.autoTabs.has(index);
+  }
+  setTab(index, value) {
+    const id = this.faces[index].id;
+    if (value === "auto") this.tabOverrides.delete(id);
+    else this.tabOverrides.set(id, value);
+    this.tabDirty = true;
+    try { localStorage.setItem(this.tabStorageKey, JSON.stringify(Object.fromEntries(this.tabOverrides))); return true; }
+    catch (error) { console.warn("Could not save tab marks in this browser", error); return false; }
+  }
+  findTabs() {
+    // fold3d.json contains only Assembly surface faces; glue tabs were excluded
+    // before export. Inferring a tab from the neighbouring surface face paints
+    // real mirror surfaces white and makes the two sides appear different.
+    return new Set(this.faces.flatMap((face, i) => face.tab === true ? [i] : []));
+  }
+  // Mirror twins from the printed shapes: a piece and its twin are cut from the same cardstock
+  // with the same surface area and outline length, however their folds were traced. Each
+  // piece's closest match is its twin when the choice is mutual and close (within ~6%).
+  findTwins() {
+    const measure = piece => {
+      const edges = new Map(); let area = 0;
+      for (const i of this.facesOf.get(piece)) {
+        const p = this.faces[i].flat;
+        let twice = 0;
+        p.forEach((a, k) => {
+          const b = p[(k + 1) % p.length], key = [a.join(","), b.join(",")].sort().join("|");
+          twice += a[0] * b[1] - b[0] * a[1];
+          const edge = edges.get(key) || {count: 0, length: Math.hypot(b[0] - a[0], b[1] - a[1])};
+          edge.count++; edges.set(key, edge);
+        });
+        area += Math.abs(twice) / 2;
+      }
+      const outline = [...edges.values()].filter(e => e.count === 1).reduce((sum, e) => sum + e.length, 0);
+      return {area, outline, material: this.pieces[piece].material};
+    };
+    // A converter that lists each piece's twin (pieces[p].twin) is taken at its word.
+    const listed = new Map(Object.entries(this.pieces).filter(([, p]) => p.twin).map(([id, p]) => [id, p.twin]));
+    if (listed.size) { this.unlikeTwins = new Set(); return listed; }
+    const sizes = new Map([...this.facesOf.keys()].map(piece => [piece, measure(piece)]));
+    const cost = (a, b) => Math.abs(a.area - b.area) / Math.max(a.area, b.area)
+      + Math.abs(a.outline - b.outline) / Math.max(a.outline, b.outline);
+    const best = new Map();
+    for (const [piece, size] of sizes) {
+      let match = null, lowest = Infinity;
+      for (const [other, otherSize] of sizes)
+        if (other !== piece && otherSize.material === size.material && cost(size, otherSize) < lowest) {
+          match = other; lowest = cost(size, otherSize); }
+      best.set(piece, {match, lowest});
+    }
+    const twins = new Map();
+    for (const [piece, {match, lowest}] of best)
+      if (match && best.get(match).match === piece && lowest < 0.06) twins.set(piece, match);
+    // Pieces left over were traced differently from their twin (the pairs worth a look):
+    // pair them closest first within each cardstock, and remember they differ.
+    this.unlikeTwins = new Set();
+    const left = [...sizes.keys()].filter(piece => !twins.has(piece));
+    const options = left.flatMap((a, i) => left.slice(i + 1).filter(b => sizes.get(a).material === sizes.get(b).material)
+      .map(b => ({a, b, cost: cost(sizes.get(a), sizes.get(b))}))).sort((u, v) => u.cost - v.cost);
+    for (const {a, b} of options) if (!twins.has(a) && !twins.has(b)) {
+      twins.set(a, b); twins.set(b, a); this.unlikeTwins.add(a); this.unlikeTwins.add(b);
+    }
+    return twins;
+  }
+  // How much needs a look on a piece: its open glues and the folds on it bent the wrong way.
+  trouble(piece) {
+    this.vertexPieces ??= this.faces.reduce((map, f) => { f.v.forEach(v => map.set(v, f.piece)); return map; }, new Map());
+    return this.gluesOf(piece).filter(g => this.isOpen(g) && !g.status.startsWith("proposed by shape")).length
+      + this.wrong_folds.filter(pair => pair.some(v => this.vertexPieces.get(v) === piece)).length;
+  }
+}
+
+function pieceFlatOffset(group, faces) {
+  const facePoints = [...new Map(faces.flatMap(face => face.flat || [])
+    .map(point => [`${point[0]},${point[1]}`, point])).values()];
+  const piece = group.id;
+  const pathPoints = [...group.querySelectorAll(`g[id="${piece}-cut"] path`)]
+    .flatMap(path => [...path.getAttribute("d").matchAll(/([-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?)\s*,\s*([-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?)/gi)]
+      .map(match => [Number(match[1]), Number(match[2])]));
+  if (!facePoints.length || !pathPoints.length) return {x: 0, y: 0};
+  const bounds = points => points.reduce((box, point) => ({
+    minX: Math.min(box.minX, point[0]), maxX: Math.max(box.maxX, point[0]),
+    minY: Math.min(box.minY, point[1]), maxY: Math.max(box.maxY, point[1]),
+  }), {minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity});
+  const modelBounds = bounds(facePoints), svgBounds = bounds(pathPoints);
+  const offset = {
+    x: (modelBounds.minX + modelBounds.maxX - svgBounds.minX - svgBounds.maxX) / 2,
+    y: (modelBounds.minY + modelBounds.maxY - svgBounds.minY - svgBounds.maxY) / 2,
+  };
+  const allPathPoints = [...group.querySelectorAll("path")]
+    .flatMap(path => [...path.getAttribute("d").matchAll(/([-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?)\s*,\s*([-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?)/gi)]
+      .map(match => [Number(match[1]), Number(match[2])]));
+  const matches = [];
+  for (const point of facePoints) {
+    let nearest = null, distance = Infinity;
+    for (const pathPoint of allPathPoints) {
+      const d = Math.hypot(point[0] - pathPoint[0] - offset.x, point[1] - pathPoint[1] - offset.y);
+      if (d < distance) { distance = d; nearest = pathPoint; }
+    }
+    if (nearest && distance < 5) matches.push([point[0] - nearest[0], point[1] - nearest[1]]);
+  }
+  if (matches.length < 3) return offset;
+  const median = values => {
+    values.sort((a, b) => a - b);
+    const middle = Math.floor(values.length / 2);
+    return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+  };
+  return {x: median(matches.map(match => match[0])), y: median(matches.map(match => match[1]))};
+}
+
+function inspectionMatchesMaterial(issue, material, pieces) {
+  return !material || issue.pieces.some(piece => pieces[piece]?.material === material);
+}
+
+function buildInspectionIssues(model, edgeRows, labels, mode) {
+  const issues = [], short = p => p.replace(/^piece-/, "");
+  const names = (number, piece) => [...new Set(labels.filter(r => String(r.pdf_number) === String(number) && (r.pieces || "").split(/\s+/).includes(piece)).map(r => r.label))];
+  const format = (number, piece) => mode === "cricut" ? names(number, piece).join("/") || `PDF ${number}` : String(number);
+  for (const g of model.glues) {
+    const pieces = [...new Set([g.piece,g.tab_piece])], a = names(g.number,g.piece), b = names(g.number,g.tab_piece);
+    const conflict = a.length && b.length && a.join("|") !== b.join("|");
+    if (!conflict && !model.isOpen(g)) {
+      if (g.confirmed) issues.push({pieces,glue:g,severity:"confirmed",label:`${format(g.number,g.piece)} · ${pieces.map(short).join(" ↔ ")} · confirmed join closes`,reason:`Confirmed join ${format(g.number,g.piece)} closes; simulated gap ${g.gap_mm} mm`});
+      continue;
+    }
+    const severity = conflict || (g.confirmed && !g.status.startsWith("proposed")) ? "error" : "warning";
+    const detail = conflict ? `labels disagree: ${format(g.number,g.piece)} ↔ ${format(g.number,g.tab_piece)}` : `${g.status}; simulated gap ${g.gap_mm} mm`;
+    issues.push({pieces,glue:g,severity,label:`${format(g.number,g.piece)} · ${pieces.map(short).join(" ↔ ")} · ${detail}`,reason:detail});
+  }
+  const seen = new Set();
+  for (const row of edgeRows) {
+    if (row.status === "ok") continue;
+    const pieces = [...new Set([row.piece,row.partner_piece].filter(p => p && model.pieces[p]))];
+    if (!pieces.length) continue;
+    const key = `${row.number}|${[...pieces].sort().join("|")}`;
+    if (seen.has(key)) continue; seen.add(key);
+    const edgeGroup = edgeRows.filter(r => String(r.number) === String(row.number) && pieces.includes(r.piece));
+    const detail = row.status === "length mismatch" ? `source edge lengths ${row.length_mm} vs ${row.partner_length_mm} mm; tracing or label needs checking` : `${row.status}; source annotation needs checking`;
+    const accepted = edgeGroup.every(r=>r.accepted);
+    issues.push({pieces,edgeRows:edgeGroup,severity:accepted?"confirmed":"warning",label:`${format(row.number,row.piece)} · ${pieces.map(short).join(" ↔ ")} · ${accepted?"reviewed and accepted":detail}`,reason:accepted?`Accepted source check: ${detail}`:detail});
+  }
+  for (const [piece,data] of Object.entries(model.pieces)) {
+    if (data.inspect) issues.push({pieces:[piece,data.twin].filter(p=>p && model.pieces[p]),severity:"warning",label:`${short(piece)} · ${data.inspect}`,reason:`${piece}: ${data.inspect}`});
+    if (data.accepted_inspection) issues.push({pieces:[piece],severity:"confirmed",label:`${short(piece)} · reviewed and accepted`,reason:`${piece}: accepted — ${data.accepted_inspection}`});
+  }
+  return issues;
+}
+
+// Ear clipping keeps renderer triangles inside concave paper faces.
+function inspectionMarks(model, issue) {
+  if (!issue) return [];
+  if (issue.edgeRows) return issue.edgeRows.filter(r=>r.flat?.length===2).map(r=> {
+    const candidates = model.faces.filter(f=>f.piece===r.piece).flatMap(f=>f.v.map((v,i)=>({v,p:f.flat[i]})));
+    const vertices = r.flat.map(p=>candidates.reduce((best,c)=>!best || Math.hypot(c.p[0]-p[0],c.p[1]-p[1]) < Math.hypot(best.p[0]-p[0],best.p[1]-p[1]) ? c : best,null)?.v);
+    return {kind:"edge",piece:r.piece,flat:r.flat,vertices,number:r.number};
+  }).filter(mark=>mark.vertices.every(v=>v!==undefined));
+  if (!issue.glue) return issue.pieces.flatMap(piece => model.pieces[piece]?.inspection_targets || []);
+  const g = issue.glue, marks = [];
+  for (const [piece, vertices] of [[g.piece,g.v.slice(0,2)],[g.tab_piece,g.v.slice(2)]]) {
+    const flat = vertices.map(vertex => {
+      const face = model.faces.find(f => f.piece === piece && f.v.includes(vertex));
+      return face?.flat[face.v.indexOf(vertex)];
+    });
+    if (flat.every(Boolean)) marks.push({kind:"edge",piece,vertices,flat,mm:g.gap_mm,number:String(g.number)});
+  }
+  return marks;
+}
+function drawInspectionMarks(svg, marks, offset) {
+  const group = document.createElementNS(SVGNS,"g"); group.setAttribute("class","inspection-marks");
+  group.setAttribute("pointer-events","none");
+  const add = (type, attrs, text) => {
+    const node = document.createElementNS(SVGNS,type);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,String(value));
+    if (text) node.textContent = text;
+    group.append(node); return node;
+  };
+  for (const mark of marks) {
+    if (mark.kind === "corner") {
+      const x=mark.flat[0]+offset.x, y=mark.flat[1]+offset.y;
+      add("circle",{cx:x,cy:y,r:2,fill:"#2196ff","fill-opacity":0.15,stroke:"#087df5","stroke-width":0.8});
+      add("text",{x:x,y:y-3,"text-anchor":"middle","font-size":3.5,"font-family":"Arial, sans-serif","font-weight":"bold",fill:"#087df5",stroke:"white","stroke-width":0.7,"paint-order":"stroke"},mark.mm.toFixed(1)+" mm");
+    } else {
+      const [a,b]=mark.flat;
+      add("line",{x1:a[0]+offset.x,y1:a[1]+offset.y,x2:b[0]+offset.x,y2:b[1]+offset.y,stroke:"#087df5","stroke-width":1.2,"stroke-linecap":"round"});
+    }
+  }
+  svg.append(group);
+}
+
+function styleViewerLabels(group) {
+  for (const text of group.querySelectorAll("text")) {
+    if (!text.hasAttribute("data-piece-number")) {
+      text.setAttribute("font-size", "5");
+      text.style.fontSize = "5px";
+    }
+    text.setAttribute("font-family", "Arial, sans-serif");
+    text.setAttribute("font-weight", "bold");
+  }
+}
+
+function faceTriangles(face) {
+  const p = face.flat, remaining = p.map((_, i) => i), result = [];
+  const cross = (a, b, c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const area = p.reduce((sum, a, i) => { const b = p[(i+1)%p.length]; return sum+a[0]*b[1]-a[1]*b[0]; }, 0);
+  const sign = area >= 0 ? 1 : -1, eps = 1e-8;
+  while (remaining.length > 3) {
+    let clipped = false;
+    for (let k = 0; k < remaining.length; k++) {
+      const a = remaining[(k+remaining.length-1)%remaining.length], b = remaining[k], c = remaining[(k+1)%remaining.length];
+      if (sign*cross(p[a],p[b],p[c]) <= eps) continue;
+      const contains = remaining.some(i => i!==a && i!==b && i!==c &&
+        sign*cross(p[a],p[b],p[i]) >= -eps && sign*cross(p[b],p[c],p[i]) >= -eps && sign*cross(p[c],p[a],p[i]) >= -eps);
+      if (contains) continue;
+      result.push([a,b,c]); remaining.splice(k,1); clipped = true; break;
+    }
+    if (!clipped) {
+      const collinear = remaining.findIndex((b,k) => Math.abs(cross(p[remaining[(k+remaining.length-1)%remaining.length]],p[b],p[remaining[(k+1)%remaining.length]])) <= eps);
+      if (collinear < 0) throw new Error("Cannot triangulate face " + face.id);
+      remaining.splice(collinear,1);
+    }
+  }
+  if (remaining.length === 3) result.push([...remaining]);
+  return result;
+}
+
+function faceOutlineEdges(faces) {
+  const edges = new Map();
+  for (const face of faces) face.v.forEach((a, i) => {
+    const b = face.v[(i + 1) % face.v.length];
+    edges.set(`${Math.min(a, b)}:${Math.max(a, b)}`, [Math.min(a, b), Math.max(a, b)]);
+  });
+  return [...edges.values()];
+}
+
+function pieceBoundaryEdges(faces) {
+  const edges = new Map();
+  for (const face of faces) face.v.forEach((a, i) => {
+    const b = face.v[(i + 1) % face.v.length];
+    const key = `${face.piece}|${Math.min(a, b)}:${Math.max(a, b)}`;
+    const entry = edges.get(key) || {face, a, b, count: 0};
+    entry.count++; edges.set(key, entry);
+  });
+  return [...edges.values()].filter(edge => edge.count === 1);
+}
+
+// Pull Bowser's world-up direction back into the flat paper coordinates.
+function pieceUprightAngle(flat, world) {
+  const dx1 = flat[1][0] - flat[0][0], dy1 = flat[1][1] - flat[0][1];
+  const dx2 = flat[2][0] - flat[0][0], dy2 = flat[2][1] - flat[0][1];
+  const det = dx1 * dy2 - dx2 * dy1;
+  if (Math.abs(det) < 1e-9) return null;
+  const y1 = world[1][1] - world[0][1], y2 = world[2][1] - world[0][1];
+  const gx = (y1 * dy2 - y2 * dy1) / det, gy = (dx1 * y2 - dx2 * y1) / det;
+  if (Math.hypot(gx, gy) < 1e-6) return null;
+  return Math.atan2(gx, -gy) * 180 / Math.PI;
+}
+function uprightCropRotation(model, faces, selectedFace) {
+  const candidates = [];
+  for (const index of faces) {
+    if (model.isTab(index)) continue;
+    const face = model.faces[index];
+    for (let k = 1; k + 1 < face.v.length; k++) {
+      const ids = [0, k, k + 1], flat = ids.map(i => face.flat[i]);
+      const area = Math.abs((flat[1][0] - flat[0][0]) * (flat[2][1] - flat[0][1]) -
+        (flat[2][0] - flat[0][0]) * (flat[1][1] - flat[0][1]));
+      const angle = pieceUprightAngle(flat, ids.map(i => model.vertices[face.v[i]]));
+      if (angle !== null) candidates.push({angle, area, selected: index === selectedFace});
+    }
+  }
+  candidates.sort((a, b) => Number(b.selected) - Number(a.selected) || b.area - a.area);
+  return candidates.length ? -candidates[0].angle : 0;
+}
+function rotatedCropBounds(view, angle) {
+  const [x, y, w, h] = view, cx = x + w / 2, cy = y + h / 2;
+  const radians = angle * Math.PI / 180, c = Math.abs(Math.cos(radians)), s = Math.abs(Math.sin(radians));
+  const width = w * c + h * s, height = w * s + h * c;
+  return [cx - width / 2, cy - height / 2, width, height];
+}
+
+function orientPieceIdentifiers(exportText, model) {
+  if (!exportText) return exportText;
+  const doc = new DOMParser().parseFromString(exportText, "image/svg+xml");
+  for (const group of doc.querySelectorAll('g[id^="piece-"][data-material]')) {
+    const faces = model.faces.filter((face, i) => face.piece === group.id && !model.isTab(i));
+    const offset = pieceFlatOffset(group, faces);
+    for (const text of group.querySelectorAll('text[data-piece-number]')) {
+      const x = Number(text.getAttribute("x")), y = Number(text.getAttribute("y"));
+      const candidates = [];
+      for (const face of faces) for (const ids of faceTriangles(face)) {
+        const flat = ids.map(i => face.flat[i]);
+        const bary = flatBarycentric([x + offset.x, y + offset.y], ...flat);
+        if (!bary) continue;
+        const angle = pieceUprightAngle(flat, ids.map(i => model.vertices[face.v[i]]));
+        if (angle !== null) candidates.push({angle, distance: bary.reduce((sum, v) => sum + Math.max(0, -v), 0)});
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
+      if (!candidates.length) continue;
+      const transform = "rotate(" + candidates[0].angle.toFixed(3) + " " + x + " " + y + ")";
+      text.setAttribute("transform", transform);
+      for (const path of group.querySelectorAll('path[data-piece-number]'))
+        if (path.getAttribute("data-piece-number") === text.getAttribute("data-piece-number")) path.setAttribute("transform", "rotate(" + (candidates[0].angle - Number(path.getAttribute("data-frame-angle") || 0)) + " " + x + " " + y + ")");
+    }
+  }
+  return new XMLSerializer().serializeToString(doc);
+}
+
+function readPrintLabels(svgText, cricutRows, model, exportText = "") {
+  const cricut = new Map();
+  for (const row of cricutRows) for (const piece of (row.pieces || "").split(/\s+/).filter(Boolean))
+    cricut.set(`${piece}|${row.pdf_number}`, row.label);
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml"), labels = [];
+  for (const group of doc.querySelectorAll('g[id^="piece-"][data-material]')) {
+    const piece = group.id;
+    // The 2D sheet layout may have moved since fold3d.json was last rebuilt.
+    // Align this piece's current SVG coordinates to the coordinates of its 3D faces.
+    const offset = pieceFlatOffset(group, model.faces.filter(face => face.piece === piece));
+    for (const node of group.querySelectorAll(`g[id="${piece}-draw"] text`)) {
+      const text = node.textContent.trim(), x = Number(node.getAttribute("x")), y = Number(node.getAttribute("y"));
+      if (!text || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const angle = Number(node.getAttribute("transform")?.match(/rotate\(([-\d.]+)/)?.[1] || 0);
+      const size = Number(node.getAttribute("font-size")) || 2;
+      labels.push({piece, pdfNumber: text, text, cricut: !exportText && /^\d+$/.test(text) ? (cricut.get(`${piece}|${text}`) || "") : "",
+        x: x + offset.x, y: y + offset.y, angle: THREE.MathUtils.degToRad(angle), size});
+    }
+  }
+  if (exportText) {
+    const exported = new DOMParser().parseFromString(exportText, "image/svg+xml");
+    for (const group of exported.querySelectorAll('g[id^="piece-"][data-material]')) {
+      const piece = group.id, offset = pieceFlatOffset(group, model.faces.filter(face => face.piece === piece));
+      for (const node of group.querySelectorAll('text[data-label]')) {
+        const x = Number(node.getAttribute("x")), y = Number(node.getAttribute("y"));
+        const frame = node.hasAttribute("data-piece-number")
+          ? node.parentNode.querySelector('path[data-mark="circle"], path[data-mark="square"], path[data-mark="triangle"]')?.getAttribute("data-mark") : "";
+        const mark = {circle: "○", square: "□", triangle: "△"}[frame] || "";
+        const angle = Number(node.getAttribute("transform")?.match(/rotate\(([-\d.]+)/)?.[1] || 0);
+        labels.push({piece, pdfNumber: node.getAttribute("data-pdf-number"), text: "", cricut: mark + node.textContent.trim(),
+          x: x + offset.x, y: y + offset.y, angle: THREE.MathUtils.degToRad(angle),
+          size: Number(node.getAttribute("font-size")) || 2});
+      }
+    }
+  }
+  return labels;
+}
+
+function flatBarycentric(p, a, b, c) {
+  const v0 = [b[0] - a[0], b[1] - a[1]], v1 = [c[0] - a[0], c[1] - a[1]], v2 = [p[0] - a[0], p[1] - a[1]];
+  const den = v0[0] * v1[1] - v1[0] * v0[1];
+  if (Math.abs(den) < 1e-9) return null;
+  const v = (v2[0] * v1[1] - v1[0] * v2[1]) / den;
+  const w = (v0[0] * v2[1] - v2[0] * v0[1]) / den;
+  return [1 - v - w, v, w];
+}
+
+function labelTextureAtlas(labels) {
+  const strings = [...new Set(labels.flatMap(label => [label.text, label.cricut]).filter(Boolean))];
+  if (!strings.length) return null;
+  const cellWidth = 96, cellHeight = 48, columns = 12, rows = Math.ceil(strings.length / columns);
+  const canvas = document.createElement("canvas");
+  canvas.width = columns * cellWidth; canvas.height = rows * cellHeight;
+  const context = canvas.getContext("2d"), slots = new Map();
+  context.font = "bold 32px Arial, sans-serif"; context.textAlign = "center"; context.textBaseline = "middle";
+  strings.forEach((text, i) => {
+    const column = i % columns, row = Math.floor(i / columns), x = (column + 0.5) * cellWidth, y = (row + 0.5) * cellHeight;
+    context.lineJoin = "round"; context.lineWidth = 5; context.strokeStyle = "white"; context.fillStyle = "#171717";
+    const frame = {"○": "circle", "□": "square", "△": "triangle"}[text[0]];
+    const digits = frame ? text.slice(1) : text;
+    if (frame) {
+      context.beginPath();
+      if (frame === "circle") context.ellipse(x, y, 27, 21, 0, 0, Math.PI * 2);
+      else if (frame === "square") context.rect(x - 28, y - 21, 56, 42);
+      else { context.moveTo(x, y - 22); context.lineTo(x + 37, y + 21); context.lineTo(x - 37, y + 21); context.closePath(); }
+      context.lineWidth = 5; context.strokeStyle = "white"; context.stroke();
+      context.lineWidth = 2; context.strokeStyle = "#171717"; context.stroke();
+    }
+    context.lineWidth = 4; context.strokeStyle = "white";
+    context.font = frame ? "bold 25px Arial, sans-serif" : "bold 32px Arial, sans-serif";
+    const textY = y + (frame === "triangle" ? 6 : 0);
+    context.strokeText(digits, x, textY, frame ? 45 : cellWidth - 8);
+    context.fillText(digits, x, textY, frame ? 45 : cellWidth - 8);
+    slots.set(text, {column, row});
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter; texture.magFilter = THREE.LinearFilter;
+  return {texture, slots, cellWidth, cellHeight, columns, rows};
+}
+
+class FoldedView {
+  constructor(el, model, labels, onPick, onContextMenu) {
+    this.model = model; this.onPick = onPick; this.onContextMenu = onContextMenu;
+    this.labels = labels; this.backTint = 55;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(devicePixelRatio);
+    el.prepend(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(35, 1, 1, 20000);
+    this.controls = new TrackballControls(this.camera, this.renderer.domElement);
+    this.controls.rotateSpeed = 3.0;
+    this.controls.zoomSpeed = 1.0;
+    this.controls.panSpeed = 0.8;
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 3);
+    this.camera.add(sun); this.scene.add(this.camera);
+    this.buildMesh(); this.buildLabelMeshes(); this.buildLines();
+    this.fit();
+    document.getElementById("fit-view").addEventListener("click", () => this.fitMirrorCenter());
+    document.querySelectorAll("#orbit-pad [data-turn]").forEach(button =>
+      button.addEventListener("click", () => this.turn(button.dataset.turn)));
+    document.addEventListener("keydown", e => this.onKey(e));
+    this.listen(el);
+    new ResizeObserver(() => this.resize(el)).observe(el);
+    this.renderer.setAnimationLoop(() => { this.controls.update(); this.renderer.render(this.scene, this.camera); });
+  }
+  buildMesh() {
+    const { vertices: V, faces, pieces, colours } = this.model;
+    const pos = [], col = []; this.triFace = [];
+    const materials = [...new Set(Object.values(pieces).map(p => p.material))].sort();
+    this.materialNames = materials;
+    this.materialIndex = new Map(materials.map((name, i) => [name, i]));
+    faces.forEach((f, i) => {
+      for (const ids of faceTriangles(f)) {
+        for (const i of ids) pos.push(...V[f.v[i]]);
+        this.triFace.push(i);
+      }
+    });
+    this.base = faces.map(f => new THREE.Color(colours[pieces[f.piece].material] || "#b3b3b3"));
+    this.selectedPiece = null; this.selectedFace = null;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+    this.triFace.forEach((faceIndex, triangleIndex) => geo.addGroup(triangleIndex * 3, 3,
+      this.materialIndex.get(pieces[faces[faceIndex].piece].material)));
+    geo.computeVertexNormals();
+    // The cut pieces are used inside out: the printed side (counter-clockwise faces, with the numbers) is the inside
+    // of the model. The outside shows the full cardstock colour, the inside the pale tint with the glue numbers.
+    let volume = 0;
+    for (let i = 0; i < pos.length; i += 9) {
+      const a = new THREE.Vector3(...pos.slice(i, i + 3)), b = new THREE.Vector3(...pos.slice(i + 3, i + 6)),
+        c = new THREE.Vector3(...pos.slice(i + 6, i + 9));
+      volume += a.dot(b.clone().cross(c)) / 6;
+    }
+    const printedInside = volume < 0;
+    const materialFor = side => new THREE.MeshLambertMaterial({ vertexColors: true, side, flatShading: true });
+    const outerSide = printedInside ? THREE.BackSide : THREE.FrontSide, innerSide = printedInside ? THREE.FrontSide : THREE.BackSide;
+    // Entry i is cardstock i, entry i + n the same cardstock dimmed (faces glued to the filtered cardstock).
+    const dimmed = material => Object.assign(material, { transparent: true, opacity: 0.3, depthWrite: false });
+    this.meshMaterials = [...materials.map(() => materialFor(outerSide)), ...materials.map(() => dimmed(materialFor(outerSide)))];
+    this.innerMaterials = [...materials.map(() => materialFor(innerSide)), ...materials.map(() => dimmed(materialFor(innerSide)))];
+    this.mesh = new THREE.Mesh(geo, this.meshMaterials);
+    const innerGeo = new THREE.BufferGeometry();
+    innerGeo.setAttribute("position", geo.attributes.position);
+    innerGeo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+    innerGeo.groups = geo.groups;
+    innerGeo.computeVertexNormals();
+    this.inner = new THREE.Mesh(innerGeo, this.innerMaterials);
+    this.scene.add(this.mesh, this.inner);
+    this.buildNumbers(V);
+    // Draw saved polygon edges, never the diagonals used to triangulate a face.
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(
+      faceOutlineEdges(faces).flatMap(([a, b]) => [...V[a], ...V[b]]), 3));
+    const edges = new THREE.LineSegments(edgeGeo,
+      new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 }));
+    this.edges = edges; this.scene.add(edges);
+    this.buildInsideCuts(innerSide, printedInside ? 1 : -1);
+    this.paint(null, null);
+  }
+  buildInsideCuts(side, insideSign) {
+    // Mesh ribbons have reliable thickness in WebGL, unlike lineWidth. Only piece boundaries
+    // are bold; edges shared by faces of the same paper piece remain light fold lines.
+    this.insideCuts = new THREE.Group();
+    const byMaterial = new Map();
+    for (const {face, a, b} of pieceBoundaryEdges(this.model.faces)) {
+      const points = face.v.map(v => new THREE.Vector3(...this.model.vertices[v]));
+      const normal = new THREE.Vector3();
+      for (let k = 1; k + 1 < points.length; k++) {
+        normal.crossVectors(points[k].clone().sub(points[0]), points[k + 1].clone().sub(points[0]));
+        if (normal.lengthSq() > 1e-8) break;
+      }
+      if (normal.lengthSq() < 1e-8) continue;
+      normal.normalize();
+      const start = new THREE.Vector3(...this.model.vertices[a]).addScaledVector(normal, insideSign * 0.06);
+      const end = new THREE.Vector3(...this.model.vertices[b]).addScaledVector(normal, insideSign * 0.06);
+      const across = normal.clone().cross(end.clone().sub(start)).normalize().multiplyScalar(0.3);
+      const corners = [start.clone().sub(across), end.clone().sub(across), end.clone().add(across), start.clone().add(across)];
+      const material = this.model.pieces[face.piece].material;
+      if (!byMaterial.has(material)) byMaterial.set(material, []);
+      for (const i of [0, 1, 2, 0, 2, 3]) byMaterial.get(material).push(...corners[i].toArray());
+    }
+    for (const [material, positions] of byMaterial) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color: 0x000000, side,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}));
+      mesh.userData.material = material; this.insideCuts.add(mesh);
+    }
+    this.scene.add(this.insideCuts);
+  }
+  // Glue numbers written on the inside of the pieces: seen only from inside, through gaps.
+  buildNumbers(V) {
+    const centre = V.reduce((a, v) => [a[0] + v[0] / V.length, a[1] + v[1] / V.length, a[2] + v[2] / V.length], [0, 0, 0]);
+    this.numbers = new THREE.Group();
+    this.spriteCache = new Map();
+    for (const g of this.model.glues) {
+      const a = V[g.v[0]], b = V[g.v[1]];
+      const mid = [0, 1, 2].map(i => (a[i] + b[i]) / 2);
+      const towards = new THREE.Vector3(...centre).sub(new THREE.Vector3(...mid)).normalize().multiplyScalar(3);
+      const sprite = new THREE.Sprite(this.spriteMaterial(String(g.number)));
+      sprite.position.set(...mid).add(towards); sprite.scale.set(7, 7, 1);
+      sprite.userData.materials = new Set([g.piece, g.tab_piece].map(piece => this.model.pieces[piece]?.material).filter(Boolean));
+      sprite.userData.glue = g;
+      this.numbers.add(sprite);
+    }
+    // Piece numbers (Cricut labels only): at the middle of each piece, pulled in like the glue numbers.
+    for (const [piece, faces] of this.model.facesOf) {
+      const corners = faces.flatMap(i => this.model.faces[i].v.map(v => V[v]));
+      const mid = [0, 1, 2].map(i => corners.reduce((sum, c) => sum + c[i], 0) / corners.length);
+      const towards = new THREE.Vector3(...centre).sub(new THREE.Vector3(...mid)).normalize().multiplyScalar(3);
+      const sprite = new THREE.Sprite(this.spriteMaterial(""));
+      sprite.position.set(...mid).add(towards); sprite.scale.set(10, 10, 1);
+      sprite.userData.materials = new Set([this.model.pieces[piece]?.material].filter(Boolean));
+      sprite.userData.piece = piece; sprite.visible = false;
+      this.numbers.add(sprite);
+    }
+    this.scene.add(this.numbers);
+  }
+  // A sprite texture for a glue number or label; frame "circle" or "square" draws a piece number's mark.
+  spriteMaterial(text, frame = "") {
+    const key = `${text}|${frame}`;
+    if (!this.spriteCache.has(key)) {
+      const size = 64, canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
+      const context = canvas.getContext("2d");
+      context.font = "bold 30px sans-serif"; context.textAlign = "center"; context.textBaseline = "middle";
+      if (frame) {
+        context.lineWidth = 7; context.strokeStyle = "#fff";
+        const path = () => { context.beginPath();
+          if (frame === "circle") context.arc(32, 32, 26, 0, 2 * Math.PI);
+          else if (frame === "triangle") { context.moveTo(32, 3); context.lineTo(61, 56); context.lineTo(3, 56); context.closePath(); }
+          else context.rect(7, 7, 50, 50); };
+        path(); context.stroke(); context.lineWidth = 3; context.strokeStyle = "#111"; path(); context.stroke();
+      }
+      context.lineWidth = 5; context.strokeStyle = "#fff"; context.strokeText(text, size / 2, size / 2);
+      context.fillStyle = "#111"; context.fillText(text, size / 2, size / 2);
+      this.spriteCache.set(key, new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true }));
+    }
+    return this.spriteCache.get(key);
+  }
+  // labels: null for the PDF numbers, else {glue(g) -> label, pieces: Map piece -> {number, frame}}.
+  setLabels(labels) {
+    this.cricut = !!labels;
+    for (const sprite of this.numbers.children) {
+      const {glue, piece} = sprite.userData;
+      if (glue) sprite.material = this.spriteMaterial(labels ? labels.glue(glue) : String(glue.number));
+      else if (labels?.pieces.has(piece)) {
+        const {number, frame} = labels.pieces.get(piece);
+        sprite.material = this.spriteMaterial(number, frame);
+      }
+    }
+    this.setMaterialFilter(this.material ?? "");
+  }
+  buildLabelMeshes() {
+    this.labelAtlas = labelTextureAtlas(this.labels);
+    this.labelMeshes = {ocr: null, cricut: null};
+    if (!this.labelAtlas) return;
+    for (const mode of ["ocr", "cricut"]) {
+      const positions = [], uvs = [], indices = [], labelRanges = [];
+      for (const label of this.labels) {
+        const text = mode === "ocr" ? (/^\d+$/.test(label.text) ? label.text : "") : label.cricut;
+        const slot = this.labelAtlas.slots.get(text);
+        if (!text || !slot) continue;
+        const mapped = this.mapLabel(label);
+        if (!mapped) continue;
+        const {point, xAxis, normal, worldAt} = mapped;
+        const pageDown = worldAt([label.x - Math.sin(label.angle), label.y + Math.cos(label.angle)]).sub(point).normalize();
+        const yAxis = normal.clone().cross(xAxis).normalize();
+        if (yAxis.dot(pageDown) > 0) yAxis.negate();
+        const height = 5; // Both numbering systems use the Cricut display size.
+        const width = height * 2; // Match the atlas aspect ratio so frames remain intact.
+        const u0 = (slot.column * this.labelAtlas.cellWidth + 5) / this.labelAtlas.texture.image.width;
+        const u1 = ((slot.column + 1) * this.labelAtlas.cellWidth - 5) / this.labelAtlas.texture.image.width;
+        const vTop = 1 - (slot.row * this.labelAtlas.cellHeight + 3) / this.labelAtlas.texture.image.height;
+        const vBottom = 1 - ((slot.row + 1) * this.labelAtlas.cellHeight - 3) / this.labelAtlas.texture.image.height;
+        const rangeStart = indices.length;
+        for (const [side, flip] of [[1, false], [-1, true]]) {
+          const center = point.clone().addScaledVector(normal, side * 0.08);
+          const hx = xAxis.clone().multiplyScalar(width / 2), hy = yAxis.clone().multiplyScalar(height / 2);
+          const corners = [center.clone().sub(hx).sub(hy), center.clone().add(hx).sub(hy),
+            center.clone().add(hx).add(hy), center.clone().sub(hx).add(hy)];
+          const base = positions.length / 3;
+          corners.forEach(p => positions.push(p.x, p.y, p.z));
+          const left = flip ? u1 : u0, right = flip ? u0 : u1;
+          uvs.push(left, vBottom, right, vBottom, right, vTop, left, vTop);
+          indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+        labelRanges.push({label, start: rangeStart, count: indices.length - rangeStart});
+      }
+      if (!positions.length) continue;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices); geometry.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geometry, [new THREE.MeshBasicMaterial({map: this.labelAtlas.texture,
+        transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1})]);
+      mesh.userData.labelRanges = labelRanges;
+      mesh.visible = false; this.scene.add(mesh); this.labelMeshes[mode] = mesh;
+    }
+  }
+  mapLabel(label) {
+    const candidates = [];
+    for (const [faceIndex, face] of this.model.faces.entries()) {
+      if (this.model.isTab(faceIndex)) continue;
+      if (face.piece !== label.piece || !face.flat || face.flat.length !== face.v.length) continue;
+      for (const ids of faceTriangles(face)) {  // real triangles, so concave faces never map into a notch
+        const flat = ids.map(i => face.flat[i]);
+        const bary = flatBarycentric([label.x, label.y], ...flat);
+        if (!bary) continue;
+        const outside = bary.reduce((sum, v) => sum + Math.max(0, -v), 0);
+        candidates.push({outside, flat, world: ids.map(i => new THREE.Vector3(...this.model.vertices[face.v[i]]))});
+      }
+    }
+    candidates.sort((a, b) => a.outside - b.outside);
+    const best = candidates[0];
+    if (!best) return null;
+    const map = p => {
+      const b = flatBarycentric(p, ...best.flat);
+      return best.world[0].clone().multiplyScalar(b[0]).addScaledVector(best.world[1], b[1]).addScaledVector(best.world[2], b[2]);
+    };
+    // Tab annotations are inset onto the closest body triangle, never left floating on tabs.
+    const weights = flatBarycentric([label.x, label.y], ...best.flat).map(v => Math.max(0.12, v));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const anchor = [0, 1].map(axis => weights.reduce((sum, v, i) => sum + v / total * best.flat[i][axis], 0));
+    const point = map(anchor);
+    const anglePoint = map([anchor[0] + Math.cos(label.angle), anchor[1] + Math.sin(label.angle)]);
+    const xAxis = anglePoint.sub(point).normalize();
+    const normal = best.world[1].clone().sub(best.world[0]).cross(best.world[2].clone().sub(best.world[0])).normalize();
+    return {point, xAxis, normal, worldAt: p => map([anchor[0] + p[0] - label.x, anchor[1] + p[1] - label.y])};
+  }
+  showInspection(marks) {
+    if (this.inspectionGroup) {
+      this.scene.remove(this.inspectionGroup);
+      this.inspectionGroup.traverse(node => {
+        node.geometry?.dispose(); node.material?.map?.dispose(); node.material?.dispose();
+      });
+    }
+    this.inspectionGroup = new THREE.Group();
+    for (const mark of marks) {
+      if (mark.kind === "corner") {
+        const canvas=document.createElement("canvas"); canvas.width=256;canvas.height=96;
+        const ctx=canvas.getContext("2d"); ctx.beginPath();ctx.arc(128,48,15,0,Math.PI*2);
+        ctx.lineWidth=9;ctx.strokeStyle="white";ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle="#087df5";ctx.stroke();
+        ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="white";
+        ctx.strokeText(mark.mm.toFixed(1)+" mm",128,22);ctx.fillStyle="#087df5";ctx.fillText(mark.mm.toFixed(1)+" mm",128,22);
+        const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),depthTest:false,depthWrite:false}));
+        sprite.position.set(...this.model.vertices[mark.vertex]);sprite.scale.set(24,9,1);sprite.renderOrder=20;
+        this.inspectionGroup.add(sprite);
+      } else {
+        const [a,b]=mark.vertices.map(v=>new THREE.Vector3(...this.model.vertices[v]));
+        const direction=b.clone().sub(a),length=direction.length();if(length<1e-6)continue;
+        const mesh=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,length,8),new THREE.MeshBasicMaterial({color:0x087df5,depthTest:false,depthWrite:false}));
+        mesh.position.copy(a).add(b).multiplyScalar(0.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.renderOrder=19;
+        this.inspectionGroup.add(mesh);
+      }
+    }
+    this.scene.add(this.inspectionGroup);
+  }
+  setLabelMode(mode) {
+    this.labelMode = mode;
+    this.updateLabelVisibility();
+  }
+  updateLabelVisibility() {
+    const selected = this.selectedPiece;
+    const matches = new Map();
+    for (const glue of this.model.glues) {
+      if (![glue.piece, glue.tab_piece].includes(selected)) continue;
+      const other = glue.piece === selected ? glue.tab_piece : glue.piece;
+      if (!matches.has(other)) matches.set(other, new Set());
+      matches.get(other).add(String(glue.number));
+    }
+    const visible = label => !!selected && (!this.built || this.built.has(label.piece)) && (label.piece === selected ||
+      matches.get(label.piece)?.has(String(label.pdfNumber)));
+    for (const [mode, mesh] of Object.entries(this.labelMeshes || {})) if (mesh) {
+      mesh.geometry.clearGroups();
+      let count = 0;
+      for (const range of mesh.userData.labelRanges) if (visible(range.label)) {
+        mesh.geometry.addGroup(range.start, range.count, 0); count++;
+      }
+      mesh.visible = mode === this.labelMode && count > 0;
+    }
+    if (this.numbers) {
+      this.numbers.visible = this.labelMode === "glue" && !!selected;
+      for (const sprite of this.numbers.children) {
+        const {piece, glue} = sprite.userData;
+        const material = this.material;
+        const shown = !material || this.onlyMaterial(sprite.userData.materials, material);
+        sprite.visible = shown && (piece ? piece === selected && !!this.cricut :
+          !!selected && [glue.piece, glue.tab_piece].includes(selected)) &&
+          (!this.built || (piece ? [piece] : [glue.piece, glue.tab_piece]).every(p => this.built.has(p)));
+      }
+    }
+  }
+  setBackTint(strength) { this.backTint = Math.max(0, Math.min(100, Number(strength) || 0)); this.paint(this.selectedPiece, this.selectedFace); }
+  buildLines() {
+    const css = getComputedStyle(document.documentElement);
+    const edgeKey = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`;
+    const edgeFaces = new Map();
+    this.model.faces.forEach(face => face.v.forEach((a, i) => {
+      const key = edgeKey(a, face.v[(i + 1) % face.v.length]);
+      if (!edgeFaces.has(key)) edgeFaces.set(key, []);
+      edgeFaces.get(key).push(face);
+    }));
+    const line = colour => {
+      const geometry = new THREE.BufferGeometry();
+      const object = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: colour }));
+      this.scene.add(object); return object;
+    };
+    // an open glue: its two ends (a meets d, b meets c) drawn across the gap
+    this.openLineRecords = this.model.glues.filter(g => this.model.isOpen(g) && !g.status.startsWith("proposed by shape"))
+      .map(g => ({pairs: [[g.v[0], g.v[3]], [g.v[1], g.v[2]]], materials: new Set([g.piece, g.tab_piece]
+        .map(piece => this.model.pieces[piece]?.material).filter(Boolean))}));
+    this.wrongLineRecords = this.model.wrong_folds.map(pair => ({pairs: [pair], materials: new Set(
+      (edgeFaces.get(edgeKey(...pair)) || []).map(face => this.model.pieces[face.piece]?.material).filter(Boolean))}));
+    this.openLines = line(css.getPropertyValue("--open").trim());
+    this.wrongLines = line(css.getPropertyValue("--wrong").trim());
+    this.showOpen = true; this.showWrong = true;
+    this.updateDiagnosticLines();
+  }
+  updateDiagnosticLines() {
+    const V = this.model.vertices;
+    for (const [object, records, enabled] of [[this.openLines, this.openLineRecords, this.showOpen],
+      [this.wrongLines, this.wrongLineRecords, this.showWrong]]) {
+      const pairs = records.filter(record => !this.currentMaterialFilter || this.onlyMaterial(record.materials, this.currentMaterialFilter))
+        .flatMap(record => record.pairs);
+      object.geometry.setAttribute("position", new THREE.Float32BufferAttribute(
+        pairs.flatMap(([a, b]) => [...V[a], ...V[b]]), 3));
+      object.geometry.computeBoundingSphere();
+      object.visible = enabled && pairs.length > 0 && !this.built;
+    }
+  }
+  // Assembly player: show only the pieces glued so far (`placed`, a Set of piece ids); null shows all.
+  setBuilt(placed) {
+    const n = this.materialNames.length;
+    if (!this.hiddenMaterial) {
+      this.hiddenMaterial = new THREE.MeshBasicMaterial({visible: false});
+      this.meshMaterials[2 * n] = this.hiddenMaterial; this.innerMaterials[2 * n] = this.hiddenMaterial;
+    }
+    this.built = placed;
+    const groups = this.mesh.geometry.groups;
+    this.triFace.forEach((face, t) => {
+      const piece = this.model.faces[face].piece;
+      if (placed && !placed.has(piece)) groups[t].materialIndex = 2 * n;
+      else if (groups[t].materialIndex === 2 * n) groups[t].materialIndex = this.materialIndex.get(this.model.pieces[piece].material);
+    });
+    this.edges.visible = !placed && !this.material;
+    this.insideCuts.children.forEach(mesh => { mesh.visible = !placed && (!this.material || mesh.userData.material === this.material); });
+    this.updateDiagnosticLines();
+    this.updateLabelVisibility();
+  }
+  // The outline of the step's pieces drawn through everything, so a piece tucked under the hair still shows.
+  outlineBuildStep(pieces) {
+    if (this.buildOutline) { this.scene.remove(this.buildOutline); this.buildOutline.geometry.dispose(); this.buildOutline = null; }
+    if (!pieces?.length) return;
+    const faces = pieces.flatMap(piece => (this.model.facesOf.get(piece) || []).map(i => this.model.faces[i]));
+    const V = this.model.vertices, geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(
+      pieceBoundaryEdges(faces).flatMap(({a, b}) => [...V[a], ...V[b]]), 3));
+    this.buildOutline = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({color: 0x1f6feb,
+      depthTest: false, transparent: true, opacity: 0.9}));
+    this.buildOutline.renderOrder = 10;
+    this.scene.add(this.buildOutline);
+  }
+  paint(piece, face) {
+    this.selectedPiece = piece; this.selectedFace = face;
+    const relatedFaces = new Set();
+    if (face !== null && this.relatedPieces?.length) {
+      const source = this.model.faces[face], sourceIndex = Number(source.id.split("/").at(-1));
+      for (const twin of this.relatedPieces) {
+        const match = this.model.faces.findIndex(f => f.piece === twin && Number(f.id.split("/").at(-1)) === sourceIndex);
+        if (match >= 0) relatedFaces.add(match);
+      }
+    }
+    const c = this.mesh.geometry.attributes.color, ci = this.inner.geometry.attributes.color, pick = new THREE.Color(0x4f8cff);
+    const white = new THREE.Color(0xffffff), tintMix = 1 - this.backTint / 100, recut = new THREE.Color(0xd1495b);
+    this.triFace.forEach((f, t) => {
+      let colour = this.model.isTab(f) ? white.clone() : this.base[f].clone();
+      if (this.model.recut.has(this.model.faces[f].piece)) colour.lerp(recut, 0.7);
+      if (f === face || relatedFaces.has(f)) colour = pick.clone();
+      else if (this.buildCurrent?.has(this.model.faces[f].piece)) colour.lerp(pick, 0.75);
+      else if (piece && this.model.faces[f].piece === piece) colour.lerp(pick, 0.45);
+      else if (this.relatedPieces?.includes(this.model.faces[f].piece)) colour.lerp(pick, 0.45);
+      const pale = colour.clone().lerp(white, tintMix);
+      for (let k = 0; k < 3; k++) {
+        c.setXYZ(3 * t + k, colour.r, colour.g, colour.b);
+        ci.setXYZ(3 * t + k, pale.r, pale.g, pale.b);
+      }
+    });
+    c.needsUpdate = true; ci.needsUpdate = true;
+    this.updateLabelVisibility();
+  }
+  // The nearest face the ray meets among the cardstocks shown (hidden ones cannot be clicked).
+  visibleHit(ray) {
+    return ray.intersectObjects([this.mesh, this.inner]).find(hit => {
+      const material = this.model.pieces[this.model.faces[this.triFace[hit.faceIndex]].piece]?.material;
+      if (this.built && !this.built.has(this.model.faces[this.triFace[hit.faceIndex]].piece)) return false;
+      return !this.currentMaterialFilter || material === this.currentMaterialFilter;
+    });
+  }
+  onlyMaterial(materials, material) { return materials.size > 0 && [...materials].every(m => m === material); }
+  // Faces of other cardstocks that share a glued edge with a piece of this cardstock.
+  gluedFaces(material) {
+    const key = (a, b) => a < b ? `${a}:${b}` : `${b}:${a}`, byEdge = new Map();
+    this.model.faces.forEach((face, i) => face.v.forEach((a, k) => {
+      const edge = key(a, face.v[(k + 1) % face.v.length]);
+      if (!byEdge.has(edge)) byEdge.set(edge, []);
+      byEdge.get(edge).push(i);
+    }));
+    const of = face => this.model.pieces[this.model.faces[face].piece]?.material, glued = new Set();
+    for (const g of this.model.glues) {
+      if (![g.piece, g.tab_piece].some(piece => this.model.pieces[piece]?.material === material)) continue;
+      for (const face of [...(byEdge.get(key(g.v[0], g.v[1])) || []), ...(byEdge.get(key(g.v[2], g.v[3])) || [])])
+        if (of(face) !== material) glued.add(face);
+    }
+    return glued;
+  }
+  setMaterialFilter(material) {
+    this.currentMaterialFilter = material;
+    // Only the chosen cardstock is shown in full; faces of other cardstocks glued to it stay, dimmed.
+    const n = this.materialNames.length, dim = material ? this.gluedFaces(material) : new Set();
+    this.mesh.geometry.groups.forEach((group, t) => {
+      const face = this.triFace[t];
+      group.materialIndex = this.materialIndex.get(this.model.pieces[this.model.faces[face].piece].material) + (dim.has(face) ? n : 0);
+    });
+    for (const list of [this.meshMaterials, this.innerMaterials])
+      list.forEach((entry, i) => { if (i < 2 * n) entry.visible = i >= n || !material || this.materialNames[i] === material; });
+    if (this.built) this.setBuilt(this.built);
+    // numbers, open glues and wrong folds only where every piece involved is the chosen cardstock
+    this.material = material;
+    this.numbers.children.forEach(sprite => {
+      sprite.visible = (!sprite.userData.piece || !!this.cricut) && (!material || this.onlyMaterial(sprite.userData.materials, material));
+    });
+    this.edges.visible = !material;
+    this.insideCuts.children.forEach(mesh => { mesh.visible = !material || mesh.userData.material === material; });
+    this.updateDiagnosticLines();
+    this.updateLabelVisibility();
+    this.fit();
+  }
+  listen(el) {
+    let down = null, contextDown = null;
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener("pointerdown", e => {
+      down = [e.clientX, e.clientY];
+      if (e.button === 2) contextDown = {x: e.clientX, y: e.clientY, moved: false};
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (contextDown && Math.hypot(e.clientX - contextDown.x, e.clientY - contextDown.y) > 4)
+        contextDown.moved = true;
+    });
+    canvas.addEventListener("pointerup", e => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+      const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), this.camera);
+      const hit = this.visibleHit(ray);
+      if (hit) this.onPick(this.triFace[hit.faceIndex], "3d");
+    });
+    canvas.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      const moved = contextDown?.moved;
+      contextDown = null;
+      if (moved) return;
+      const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1,
+        -(e.clientY - r.top) / r.height * 2 + 1), this.camera);
+      const hit = this.visibleHit(ray);
+      if (hit) this.onContextMenu(this.triFace[hit.faceIndex], e.clientX, e.clientY);
+    });
+  }
+  turn(direction) {
+    const step = Math.PI / 12, target = this.controls.target;
+    const axis = direction === "left" || direction === "right"
+      ? new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion)
+      : new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    const sign = direction === "left" || direction === "up" ? -1 : 1;
+    const rotation = new THREE.Quaternion().setFromAxisAngle(axis, sign * step);
+    const offset = this.camera.position.clone().sub(target).applyQuaternion(rotation);
+    this.camera.position.copy(target).add(offset);
+    this.camera.up.applyQuaternion(rotation);
+    this.camera.lookAt(target);
+    this.controls.update();
+  }
+  pan(horizontal, vertical) {
+    const shift = this.camera.position.distanceTo(this.controls.target) * 0.06;
+    const delta = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(horizontal * shift)
+      .add(new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(vertical * shift));
+    this.camera.position.add(delta); this.controls.target.add(delta); this.controls.update();
+  }
+  onKey(e) {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const pan = e.shiftKey;
+    const action = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+    if (!action) return;
+    e.preventDefault();
+    if (pan) this.pan(...action);
+    else this.turn(({ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"})[e.key]);
+  }
+  focus(face, onlyIfOffCenter = false) {
+    const p = this.model.faces[face].v.map(v => new THREE.Vector3(...this.model.vertices[v]));
+    const centre = p.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(p.length);
+    if (onlyIfOffCenter) {
+      const screen = centre.clone().project(this.camera);
+      // Leave the central 40% of the pane alone; pan only for an off-centre selection.
+      if (Math.abs(screen.x) <= 0.4 && Math.abs(screen.y) <= 0.4) return;
+    }
+    this.camera.position.add(centre.clone().sub(this.controls.target));
+    this.controls.target.copy(centre); this.controls.update();
+  }
+  focusPiece(pieces) {
+    const faces = [pieces].flat().flatMap(piece => this.model.facesOf.get(piece) || []);
+    const points = faces.flatMap(i => this.model.faces[i].v.map(v => new THREE.Vector3(...this.model.vertices[v])));
+    if (!points.length) return;
+    const box = new THREE.Box3().setFromPoints(points), centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()), radius = Math.max(size.x, size.y, size.z, 1);
+    // Look at the pieces from outside the model, along the line from its middle through them,
+    // and stand back far enough that the rest of the model is not in front of the camera.
+    const whole = new THREE.Box3().setFromObject(this.mesh), middle = whole.getCenter(new THREE.Vector3());
+    const out = centre.clone().sub(middle);
+    const direction = out.lengthSq() > 1 ? out.normalize() : this.camera.position.clone().sub(this.controls.target).normalize();
+    const reach = whole.getSize(new THREE.Vector3()).length() / 2 - centre.distanceTo(middle);
+    const distance = Math.max(radius / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.25, reach + radius);
+    this.controls.target.copy(centre);
+    this.camera.position.copy(centre).addScaledVector(direction, distance);
+    this.camera.lookAt(centre); this.controls.update();
+  }
+  fit() {
+    let box;
+    if (this.currentMaterialFilter) {
+      const selected = this.model.faces.filter(f => this.model.pieces[f.piece].material === this.currentMaterialFilter);
+      const points = selected.flatMap(f => f.v.map(v => new THREE.Vector3(...this.model.vertices[v])));
+      box = new THREE.Box3().setFromPoints(points);
+    } else box = new THREE.Box3().setFromObject(this.mesh);
+    const size = box.getSize(new THREE.Vector3()).length();
+    box.getCenter(this.controls.target);
+    this.camera.up.set(0, 1, 0);
+    this.camera.position.copy(this.controls.target).add(new THREE.Vector3(0, 0, size * 1.4));
+    this.camera.lookAt(this.controls.target);
+    this.controls.update();
+  }
+  fitMirrorCenter() {
+    // Overview: the whole model centred, seen from the front. fold3d poses the model facing +z
+    // with y up, so the camera sits on +z. Left-right it stays on the mirror plane (x = 0).
+    const bounds = new THREE.Box3().setFromObject(this.mesh);
+    if (bounds.isEmpty()) return;
+    const centre = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const tangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const distance = size.z / 2 + Math.max(size.y / 2 / tangent, size.x / 2 / (tangent * this.camera.aspect)) * 1.12;
+    this.controls.target.copy(centre);
+    this.camera.up.set(0, 1, 0);
+    this.camera.position.copy(centre).add(new THREE.Vector3(0, 0, distance));
+    this.camera.lookAt(centre);
+    this.controls.update();
+  }
+  resize(el) {
+    const { clientWidth: w, clientHeight: h } = el;
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+  }
+}
+
+class PatternView {
+  constructor(el, model, svgText, onPick, onContextMenu) {
+    this.el = el; this.model = model; this.onPick = onPick; this.onContextMenu = onContextMenu;
+    this.tintStrength = 55; this.selectedPiece = null; this.selectedFace = null;
+    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    // The review marks are not part of the pattern. The page scans stay, faint underneath, behind
+    // the "page scans" switch; their file names are relative to the SVG (or served by the review server).
+    doc.querySelectorAll("metadata").forEach(n => n.remove());
+    doc.querySelectorAll("g").forEach(g => { if (g.getAttribute("inkscape:label") === "Review") g.remove(); });
+    const scanUrl = href => modelName && svgUrl.startsWith("/api/")
+      ? `/api/preview?model=${encodeURIComponent(modelName)}&file=${encodeURIComponent(href.split("/").pop())}`
+      : new URL(href, new URL(svgUrl, location.href)).href;
+    doc.querySelectorAll("image").forEach(img => {
+      const href = img.getAttribute("xlink:href") || img.getAttribute("href");
+      if (!href) { img.remove(); return; }
+      img.removeAttribute("xlink:href"); img.setAttribute("href", scanUrl(href));
+    });
+    this.scans = [...doc.querySelectorAll("g")].find(g => g.getAttribute("inkscape:label") === "Source");
+    this.svg = document.importNode(doc.documentElement, true);
+    this.scans = this.scans && this.svg.querySelector(`#${CSS.escape(this.scans.id || "source")}`);
+    const toggle = document.getElementById("show-scans");
+    const showScans = on => { if (this.scans) this.scans.style.display = on ? "" : "none"; };
+    try { toggle.checked = localStorage.getItem("fold3d-show-scans") !== "false"; } catch (e) {}
+    showScans(toggle.checked);
+    toggle.addEventListener("change", () => {
+      showScans(toggle.checked);
+      try { localStorage.setItem("fold3d-show-scans", String(toggle.checked)); } catch (e) {}
+    });
+    this.svg.removeAttribute("width"); this.svg.removeAttribute("height");
+    this.svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    el.prepend(this.svg);
+    this.full = this.svg.getAttribute("viewBox").split(/[\s,]+/).map(Number);
+    this.view = [...this.full];
+    this.alignToSvg();
+    this.overlay = document.createElementNS(SVGNS, "g");
+    this.pieceGroups = [...this.svg.querySelectorAll('g[id^="piece-"][data-material]')];
+    this.pieceGroupsById = new Map(this.pieceGroups.map(group => [group.id, group]));
+    this.pieceOffsets = new Map(this.pieceGroups.map(group => [group.id,
+      pieceFlatOffset(group, (this.model.facesOf.get(group.id) || []).map(i => this.model.faces[i]))]));
+    this.polys = model.faces.map((f, i) => {
+      const p = document.createElementNS(SVGNS, "polygon");
+      const offset = this.pieceOffsets.get(f.piece) || {x: 0, y: 0};
+      p.setAttribute("points", f.flat.map(([x, y]) => `${x + offset.x},${y + offset.y}`).join(" "));
+      p.setAttribute("fill", "transparent"); p.setAttribute("stroke", "none");
+      p.dataset.face = i; this.overlay.append(p); return p;
+    });
+    this.svg.append(this.overlay);
+    this.found = el.querySelector("#found"); this.cropped = new Set();
+    this.found.querySelector("#found-close").addEventListener("click", () => {
+      this.hideCrops(); this.setView([...this.full]);
+      el.dispatchEvent(new CustomEvent("found-closed"));
+    });
+    this.listen();
+  }
+  // fold3d.json keeps the flat corners of the run that built it; a later rebuild of the SVG can lay
+  // the pages out elsewhere. Each piece's faces are moved onto that piece's cut outline in the SVG,
+  // so the faces, the crops and the page scans under them line up whatever the layout.
+  alignToSvg() {
+    let moved = 0;
+    for (const [piece, faces] of this.model.facesOf) {
+      const cut = this.svg.querySelectorAll(`g[id="${CSS.escape(piece)}-cut"] path, g[id="${CSS.escape(piece)}-cut"] polygon`);
+      const nums = [...cut].flatMap(n => (n.getAttribute("d") || n.getAttribute("points") || "").match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi) || []).map(Number);
+      const outline = []; for (let k = 0; k + 1 < nums.length; k += 2) outline.push([nums[k], nums[k + 1]]);
+      const corners = [...new Map(faces.flatMap(i => this.model.faces[i].flat).map(p => [p.join(","), p])).values()];
+      if (outline.length < 3 || !corners.length) continue;
+      // the shift that puts the most corners on the outline's corners (within 0.6 mm)
+      const hits = ([dx, dy]) => corners.filter(([x, y]) => outline.some(([u, v]) => Math.hypot(u - x - dx, v - y - dy) < 0.6)).length;
+      let best = [0, 0], most = hits(best);
+      if (most >= Math.min(3, outline.length)) continue;
+      for (const [x, y] of corners.slice(0, 4)) for (const [u, v] of outline) {
+        const n = hits([u - x, v - y]);
+        if (n > most) { most = n; best = [u - x, v - y]; }
+      }
+      if (most < 3) continue;
+      for (const i of faces) this.model.faces[i].flat = this.model.faces[i].flat.map(([x, y]) => [x + best[0], y + best[1]]);
+      moved++;
+    }
+    if (moved) console.info(`fold3d viewer: ${moved} pieces moved onto their place in the SVG (fold3d.json is from another layout)`);
+  }
+  // The printed side as the 3D view shows it: the cardstock colour, paled; tabs white.
+  faceTint(i) {
+    if (this.model.isTab(i)) return "#ffffff";
+    const material = this.model.pieces[this.model.faces[i].piece].material;
+    const colour = new THREE.Color(this.model.colours[material] || "#b3b3b3").lerp(new THREE.Color("#ffffff"), 0.45);
+    return `rgb(${Math.round(colour.r * 255)} ${Math.round(colour.g * 255)} ${Math.round(colour.b * 255)})`;
+  }
+  paint(piece, face) {
+    this.selectedPiece = piece; this.selectedFace = face;
+    this.polys.forEach((p, i) => {
+      const mine = piece && this.model.faces[i].piece === piece;
+      const f = this.model.faces[i];
+      const material = this.model.pieces[f.piece].material;
+      const colour = new THREE.Color(this.model.colours[material] || "#b3b3b3").lerp(new THREE.Color("#ffffff"), 0.68);
+      const tint = `rgb(${Math.round(colour.r * 255)} ${Math.round(colour.g * 255)} ${Math.round(colour.b * 255)})`;
+      // After a search only the pieces found keep their cardstock tint.
+      const tinted = this.tintStrength > 0 && (!this.only || this.only.has(f.piece));
+      // the picked face and its piece stay blue whatever the cardstock tint is
+      if (i === face) { p.setAttribute("fill", "#1f6feb"); p.setAttribute("fill-opacity", "0.55"); }
+      else if (mine) { p.setAttribute("fill", "#1f6feb"); p.setAttribute("fill-opacity", "0.22"); }
+      else {
+        p.setAttribute("fill", tinted ? (this.model.isTab(i) ? "#ffffff" : tint) : "transparent");
+        p.setAttribute("fill-opacity", tinted ? String(this.tintStrength / 100) : "1");
+      }
+      p.setAttribute("stroke", i === face ? "#1f6feb" : "none");
+      p.setAttribute("stroke-width", "0.6");
+    });
+    // The cut-out pieces carry the colours of the 3D faces (tabs white) at the tint slider's
+    // strength; only the picked face is blue, so the piece still reads as its cardstock.
+    this.found.querySelectorAll(".crop-outline").forEach(n => { n.style.fillOpacity = String(this.tintStrength / 100); });
+    for (const c of this.cropPolys || []) {
+      const i = Number(c.dataset.face);
+      c.setAttribute("fill", i === face ? "#1f6feb" : this.faceTint(i));
+      c.setAttribute("fill-opacity", i === face ? "0.45" : String(this.tintStrength / 100));
+      c.setAttribute("stroke", i === face ? "#1f6feb" : "none");
+      c.setAttribute("stroke-width", "0.6");
+    }
+  }
+  // Cricut labels: each piece's Draw group from the export (same ids and coordinates) in place of
+  // the PDF numbers; null brings the PDF numbers back.
+  setLabels(exportDoc) {
+    for (const group of this.pieceGroups) {
+      const draw = group.querySelector('g[data-operation="draw"]');
+      if (!draw) continue;
+      styleViewerLabels(draw);
+      if (exportDoc && !group.querySelector(".cricut-labels")) {
+        const source = exportDoc.querySelector(`g[id="${CSS.escape(group.id)}"] g[data-operation="draw"]`);
+        if (source) {
+          const copy = document.importNode(source, true);
+          copy.removeAttribute("id"); copy.classList.add("cricut-labels");
+          // the pattern's label colour, not the export's white-on-dark-card, so they read on the pale tint
+          copy.setAttribute("style", draw.getAttribute("style") || "");
+          const ink = draw.style.fill || "#8e24aa";
+          copy.querySelectorAll("path").forEach(path => { path.style.stroke = ink; });
+          draw.after(copy);
+        }
+      }
+      const copy = group.querySelector(".cricut-labels");
+      if (copy) styleViewerLabels(copy);
+      draw.style.display = exportDoc && copy ? "none" : "";
+      if (copy) copy.style.display = exportDoc ? "" : "none";
+    }
+    if (!this.found.hidden && this.lastCrops) this.showCrops(...this.lastCrops);
+  }
+  setTint(strength) { this.tintStrength = Math.max(0, Math.min(100, Number(strength) || 0)); this.paint(this.selectedPiece, this.selectedFace); }
+  fitGroups(groups, padding) {
+    const boxes = groups.map(group => group.getBBox()).filter(box => box.width || box.height);
+    if (!boxes.length) return;
+    const minX = Math.min(...boxes.map(box => box.x)), minY = Math.min(...boxes.map(box => box.y));
+    const maxX = Math.max(...boxes.map(box => box.x + box.width)), maxY = Math.max(...boxes.map(box => box.y + box.height));
+    const width = maxX - minX, height = maxY - minY, pad = padding * Math.max(width, height, 40);
+    this.setView([minX - pad, minY - pad, width + 2 * pad, height + 2 * pad]);
+  }
+  setMaterialFilter(material) {
+    for (const group of this.pieceGroups) group.style.display = !material || group.dataset.material === material ? "" : "none";
+    this.polys.forEach((polygon, i) => {
+      const piece = this.model.faces[i].piece;
+      polygon.style.display = !material || this.model.pieces[piece].material === material ? "" : "none";
+    });
+    this.clipScans(material);
+    if (material) this.fitGroups(this.pieceGroups.filter(group => group.dataset.material === material), 0.06);
+    else this.setView([...this.full]);
+    this.hideCrops();
+  }
+  // With a cardstock filter the page scans show only inside that cardstock's cut outlines,
+  // so other pages and the printed numbers of other cardstocks stay hidden.
+  clipScans(material) {
+    if (!this.scans) return;
+    this.svg.querySelector("#scan-clip")?.remove();
+    this.scans.removeAttribute("clip-path");
+    if (!material) return;
+    const clip = document.createElementNS(SVGNS, "clipPath");
+    clip.id = "scan-clip";
+    for (const group of this.pieceGroups.filter(g => g.dataset.material === material))
+      for (const path of group.querySelectorAll('g[id$="-cut"] path, g[id$="-cut"] polygon')) {
+        const copy = path.cloneNode(false); copy.removeAttribute("id"); clip.append(copy);
+      }
+    this.svg.prepend(clip);
+    this.scans.setAttribute("clip-path", "url(#scan-clip)");
+  }
+  focus(piece) {
+    if (!this.found.hidden && [piece].flat().every(p => this.cropped.has(p))) return;
+    this.hideCrops();
+    const groups = [piece].flat().map(id => this.pieceGroupsById.get(id)).filter(Boolean);
+    this.fitGroups(groups, 0.4);
+  }
+  // Only these pieces, each cut from its page scan to the box around it, side by side; a glue's
+  // edge is drawn on both pieces. The full pattern comes back with "Show all pages" or a new view.
+  showCrops(pieces, glue, label) {
+    const box = this.found.querySelector("#found-crops");
+    box.replaceChildren(); this.cropPolys = []; this.cropped = new Set(pieces); this.lastCrops = [pieces, glue, label];
+    const flatOf = (piece, vertex) => {
+      for (const i of this.model.facesOf.get(piece) || []) {
+        const k = this.model.faces[i].v.indexOf(vertex);
+        if (k >= 0) { const [x, y] = this.model.faces[i].flat[k], o = this.pieceOffsets.get(piece) || {x: 0, y: 0}; return [x + o.x, y + o.y]; }
+      }
+    };
+    for (const piece of new Set(pieces)) {
+      const faces = this.model.facesOf.get(piece) || [];
+      // In the SVG's coordinates, as fold3d.json may hold an older page layout (see pieceFlatOffset).
+      const o = this.pieceOffsets.get(piece) || {x: 0, y: 0};
+      const xs = faces.flatMap(i => this.model.faces[i].flat.map(p => p[0] + o.x)), ys = faces.flatMap(i => this.model.faces[i].flat.map(p => p[1] + o.y));
+      if (!xs.length) continue;
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+      const pad = Math.max(0.06 * Math.max(w, h, 10), (this.inspectionTargets || []).some(mark => mark.piece === piece) ? 8 : 0), view = [x0 - pad, y0 - pad, w + 2 * pad, h + 2 * pad];
+      const svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("viewBox", view.join(" ")); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      const clip = document.createElementNS(SVGNS, "clipPath"), rect = document.createElementNS(SVGNS, "rect");
+      clip.id = `found-clip-${piece}`;
+      [["x", view[0]], ["y", view[1]], ["width", view[2]], ["height", view[3]]].forEach(([k, v]) => rect.setAttribute(k, v));
+      clip.append(rect); svg.append(clip);
+      const scans = document.createElementNS(SVGNS, "g"); scans.setAttribute("clip-path", `url(#${clip.id})`);
+      for (const img of this.svg.querySelectorAll("image")) {
+        const [ix, iy, iw, ih] = ["x", "y", "width", "height"].map(a => Number(img.getAttribute(a)) || 0);
+        if (ix < view[0] + view[2] && ix + iw > view[0] && iy < view[1] + view[3] && iy + ih > view[1]) {
+          const copy = img.cloneNode(); copy.removeAttribute("id"); scans.append(copy);
+        }
+      }
+      svg.append(scans);
+      const group = this.svg.querySelector(`g[id="${CSS.escape(piece)}"]`);
+      let cropLabels;
+      if (group) {
+        const copy = group.cloneNode(true); copy.style.display = "";
+        copy.removeAttribute("id"); copy.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        cropLabels = copy.querySelector('.cricut-labels:not([style*="display: none"])') ||
+          copy.querySelector('g[data-operation="draw"]');
+        cropLabels?.remove();
+        // the whole outline white underneath, so tabs read white like on the cardstock
+        copy.querySelectorAll('g[data-operation="cut"] path, g[data-operation="cut"] polygon').forEach(n => {
+          n.classList.add("crop-outline"); n.style.fill = "#ffffff";
+        });
+        svg.append(copy);
+      }
+      for (const i of faces) {
+        const p = this.polys[i].cloneNode(); p.style.display = ""; svg.append(p); this.cropPolys.push(p);
+      }
+      if (cropLabels) svg.append(cropLabels);
+      drawInspectionMarks(svg, (this.inspectionTargets || []).filter(mark => mark.piece === piece), o);
+      if (glue) {
+        const ends = glue.piece === piece ? [glue.v[0], glue.v[1]] : [glue.v[2], glue.v[3]];
+        const [a, b] = ends.map(v => flatOf(piece, v));
+        if (a && b) {
+          const line = document.createElementNS(SVGNS, "line");
+          [["x1", a[0]], ["y1", a[1]], ["x2", b[0]], ["y2", b[1]]].forEach(([k, v]) => line.setAttribute(k, v));
+          line.setAttribute("stroke", "#d1242f"); line.setAttribute("stroke-width", String(0.015 * Math.max(w, h, 10)));
+          line.setAttribute("stroke-linecap", "round"); line.setAttribute("pointer-events", "none");
+          svg.append(line);
+        }
+      }
+      // Rotate the entire cut-out, including scan, folds, labels and click targets.
+      const angle = uprightCropRotation(this.model, faces, this.selectedFace);
+      const content = document.createElementNS(SVGNS, "g");
+      content.setAttribute("transform", "rotate(" + angle + " " + (view[0] + view[2] / 2) + " " + (view[1] + view[3] / 2) + ")");
+      while (svg.firstChild) content.append(svg.firstChild);
+      svg.append(content);
+      svg.setAttribute("viewBox", rotatedCropBounds(view, angle).join(" "));
+      const figure = document.createElement("figure"), caption = document.createElement("figcaption");
+      const role = glue ? (glue.piece === glue.tab_piece ? " (edge and tab)" : piece === glue.piece ? " (edge)" : " (tab)") : "";
+      caption.textContent = `${piece}${role} · ${this.model.pieces[piece]?.material || ""}`;
+      figure.append(caption, svg); box.append(figure);
+    }
+    this.found.querySelector("#found-label").textContent = label;
+    this.found.hidden = false; this.svg.style.visibility = "hidden";
+    this.paint(this.selectedPiece, this.selectedFace);
+  }
+  hideCrops() {
+    if (this.found.hidden) return;
+    this.found.hidden = true; this.svg.style.visibility = "";
+    this.cropPolys = []; this.cropped = new Set();
+    this.found.querySelector("#found-crops").replaceChildren();
+  }
+  setView(v) { this.view = v; this.svg.setAttribute("viewBox", v.join(" ")); }
+  toSvg(e) {
+    const r = this.svg.getBoundingClientRect(), s = Math.max(this.view[2] / r.width, this.view[3] / r.height);
+    const ox = this.view[0] + this.view[2] / 2 - (r.width / 2) * s, oy = this.view[1] + this.view[3] / 2 - (r.height / 2) * s;
+    return [ox + (e.clientX - r.left) * s, oy + (e.clientY - r.top) * s, s];
+  }
+  listen() {
+    let drag = null;
+    // The Piece Review panel sits inside this pane: its buttons and page get their own pointer
+    // events (capturing the pointer here would swallow the click on Close).
+    const inEditor = e => e.target.closest?.("#piece-editor");
+    // The cut-out pieces after a find take clicks on their faces but don't pan or zoom the pattern.
+    this.found.addEventListener("click", e => {
+      const face = e.target.closest?.("polygon[data-face]");
+      if (face) this.onPick(Number(face.dataset.face), "svg");
+    });
+    this.found.addEventListener("contextmenu", e => {
+      e.preventDefault(); e.stopPropagation();
+      const face = e.target.closest?.("polygon[data-face]");
+      if (face) this.onContextMenu(Number(face.dataset.face), e.clientX, e.clientY);
+    });
+    for (const type of ["wheel", "pointerdown", "dblclick"]) this.found.addEventListener(type, e => e.stopPropagation());
+    this.el.addEventListener("contextmenu", e => {
+      if (inEditor(e)) return;
+      e.preventDefault();
+      const hit = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.dataset && n.dataset.face !== undefined);
+      if (hit) this.onContextMenu(Number(hit.dataset.face), e.clientX, e.clientY);
+    });
+    this.el.addEventListener("wheel", e => {
+      if (inEditor(e)) return;
+      e.preventDefault();
+      const [x, y] = this.toSvg(e), k = Math.exp(e.deltaY * 0.0015), [vx, vy, vw, vh] = this.view;
+      this.setView([x - (x - vx) * k, y - (y - vy) * k, vw * k, vh * k]);
+    }, { passive: false });
+    // Two fingers pinch to zoom about their midpoint; a pinch never counts as a click.
+    const touches = new Map();
+    let pinch = null;
+    const pinchState = () => {
+      const [a, b] = [...touches.values()], mid = {clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2};
+      return { dist: Math.hypot(a.x - b.x, a.y - b.y), at: this.toSvg(mid), view: [...this.view] };
+    };
+    this.el.addEventListener("pointerdown", e => {
+      if (inEditor(e)) return;
+      touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (touches.size === 2) { pinch = pinchState(); if (drag) drag.moved = true; }
+      drag = { x: e.clientX, y: e.clientY, view: [...this.view], moved: !!pinch, s: this.toSvg(e)[2] };
+      this.el.setPointerCapture(e.pointerId);
+    });
+    this.el.addEventListener("pointermove", e => {
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (pinch && touches.size === 2) {
+        const [a, b] = [...touches.values()], dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const k = pinch.dist / Math.max(dist, 1), [x, y] = pinch.at, [vx, vy, vw, vh] = pinch.view;
+        this.setView([x - (x - vx) * k, y - (y - vy) * k, vw * k, vh * k]);
+        return;
+      }
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 4) { drag.moved = true; this.el.classList.add("dragging"); }
+      if (drag.moved) this.setView([drag.view[0] - dx * drag.s, drag.view[1] - dy * drag.s, drag.view[2], drag.view[3]]);
+    });
+    this.el.addEventListener("pointercancel", e => { touches.delete(e.pointerId); pinch = null; drag = null; });
+    this.el.addEventListener("pointerup", e => {
+      touches.delete(e.pointerId);
+      if (pinch) {
+        // Lifting one finger of a pinch hands the pan to the finger left down.
+        pinch = null; drag = null;
+        const [rest] = [...touches.entries()];
+        if (rest) drag = { x: rest[1].x, y: rest[1].y, view: [...this.view], moved: true, s: this.toSvg({clientX: rest[1].x, clientY: rest[1].y})[2] };
+        return;
+      }
+      this.el.classList.remove("dragging");
+      if (drag && !drag.moved) {
+        this.el.releasePointerCapture(e.pointerId);
+        const hit = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.dataset && n.dataset.face !== undefined);
+        if (hit) this.onPick(Number(hit.dataset.face), "svg");
+      }
+      drag = null;
+    });
+    this.el.addEventListener("dblclick", e => { if (!inEditor(e)) this.setView([...this.full]); });
+  }
+}
+
+class Viewer {
+  constructor(model, svgText, exportText, labels, cricutRows, edgeRows = [], edgeChecksAvailable = true, assemblySteps = []) {
+    this.model = model;
+    this.edgeRows = edgeRows; this.edgeChecksAvailable = edgeChecksAvailable;
+    this.cricutRows = cricutRows;
+    const pick = (face, from) => this.select(face, from);
+    const contextMenu = (face, x, y) => this.showFaceMenu(face, x, y);
+    this.folded = new FoldedView(document.getElementById("three"), model, labels, pick, contextMenu);
+    this.pattern = new PatternView(document.getElementById("pattern"), model, svgText, pick, contextMenu);
+    const materialFilter = document.getElementById("material-filter");
+    const materials = [...new Set(Object.values(model.pieces).map(piece => piece.material))].sort();
+    for (const material of materials) {
+      const option = document.createElement("option"); option.value = material;
+      option.textContent = material[0].toUpperCase() + material.slice(1); materialFilter.append(option);
+    }
+    const materialKey = `fold3d-material-filter:${jsonUrl}`;
+    // Open on the complete model. A saved single-cardstock filter would hide most
+    // of the model and make the centered Overview pose look like a bad zoom.
+    materialFilter.value = "";
+    const applyMaterialFilter = value => {
+      this.folded.setMaterialFilter(value); this.pattern.setMaterialFilter(value);
+      localStorage.setItem(materialKey, value);
+    };
+    applyMaterialFilter(materialFilter.value);
+    // Overview is also the opening camera pose. Do this after restoring the saved
+    // material filter, whose own fit would otherwise pull the camera off center.
+    this.folded.fitMirrorCenter();
+    const numberMode = document.getElementById("number-label-view");
+    const hasCricutLabels = labels.some(label => label.cricut);
+    numberMode.querySelector('[value="cricut"]').disabled = !hasCricutLabels;
+    numberMode.value = "glue";
+    this.folded.setLabelMode(numberMode.value);
+    numberMode.addEventListener("change", e => this.folded.setLabelMode(e.target.value));
+    materialFilter.addEventListener("change", e => applyMaterialFilter(e.target.value));
+    const tintControl = document.getElementById("cardstock-tint");
+    const tabSave = document.getElementById("save-tabs");
+    const tabProgress = document.getElementById("tab-rebuild-progress");
+    tabSave.disabled = !this.model.tabDirty;
+    tabSave.addEventListener("click", async () => {
+      if (tabSave.dataset.reload === "true") { location.reload(); return; }
+      tabSave.disabled = true;
+      tabSave.textContent = "Saving and re-gluing…";
+      tabProgress.hidden = false; tabProgress.removeAttribute("value");
+      try {
+        const response = await fetch(`${this.reviewOrigin}/api/tab-marks`, {method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({model: modelName, overrides: Object.fromEntries(this.model.tabOverrides)})});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Tab mark rebuild failed");
+        let completed = result;
+        if (result.job_id) {
+          while (true) {
+            await new Promise(resolve => setTimeout(resolve, 900));
+            const statusResponse = await fetch(`${this.reviewOrigin}/api/tab-marks/status?id=${encodeURIComponent(result.job_id)}`);
+            const job = await statusResponse.json();
+            if (!statusResponse.ok) throw new Error(job.error || "Could not read rebuild progress");
+            document.getElementById("viewer-status").textContent = job.progress || "Rebuilding folded model…";
+            if (job.status === "error") throw new Error(`${job.message}\n${(job.output || []).slice(-8).join("\n")}`);
+            if (job.status === "complete") { completed = {...job, rebuilt: true}; break; }
+          }
+        }
+        this.model.tabDirty = false;
+        this.model.tabOverrides.clear();
+        localStorage.removeItem(this.model.tabStorageKey);
+        tabSave.dataset.reload = "true";
+        tabSave.disabled = false;
+        tabSave.textContent = "Reload updated model";
+        tabProgress.value = 1;
+        document.getElementById("viewer-status").textContent = completed.message;
+      } catch (error) {
+        tabProgress.hidden = true; tabProgress.removeAttribute("value");
+        document.getElementById("viewer-status").textContent = `Tab marks saved locally; re-glue failed: ${error.message}`;
+        tabSave.disabled = false;
+        tabSave.textContent = "Retry save & re-glue";
+      }
+    });
+    const tintKey = `fold3d-cardstock-tint:${jsonUrl}`;
+    const initialTint = Number(localStorage.getItem(tintKey) ?? 55);
+    tintControl.value = String(initialTint);
+    document.getElementById("cardstock-tint-value").textContent = `${initialTint}%`;
+    this.pattern.setTint(initialTint);
+    this.folded.setBackTint(initialTint);
+    tintControl.addEventListener("input", e => {
+      this.pattern.setTint(e.target.value);
+      this.folded.setBackTint(e.target.value);
+      document.getElementById("cardstock-tint-value").textContent = `${e.target.value}%`;
+      localStorage.setItem(tintKey, e.target.value);
+    });
+    this.faceMenu = document.getElementById("face-menu");
+    this.menuFace = null;
+    this.faceMenu.addEventListener("click", e => {
+      if (e.target.closest("[data-edit]")) {
+        this.faceMenu.hidden = true;
+        this.openPieceEditor();
+        return;
+      }
+      if (e.target.closest("[data-recut]") && this.menuFace !== null) {
+        this.faceMenu.hidden = true;
+        this.toggleRecut(this.model.faces[this.menuFace].piece);
+        return;
+      }
+      const button = e.target.closest("[data-tab]");
+      if (!button || this.menuFace === null) return;
+      const value = button.dataset.tab === "auto" ? "auto" : button.dataset.tab === "true";
+      const saved = this.model.setTab(this.menuFace, value);
+      this.folded.paint(this.folded.selectedPiece, this.folded.selectedFace);
+      tabSave.disabled = !this.model.tabDirty;
+      document.getElementById("viewer-status").textContent = saved ?
+        "Tab marks saved in this browser." : "Could not save tab marks in this browser.";
+      this.faceMenu.hidden = true;
+    });
+    document.addEventListener("pointerdown", e => {
+      if (!this.faceMenu.contains(e.target)) this.faceMenu.hidden = true;
+    });
+    this.editor = document.getElementById("piece-editor");
+    this.editorFrame = document.getElementById("piece-editor-frame");
+    this.reviewOrigin = `${location.protocol}//${location.hostname}:${params.get("reviewPort") || "8765"}`;
+    this.listenRecut();
+    document.getElementById("close-piece-editor").addEventListener("click", () => this.closePieceEditor());
+    this.editor.addEventListener("click", e => { if (e.target === this.editor) this.closePieceEditor(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !this.editor.hidden) this.closePieceEditor(); });
+    window.addEventListener("message", e => {
+      if (e.origin !== this.reviewOrigin || e.source !== this.editorFrame.contentWindow ||
+          !["piece-review-saved", "piece-review-pair"].includes(e.data?.type)) return;
+      if (e.data.type === "piece-review-pair") {
+        this.folded.relatedPieces = (e.data.pieces || []).filter(piece => piece !== this.folded.selectedPiece);
+        this.folded.paint(this.folded.selectedPiece, this.folded.selectedFace);
+        return;
+      }
+      this.closePieceEditor();
+      document.getElementById("viewer-status").textContent =
+        "Piece edits saved. The folded 3D model needs a rebuild to apply them.";
+    });
+    const open = model.glues.filter(g => model.isOpen(g) && !g.status.startsWith("proposed by shape")).length;
+    document.getElementById("title").textContent = `Folded model · ${model.source}`;
+    document.getElementById("stats").textContent =
+      `${model.faces.length} faces · ${model.glues.length - open} of ${model.glues.length} glues close · ${model.wrong_folds.length} folds bent the wrong way`;
+    document.getElementById("show-open").addEventListener("change", e => {
+      this.folded.showOpen = e.target.checked; this.folded.updateDiagnosticLines();
+    });
+    document.getElementById("show-wrong").addEventListener("change", e => {
+      this.folded.showWrong = e.target.checked; this.folded.updateDiagnosticLines();
+    });
+    this.setupPairWalk();
+    this.setupFind();
+    this.setupInspection();
+    this.setupLabels(exportText);
+    this.setupAssembly(assemblySteps);
+  }
+  // PDF numbers or Cricut labels, on the pattern and in 3D. Cricut labels need the export SVG.
+  setupLabels(exportText) {
+    const select = document.getElementById("label-mode"), key = `fold3d-labels:${jsonUrl}`;
+    const doc = exportText && new DOMParser().parseFromString(exportText, "image/svg+xml");
+    if (!doc || doc.querySelector("parsererror")) {
+      select.disabled = true; select.title = `No Cricut export found (${exportUrl}); run make export`; return;
+    }
+    const byEdge = new Map(), pieces = new Map();
+    for (const text of doc.querySelectorAll("text[data-label]")) {
+      const piece = text.closest("g[data-piece]")?.getAttribute("data-piece");
+      if (text.hasAttribute("data-piece-number")) {
+        const frame = text.parentNode.querySelector(["circle", "square", "triangle"].map(mark => `path[data-piece-number="${CSS.escape(text.textContent)}"][data-mark="${mark}"]`).join(", "));
+        pieces.set(piece, {number: text.textContent, frame: frame?.getAttribute("data-mark") || ""});
+      } else byEdge.set(`${piece}|${text.getAttribute("data-pdf-number")}`, text.getAttribute("data-label"));
+    }
+    this.pieceNumbers = pieces;
+    const labels = {pieces, glue: g => byEdge.get(`${g.piece}|${g.number}`) || byEdge.get(`${g.tab_piece}|${g.number}`) || String(g.number)};
+    const apply = mode => {
+      this.pattern.setLabels(mode === "cricut" ? doc : null);
+      this.folded.setLabels(mode === "cricut" ? labels : null);
+      const numberMode = document.getElementById("number-label-view");
+      numberMode.value = mode === "cricut" ? "cricut" : "ocr";
+      this.folded.setLabelMode(numberMode.value);
+      try { localStorage.setItem(key, mode); } catch (e) {}
+    };
+    try { select.value = localStorage.getItem(key) === "cricut" ? "cricut" : "pdf"; } catch (e) {}
+    apply(select.value);
+    select.addEventListener("change", () => apply(select.value));
+  }
+  // Step through the model one mirror pair at a time, those with the most open glues and
+  // wrong-way folds first; pieces with no twin found come last, on their own.
+  setupPairWalk() {
+    const twins = this.model.findTwins(), seen = new Set();
+    this.pairs = [];
+    for (const piece of [...this.model.facesOf.keys()].sort()) {
+      if (seen.has(piece)) continue;
+      const pair = [piece, twins.get(piece)].filter(Boolean);
+      pair.forEach(p => seen.add(p));
+      this.pairs.push({pieces: pair, unlike: this.model.unlikeTwins.has(piece),
+                       trouble: pair.reduce((sum, p) => sum + this.model.trouble(p), 0)});
+    }
+    // Pairs the fold left for a person to judge come first, cardstock colours with the least to judge
+    // first; then twins traced unlike each other, then by open glues and wrong-way folds; lone pieces last.
+    const judge = p => (this.model.pieces[p]?.review || []).length, work = new Map();
+    for (const pair of this.pairs) {
+      pair.judge = pair.pieces.reduce((sum, p) => sum + judge(p), 0);
+      const m = this.model.pieces[pair.pieces[0]]?.material || "";
+      work.set(m, (work.get(m) || 0) + pair.judge);
+    }
+    const rank = pair => pair.judge ? work.get(this.model.pieces[pair.pieces[0]]?.material || "") : Infinity;
+    this.pairs.sort((a, b) => rank(a) - rank(b) || (a.pieces.length === 1) - (b.pieces.length === 1)
+      || b.unlike - a.unlike || b.trouble - a.trouble);
+    this.pairAt = 0;
+    const bar = document.getElementById("pair-bar");
+    // While stepping, only the pair's cardstock is shown, so other colours cannot hide the pair.
+    const filter = document.getElementById("material-filter");
+    const showMaterial = value => { if (filter.value !== value) { filter.value = value; filter.dispatchEvent(new Event("change")); } };
+    this.showPairMaterial = piece => showMaterial(this.model.pieces[piece]?.material || "");
+    document.getElementById("pair-walk").addEventListener("click", () => {
+      if (bar.hidden) this.filterBeforeWalk = filter.value;
+      bar.hidden = false; this.showPair(0);
+    });
+    bar.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => this.showPair(Number(b.dataset.step))));
+    document.getElementById("pair-edit").addEventListener("click", () => {
+      this.menuFace = this.model.facesOf.get(this.pairs[this.pairAt].pieces[0])[0];
+      this.openPieceEditor();
+    });
+    document.getElementById("pair-close").addEventListener("click", () => {
+      bar.hidden = true; this.folded.relatedPieces = []; showMaterial(this.filterBeforeWalk || "");
+      this.folded.paint(this.folded.selectedPiece, this.folded.selectedFace);
+    });
+    document.addEventListener("keydown", e => {
+      if (bar.hidden || !this.editor.hidden || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      const step = {n: 1, N: 1, PageDown: 1, b: -1, B: -1, PageUp: -1}[e.key];
+      if (step) { e.preventDefault(); this.showPair(step); }
+    });
+  }
+  setupInspection() {
+    const select = document.getElementById("inspection-list"), issues = [];
+    const short = piece => piece.replace(/^piece-/, "");
+    const addGroup = (label, entries) => {
+      entries = entries.filter(entry => inspectionMatchesMaterial(entry, document.getElementById("material-filter").value, this.model.pieces));
+      if (!entries.length) return;
+      const group = document.createElement("optgroup"); group.label = `${label} (${entries.length})`;
+      for (const entry of entries) {
+        const option = document.createElement("option");
+        option.value = String(issues.length); option.textContent = entry.label;
+        issues.push(entry); group.append(option);
+      }
+      select.append(group);
+    };
+    const refresh = () => {
+      const previous = select.value === "" ? null : issues[Number(select.value)];
+      const hadSelection = select.value !== "";
+      issues.length = 0;
+      const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = "Choose an issue…";
+      select.replaceChildren(placeholder);
+    const entries = buildInspectionIssues(this.model, this.edgeRows, this.cricutRows, document.getElementById("label-mode").value);
+    addGroup("● Errors — confirmed conflicts", entries.filter(e=>e.severity==="error"));
+    addGroup("● Needs checking — uncertain, not necessarily wrong", entries.filter(e=>e.severity==="warning"));
+    if (document.getElementById("show-confirmed").checked)
+      addGroup("● Confirmed — reviewed and accepted", entries.filter(e=>e.severity==="confirmed"));
+    for (const option of select.querySelectorAll("optgroup option")) {
+      const issue = issues[Number(option.value)];
+      option.style.color = {error:"#ff8585",warning:"#ffd166",confirmed:"#8bdd9b"}[issue.severity];
+      option.textContent = `${{error:"ERROR",warning:"CHECK",confirmed:"CONFIRMED"}[issue.severity]} · ${issue.label}`;
+    }
+    select.disabled = !issues.length;
+    const errors = issues.filter(e=>e.severity==="error").length, warnings = issues.filter(e=>e.severity==="warning").length;
+    select.options[0].textContent = this.edgeChecksAvailable ? `${errors} errors · ${warnings} need checking${issues.length ? " — choose an issue…" : " for this cardstock"}` : "Source edge checks unavailable — inspection is incomplete";
+      const retained = hadSelection && previous ? issues.findIndex(issue => issue.reason === previous.reason) : -1;
+      select.value = retained >= 0 ? String(retained) : "";
+      if (retained < 0) this.setInspection(null);
+    };
+    refresh();
+    document.getElementById("material-filter").addEventListener("change", refresh);
+    document.getElementById("label-mode").addEventListener("change", refresh);
+    document.getElementById("show-confirmed").addEventListener("change", refresh);
+    select.addEventListener("change", () => {
+      if (select.value === "") { this.setInspection(null); return; }
+      const issue = issues[Number(select.value)], [first, ...others] = issue.pieces;
+      const filter = document.getElementById("material-filter");
+      if (filter.value && !inspectionMatchesMaterial(issue, filter.value, this.model.pieces)) {
+        filter.value = ""; filter.dispatchEvent(new Event("change"));
+      }
+      document.getElementById("pair-bar").hidden = true;
+      document.getElementById("find-text").value = "";
+      this.setInspection(issue);
+      this.folded.relatedPieces = others; this.pattern.only = new Set(issue.pieces);
+      this.folded.paint(first, null); this.pattern.paint(first, null);
+      this.folded.focusPiece(issue.pieces);
+      this.pattern.showCrops(issue.pieces, issue.glue || null, issue.reason);
+      this.describe(this.model.faces[this.model.facesOf.get(first)[0]]);
+      for (const piece of others) this.describe(this.model.faces[this.model.facesOf.get(piece)[0]], true);
+      document.getElementById("viewer-status").textContent = issue.reason;
+    });
+  }
+  // Find a Cricut label, glue by its number, or piece by its id.
+  setupFind() {
+    const input = document.getElementById("find-text");
+    // Clearing the box (its ✕ or emptying it) tints every piece again and brings back all pages.
+    const showAll = () => {
+      this.pattern.only = null; this.pattern.paint(this.pattern.selectedPiece, this.pattern.selectedFace);
+      if (!this.pattern.found.hidden) { this.pattern.hideCrops(); this.pattern.setView([...this.pattern.full]); }
+    };
+    input.addEventListener("input", () => { if (!input.value.trim()) showAll(); });
+    this.pattern.el.addEventListener("found-closed", () => { input.value = ""; showAll(); });
+    document.getElementById("find").addEventListener("submit", e => {
+      e.preventDefault();
+      const text = input.value.trim().toLowerCase();
+      if (!text) { showAll(); return; }
+      const id = text.match(/^(?:piece-)?(\d\d)-(\d\d)$/), piece = id && `piece-${id[1]}-${id[2]}`;
+      let pieces = [], glue = null, cricutLabel = "";
+      if (piece && this.model.facesOf.has(piece)) {
+        pieces = [piece, this.model.pieces[piece]?.twin].filter(p => p && this.model.facesOf.has(p));
+      } else {
+        const labelRow = this.cricutRows.find(row => row.label?.toLowerCase() === text);
+        const labelPieces = labelRow?.pieces?.split(/\s+/).filter(p => this.model.facesOf.has(p)) || [];
+        if (labelRow && labelPieces.length) {
+          cricutLabel = labelRow.label;
+          pieces = [...new Set(labelPieces)];
+        } else {
+          glue = this.model.glues.find(g => String(g.number).toLowerCase() === text);
+          if (glue) pieces = [glue.piece, glue.tab_piece];
+        }
+      }
+      if (!pieces.length) {
+        document.getElementById("viewer-status").textContent = `Nothing called ${input.value.trim()}.`;
+        return;
+      }
+      const [first, ...otherPieces] = pieces, other = otherPieces[0];
+      const filter = document.getElementById("material-filter");
+      if (filter.value && pieces.some(p => this.model.pieces[p]?.material !== filter.value)) {
+        filter.value = ""; filter.dispatchEvent(new Event("change"));
+      }
+      this.folded.relatedPieces = otherPieces;
+      this.pattern.only = new Set(pieces);
+      this.folded.paint(first, null); this.pattern.paint(first, null);
+      const found = glue
+        ? `Glue ${glue.number}: ${glue.piece} (edge) ↔ ${glue.tab_piece} (tab), ${glue.status}, ${glue.gap_mm} mm`
+        : cricutLabel ? `Cricut label ${cricutLabel}: ${pieces.join(" and ")}`
+          : `${first}${other ? ` and its twin ${other}` : ""}`;
+      this.folded.focusPiece(pieces); this.pattern.showCrops(pieces, glue, found);
+      this.describe(this.model.faces[this.model.facesOf.get(first)[0]]);
+      for (const related of otherPieces) this.describe(this.model.faces[this.model.facesOf.get(related)[0]], true);
+      document.getElementById("viewer-status").textContent = found;
+    });
+  }
+  // Assembly player (assembly.json from make assembly): the model grows step by step in glue order,
+  // the step's pieces blue. Play adds a piece every PLAY_MS; Next/Previous step by hand.
+  setupAssembly(steps) {
+    const open = document.getElementById("build-open"), bar = document.getElementById("build-bar");
+    const play = document.getElementById("build-play"), known = new Set(Object.keys(this.model.pieces));
+    this.buildSteps = (steps || []).map(step => ({...step, pieces: step.pieces.filter(p => known.has(p))})).filter(step => step.pieces.length);
+    if (!this.buildSteps.length) return;
+    open.hidden = false; this.buildAt = 0;
+    const stop = () => { clearInterval(this.buildTimer); this.buildTimer = null; play.textContent = "▶ Play"; play.setAttribute("aria-label", "Play"); };
+    this.stopBuild = stop;
+    const filter = document.getElementById("material-filter");
+    open.addEventListener("click", () => {
+      document.getElementById("pair-bar").hidden = true;
+      if (filter.value) { filter.value = ""; filter.dispatchEvent(new Event("change")); }
+      // The see-through head would hide the pieces being glued (and is blue, like the new piece).
+      const head = document.getElementById("show-head");
+      this.headBeforeBuild = head.checked;
+      if (head.checked) { head.checked = false; head.dispatchEvent(new Event("change")); }
+      bar.hidden = false; this.folded.fitMirrorCenter(); this.showBuild(1);
+    });
+    const go = to => { stop(); this.showBuild(to); };
+    bar.querySelectorAll("[data-build]").forEach(b => b.addEventListener("click", () => {
+      const step = b.dataset.build;
+      go(step === "first" ? 1 : step === "last" ? this.buildSteps.length : this.buildAt + Number(step));
+    }));
+    const toggle = () => {
+      if (this.buildTimer) return stop();
+      if (this.buildAt >= this.buildSteps.length) this.showBuild(1);
+      play.textContent = "⏸ Pause"; play.setAttribute("aria-label", "Pause");
+      this.buildTimer = setInterval(() => {
+        if (this.buildAt >= this.buildSteps.length) stop(); else this.showBuild(this.buildAt + 1);
+      }, PLAY_MS);
+    };
+    play.addEventListener("click", toggle);
+    document.getElementById("build-close").addEventListener("click", () => {
+      stop(); bar.hidden = true; this.folded.setBuilt(null); this.folded.relatedPieces = []; this.folded.buildCurrent = null;
+      this.folded.outlineBuildStep(null);
+      this.folded.paint(null, null); this.pattern.paint(null, null); this.folded.fitMirrorCenter();
+      const head = document.getElementById("show-head");
+      if (this.headBeforeBuild && !head.checked) { head.checked = true; head.dispatchEvent(new Event("change")); }
+    });
+    document.addEventListener("keydown", e => {
+      if (bar.hidden || !this.editor.hidden || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      if (e.key === " ") { e.preventDefault(); toggle(); return; }
+      const to = {n: 1, N: 1, PageDown: 1, b: -1, B: -1, PageUp: -1}[e.key];
+      if (to) { e.preventDefault(); go(this.buildAt + to); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); go(e.key === "Home" ? 1 : this.buildSteps.length); }
+    });
+  }
+  // Cricut piece numbers of some pieces with their frames (○ left, □ right, △ no twin), twins as one
+  // entry (○□44); the piece ids without an export.
+  pieceNames(pieces) {
+    const names = new Map();
+    for (const piece of pieces) {
+      const entry = this.pieceNumbers?.get(piece), number = entry ? entry.number : piece.replace(/^piece-/, "");
+      names.set(number, (names.get(number) || "") + (entry ? {circle: "○", square: "□", triangle: "△"}[entry.frame] || "" : ""));
+    }
+    return [...names].map(([number, frames]) => [...frames].sort().reverse().join("") + number);
+  }
+  showBuild(at) {
+    const steps = this.buildSteps;
+    this.buildAt = Math.max(1, Math.min(steps.length, at));
+    const step = steps[this.buildAt - 1], [piece, ...twins] = step.pieces;
+    this.folded.setBuilt(new Set(steps.slice(0, this.buildAt).flatMap(s => s.pieces)));
+    this.folded.relatedPieces = twins; this.folded.buildCurrent = new Set(step.pieces);
+    this.folded.outlineBuildStep(step.pieces);
+    this.folded.paint(piece, null); this.pattern.paint(piece, null);
+    this.folded.focusPiece(step.pieces); this.pattern.focus(piece);
+    const names = this.pieceNames(step.pieces).join(" ");
+    const onto = this.pieceNames(step.onto || []);
+    const how = step.starts_part ? "start a new part" : `glue onto ${onto.slice(0, 6).join(", ")}${onto.length > 6 ? " …" : ""}`
+      + (step.joins ? ` (joins ${step.joins + 1} parts)` : "");
+    const material = this.model.pieces[piece]?.material || step.material || "";
+    document.getElementById("build-label").innerHTML = "";
+    const bold = document.createElement("b"); bold.textContent = `Step ${this.buildAt} of ${steps.length}`;
+    document.getElementById("build-label").append(bold, ` · ${twins.length ? "pair" : "piece"} ${names} · ${material} · ${how}`);
+  }
+  showPair(step) {
+    this.pairAt = (this.pairAt + step + this.pairs.length) % this.pairs.length;
+    const {pieces, trouble, unlike, judge} = this.pairs[this.pairAt], [piece, twin] = pieces;
+    this.showPairMaterial(piece);
+    this.folded.relatedPieces = twin ? [twin] : [];
+    this.folded.paint(piece, null); this.pattern.paint(piece, null);
+    this.folded.focusPiece(pieces); this.pattern.focus(piece);
+    this.describe(this.model.faces[this.model.facesOf.get(piece)[0]]);
+    if (twin) this.describe(this.model.faces[this.model.facesOf.get(twin)[0]], true);
+    document.getElementById("pair-label").textContent = `${twin ? "Pair" : "Piece"} ${this.pairAt + 1} of ${this.pairs.length}: `
+      + `${twin ? `${piece} ↔ ${twin}` : `${piece} (no twin found)`} · ${judge ? `${judge} for you to judge (${this.model.pieces[piece]?.material}) · ` : ""}${unlike ? "shapes differ · " : ""}`
+      + (trouble ? `${trouble} open glue${trouble === 1 ? "" : "s"} or wrong-way fold${trouble === 1 ? "" : "s"}` : "nothing flagged");
+  }
+  setInspection(issue) {
+    const marks = inspectionMarks(this.model, issue);
+    this.folded.showInspection(marks); this.pattern.inspectionTargets = marks;
+    this.pattern.found.querySelectorAll(".inspection-marks").forEach(node=>node.remove());
+  }
+  select(face, from, recenter = true) {
+    const f = this.model.faces[face];
+    this.setInspection(null);
+    this.folded.relatedPieces = [];
+    this.folded.paint(f.piece, face); this.pattern.paint(f.piece, face);
+    // Picked in 3D: the 2D side shows just that piece, cut from its page scan.
+    if (from === "3d") {
+      if (recenter) this.folded.focus(face, true);
+      this.pattern.only = new Set([f.piece]);
+      this.pattern.showCrops([f.piece], null, `${f.piece} · ${this.model.pieces[f.piece]?.material || ""} cardstock`);
+    } else this.folded.focus(face);
+    this.describe(f);
+    if (from === "3d" || from === "svg")
+      window.parent.postMessage({type: "fold3d-select-piece", piece: f.piece}, location.origin);
+  }
+  // Pieces to cut again: right-click > Recut this piece marks them red in 3D; the list is data/<model>/recut.txt,
+  // kept by the review server, and "Make recut" runs make recut there for a Cricut upload of just those pieces.
+  async listenRecut() {
+    const button = document.getElementById("recut-run"), status = document.getElementById("viewer-status");
+    this.recutKey = `fold3d-recut:${jsonUrl}`;
+    try {
+      const response = await fetch(`${this.reviewOrigin}/api/recut?model=${encodeURIComponent(modelName)}`);
+      if (!response.ok) throw new Error(response.status);
+      this.model.recut = new Set((await response.json()).pieces);
+    } catch { this.model.recut = new Set(JSON.parse(localStorage.getItem(this.recutKey) || "[]")); }
+    this.showRecut();
+    button.addEventListener("click", async () => {
+      button.disabled = true; status.textContent = `Making the recut sheets for ${this.model.recut.size} piece(s)…`;
+      try {
+        const result = await this.saveRecut(true);
+        status.innerHTML = `Recut sheets ready: <a href="${this.reviewOrigin}${result.upload}" target="_blank">open the Cricut upload</a>`;
+      } catch (error) { status.textContent = `Recut failed: ${error.message}`; }
+      button.disabled = false;
+    });
+  }
+  async saveRecut(run = false) {
+    localStorage.setItem(this.recutKey, JSON.stringify([...this.model.recut]));
+    const response = await fetch(`${this.reviewOrigin}/api/recut`, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: modelName, pieces: [...this.model.recut], run})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || response.status);
+    return result;
+  }
+  async toggleRecut(piece) {
+    this.model.recut.has(piece) ? this.model.recut.delete(piece) : this.model.recut.add(piece);
+    this.showRecut();
+    const status = document.getElementById("viewer-status");
+    try { await this.saveRecut(); status.textContent = `${this.model.recut.size} piece(s) marked for recut (saved to recut.txt).`; }
+    catch { status.textContent = "Recut marks saved in this browser only; start the review server (make review) to save recut.txt."; }
+  }
+  showRecut() {
+    const button = document.getElementById("recut-run");
+    button.hidden = !this.model.recut.size; button.textContent = `Make recut (${this.model.recut.size})`;
+    this.folded.paint(this.folded.selectedPiece, this.folded.selectedFace);
+  }
+  showFaceMenu(face, x, y) {
+    this.menuFace = face;
+    this.select(face, "3d", false);
+    const menu = this.faceMenu, f = this.model.faces[face], isTab = this.model.isTab(face);
+    menu.querySelector('[data-tab="true"]').hidden = isTab;
+    menu.querySelector('[data-tab="false"]').hidden = !isTab;
+    menu.querySelector('[data-tab="auto"]').hidden = !this.model.tabOverrides.has(f.id);
+    menu.querySelector("[data-recut]").textContent = this.model.recut.has(f.piece) ? "Don't recut this piece" : "Recut this piece";
+    menu.hidden = false;
+    menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
+    menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
+  }
+  openPieceEditor() {
+    const face = this.model.faces[this.menuFace];
+    if (!modelName) {
+      document.getElementById("viewer-status").textContent = "Could not identify the source model for Piece Review.";
+      return;
+    }
+    document.getElementById("piece-editor-title").textContent = `Edit ${face.piece}`;
+    this.folded.focusPiece(face.piece);
+    const url = new URL("/review", this.reviewOrigin);
+    url.search = new URLSearchParams({server: "1", model: modelName, piece: face.piece, embed: "1", parentOrigin: location.origin});
+    this.editorFrame.src = url.href;
+    this.editor.hidden = false;
+  }
+  closePieceEditor() {
+    this.editor.hidden = true;
+    this.editorFrame.src = "about:blank";
+  }
+  describe(f, append = false) {
+    const piece = this.model.pieces[f.piece];
+    const glues = this.model.gluesOf(f.piece).sort((a, b) => this.model.isOpen(b) - this.model.isOpen(a) || b.gap_mm - a.gap_mm);
+    const info = document.getElementById("info");
+    if (!append) info.innerHTML = "";
+    const h = document.createElement("h2");
+    const faceIndex = this.model.faces.indexOf(f);
+    h.textContent = `${f.piece} · face ${f.id.split("/")[1]} · ${this.model.isTab(faceIndex) ? "tab · white" : `${piece.material} cardstock`}`;
+    info.append(h);
+    for (const note of piece.review || []) {
+      const p = document.createElement("div"); p.className = "note"; p.textContent = `To judge: ${note}`; info.append(p);
+    }
+    if (piece.inspect) {
+      const p = document.createElement("div"); p.className = "note"; p.textContent = `To check: ${piece.inspect}`; info.append(p);
+    }
+    const ul = document.createElement("ul");
+    for (const g of glues) {
+      const li = document.createElement("li"), other = g.piece === f.piece ? g.tab_piece : g.piece;
+      li.textContent = `${g.number} with ${other}: ${g.status}${this.model.isOpen(g) ? ` (${g.gap_mm} mm)` : ""}`;
+      if (this.model.isOpen(g)) li.className = "open";
+      ul.append(li);
+    }
+    info.append(ul);
+  }
+}
+
+function addHead(folded, head) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(head.vertices.flat(), 3));
+  geometry.setIndex(head.faces.flat());
+  geometry.computeVertexNormals();
+  const skin = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({color: 0x3f74b5, transparent: true,
+    opacity: 0.45, side: THREE.DoubleSide, depthWrite: false}));
+  skin.raycast = () => {};            // clicks go through the head to the card
+  skin.renderOrder = 1;
+  folded.scene.add(skin);
+  const toggle = document.getElementById("show-head");
+  document.getElementById("head-switch").hidden = false;
+  document.getElementById("head-switch").title += ` (${head.head} head, mask at ${Math.round(head.scale * 100)} %)`;
+  toggle.addEventListener("change", () => { skin.visible = toggle.checked; });
+}
+
+try {
+  const labelsUrl = modelName ? `/api/labels?model=${encodeURIComponent(modelName)}` : "";
+  const [data, svgText, exportText, cricutRows, edgeChecks, assemblySteps] = await Promise.all([
+    fetch(jsonUrl).then(r => { if (!r.ok) throw new Error(`${jsonUrl}: ${r.status}`); return r.json(); }),
+    fetch(svgUrl).then(r => { if (!r.ok) throw new Error(`${svgUrl}: ${r.status}`); return r.text(); }),
+    fetch(exportUrl).then(r => r.ok ? r.text() : "").catch(() => ""),  // optional: Cricut labels
+    labelsUrl ? fetch(labelsUrl).then(r => r.ok ? r.json() : []).catch(() => []) : Promise.resolve([]),
+    modelName ? fetch(`/api/edge-checks?model=${encodeURIComponent(modelName)}`).then(r=>r.ok?r.json():null).catch(()=>null) : Promise.resolve(null),
+    // The build order (make assembly) next to fold3d.json, for the Assemble player; optional.
+    fetch(sameOrigin(params.get("assembly") || jsonUrl.replace(/fold3d\.json($|\?)/, "assembly.json$1"), "assembly"))
+      .then(r => r.ok ? r.json() : null).then(a => a?.steps || []).catch(() => []),
+  ]);
+  // Without the review server (e.g. the Pages site), Find reads the Cricut labels from the export SVG.
+  if (!cricutRows.length && exportText) {
+    const byLabel = new Map();
+    const doc = new DOMParser().parseFromString(exportText, "image/svg+xml");
+    for (const text of doc.querySelectorAll("text[data-label]")) {
+      const piece = text.closest("[data-piece]")?.getAttribute("data-piece");
+      if (piece) byLabel.set(text.getAttribute("data-label"), (byLabel.get(text.getAttribute("data-label")) || new Set()).add(piece));
+    }
+    for (const [label, pieces] of byLabel) cricutRows.push({label, pieces: [...pieces].join(" ")});
+  }
+  const model = new Model(data);
+  const orientedExport = orientPieceIdentifiers(exportText, model);
+  window.viewer = new Viewer(model, svgText, orientedExport, readPrintLabels(svgText, cricutRows, model, orientedExport), cricutRows, edgeChecks || [], edgeChecks !== null, assemblySteps);
+  window.addEventListener("message", event => {
+    if (window.parent === window || event.origin !== location.origin || event.source !== window.parent ||
+        event.data?.type !== "review-select-piece") return;
+    const face = window.viewer.model.facesOf.get(event.data.piece)?.[0];
+    if (face !== undefined) window.viewer.select(face, "parent");
+  });
+  // The head fit (make headfit) next to fold3d.json, if there is one: a see-through head in the mask.
+  const headUrl = sameOrigin(params.get("head") || jsonUrl.replace(/fold3d\.json($|\?)/, "head-fit-mesh.json$1"), "head");
+  fetch(headUrl).then(r => r.ok ? r.json() : null).then(head => {
+    if (head) addHead(window.viewer.folded, head);
+  }).catch(() => {});
+  if (window.parent !== window)
+    window.parent.postMessage({type: "fold3d-ready"}, location.origin);
+} catch (err) {
+  showError(err.message);
+}
+</script>
+</body>
+</html>
