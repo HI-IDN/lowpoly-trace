@@ -16,7 +16,7 @@ Each stage is a class in `src/lowpoly_trace/`:
 | Mirror twins | `symmetry.py` | Twins have the same faces; their glue tabs may differ. Face corners that sit 0.2–1.5 mm from their mirror corner move to the mirrored mean, or onto the twin when only the twin folded cleanly in the last 3D fold (up to 3 mm). A fold one twin lacks is added where the scan shows one. Mirror folds read in different styles both take the style the scan shows more clearly. Corners and folds edited by hand are left alone. Logged in `mirror-fixes.csv`. |
 | Model | `model.py` | `Piece`, `Fold`, `Label` and `PageLayout`, in page pixels. |
 | Write | `svg.py` | One Inkscape SVG for the whole project: document size in inches for Cricut Design Space, drawing coordinates in millimetres. |
-| 3D fold | `fold3d.py`, `glueplan.py` | Folds the pattern back into the 3D model with `make -f fold3d.mk` and checks every glue. Glue is modular: by cardstock, then glue units of same-colour pieces tied by glues, then the joins between colours; `make -f fold3d.mk plan` lists them in seconds. See [3D fold-up](reference.qmd#d-fold-up). Head fit, build order, generated tabs and re-cutting: [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). |
+| 3D fold | | Folding the pattern back into the 3D model and the 3D viewer: [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold). Generated tabs, build order, head fit and re-cutting: [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). |
 | Export | `export.py` | Last step, run with `make export` once review and fixes are done. Writes `<project>-export.svg` and the label key `<project>-labels.csv`. |
 
 ## Reviewing in Inkscape
@@ -47,16 +47,3 @@ The numbers are text, so you can correct one by double-clicking it. For the Cric
 
 
 For cutting the export on a Cricut (cut plan, Design Space operations, recut), see [Cutting on a Cricut](cricut.qmd).
-
-## 3D viewer and Piece Review {#viewer}
-
-`app/fold3d-viewer.html` shows the folded model (`fold3d.json`) beside the flat pattern; picking a face in 3D shows that piece, cropped from its page when scans are available, and picking a piece in 2D lights up its faces. The models repository serves it with `make review MODEL=<model>` (local, with saving) and puts a read-only copy on its unlisted site with `make site`.
-
-- **Cardstock** filter shows one material in both views; *Cardstock tint* sets how strongly faces take the card colour.
-- **Labels** switches between the PDF numbers and the Cricut labels from the export (short glue labels and piece numbers, mirror twins sharing a number in a circle or square); *3D numbers* chooses which labels sit on the faces.
-- **Find** takes a PDF glue number (the two pieces, glue edge in red), a Cricut label (the pieces carrying it) or a piece id (that piece and its twin); *Show all pages* goes back.
-- **Issues** lists the pieces the fold flags for inspection (red: confirmed conflict, yellow: uncertain, green: reviewed and accepted); picking one marks the affected corners or edges in blue without changing the model.
-- **Assemble** (when `assembly.json` from lowpoly-unfold is next to `fold3d.json`) builds the model in glue order: *Play* adds one step every 1.2 s, ◀ and ▶ go one piece back or forward (keys B and N, space plays or pauses, Home and End jump to the ends). Only the pieces glued so far are shown, the new one in blue, and the bar names it by its Cricut number with its frame (○□27 for a twin pair, △12 for a centre piece) and the pieces it glues onto. It works on a phone, where the buttons sit under the step text.
-- **Mirror pairs** steps through the twin pairs, worst first, with *Back*/*Next* (keys B and N); *Edit pair…* opens both in Piece Review.
-- Right-click a face to *Edit piece in Piece Review…*, mark it as tab or surface (*Save tab marks & re-glue* writes the overrides and folds again), or *Recut this piece*; *Make recut* then runs `make recut` and opens the Cricut upload.
-- The split between the two views can be dragged or collapsed to either side.

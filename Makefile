@@ -16,8 +16,7 @@
 #                   export contract (report/export-contract.qmd)
 #   make deadcode   vulture dead-code scan of src/ (pip install -e ".[dev]"); vulture-whitelist.py
 #                   lists code that is used but looks unused to vulture
-#   make check      everything CI runs: Python and viewer tests, export-check, the example and its 3D fold-up
-#   make -f fold3d.mk  fold the traced pieces into the 3D model and check every glue (see fold3d.mk)
+#   make check      everything CI runs: Python tests, export-check and the example
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
@@ -35,7 +34,7 @@ CONFIG  ?= data/example/example.yaml
 PROJECT ?= $(basename $(notdir $(CONFIG)))
 OUT     ?= $(patsubst %/,%,$(dir $(CONFIG)))
 DPI     ?= 180
-SOURCES := $(filter-out %/export.py %/fold3d.py %/glueplan.py %/inspection.py,$(wildcard src/lowpoly_trace/*.py))
+SOURCES := $(filter-out %/export.py,$(wildcard src/lowpoly_trace/*.py))
 CONVERT  = $(PYTHON) -m lowpoly_trace --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
 .PHONY: all page redo piece number fix export export-check check example obj reproduce install clean
@@ -69,7 +68,7 @@ fix:
 
 export: $(OUT)/$(PROJECT)-export.svg
 
-$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_trace/export.py src/lowpoly_trace/retab.py
+$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_trace/export.py
 	$(PYTHON) -m lowpoly_trace.export --config $(CONFIG) --output $(OUT)
 
 export-check:
@@ -119,13 +118,9 @@ install:
 # The same steps as the Tests workflow (.github/workflows/test.yml), on the synthetic example.
 check:
 	$(PYTHON) -m pytest -q
-	for f in tests/*.cjs; do node "$$f" || exit 1; done
 	$(MAKE) export-check
 	$(MAKE) CONFIG=data/example/example.yaml
 	test -s data/example/example.svg
-	rm -rf output/example-fold && mkdir -p output && cp -r data/example output/example-fold   # fold a copy: data/example stays unfolded
-	$(MAKE) -f fold3d.mk CONFIG=output/example-fold/example.yaml COLD=1
-	test -s output/example-fold/fold3d.json
 
 clean:
 	rm -rf $(OUT)/previews $(OUT)/$(PROJECT).svg $(OUT)/$(PROJECT)-export.svg $(OUT)/$(PROJECT)-labels.csv $(OUT)/edge-numbers.csv $(OUT)/number-misreads.csv $(OUT)/README.md $(OUT)/pieces $(OUT)/cache $(OUT)/review.png $(OUT)/check-page.json output/$(PROJECT)
