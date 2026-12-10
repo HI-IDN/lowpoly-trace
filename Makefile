@@ -13,7 +13,7 @@
 #                   of 558, one per glue pair) and pieces filled in their cardstock colour; the key
 #                   from label to PDF number goes to <project>-labels.csv
 #   make export-check  rebuild the synthetic fixture in fixtures/export/ and check it against the
-#                   export contract (report/export-contract.qmd)
+#                   export contract (docs/export-contract.qmd)
 #   make deadcode   vulture dead-code scan of src/ (pip install -e ".[dev]"); vulture-whitelist.py
 #                   lists code that is used but looks unused to vulture
 #   make check      everything CI runs: Python tests, export-check and the example
@@ -125,20 +125,27 @@ check:
 clean:
 	rm -rf $(OUT)/previews $(OUT)/$(PROJECT).svg $(OUT)/$(PROJECT)-export.svg $(OUT)/$(PROJECT)-labels.csv $(OUT)/edge-numbers.csv $(OUT)/number-misreads.csv $(OUT)/README.md $(OUT)/pieces $(OUT)/cache $(OUT)/review.png $(OUT)/check-page.json output/$(PROJECT)
 
-# Results site (Quarto website in report/, R with tidyverse, xml2 and DT).
-#   make report     render report/_site/index.html from the current output
+# Results site (Quarto website in docs/, R with tidyverse, xml2 and DT).
+#   make report     render docs/_site/index.html from the current output
 .PHONY: report
 report: $(OUT)/$(PROJECT).svg
-	LC_ALL=C.UTF-8 REPORT_OUT=$(abspath $(OUT)) REPORT_PROJECT=$(PROJECT) quarto render report
+	LC_ALL=C.UTF-8 REPORT_OUT=$(abspath $(OUT)) REPORT_PROJECT=$(PROJECT) quarto render docs
 #   make preview    serve it on localhost and re-render on save
 .PHONY: preview
 preview: $(OUT)/$(PROJECT).svg
-	LC_ALL=C.UTF-8 REPORT_OUT=$(abspath $(OUT)) REPORT_PROJECT=$(PROJECT) quarto preview report
-#   make report-data  summary statistics for the public site -> report/data/$(PROJECT)/
+	LC_ALL=C.UTF-8 REPORT_OUT=$(abspath $(OUT)) REPORT_PROJECT=$(PROJECT) quarto preview docs
+#   make docs       render the public site (summary data only); make publish pushes it
+#                   to the docs branch that GitHub Pages serves
+.PHONY: docs publish
+docs:
+	quarto render docs
+publish:
+	sh docs/publish.sh
+#   make report-data  summary statistics for the public site -> docs/data/$(PROJECT)/
 #                     (counts and binned distributions only; review before committing)
 .PHONY: report-data
 report-data:
-	Rscript report/R/stats.R $(OUT) report/data/$(PROJECT)
+	Rscript docs/R/stats.R $(OUT) docs/data/$(PROJECT)
 
 # Paper 1 benchmark (bench/): synthetic templates with exact ground truth, existing
 # vectorizers, shared cut/fold classifier, conventional and fabrication-aware metrics.

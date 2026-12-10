@@ -2,3 +2,5 @@
 /generated/
 /.quarto/
 /*_files/
+
+**/*.quarto_ipynb

@@ -23,7 +23,7 @@ What is still open, by issue. Everything described on the other pages is merged.
 |---|---|---|
 | [#11](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/11) | benchmark corpus with ground truth | synthetic templates in [Benchmark](benchmark.qmd); real templates to come |
 | [#7](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/7) | RQ1: reconstruction against a gold set and baselines | baselines A to C and metrics F1 to F5 run in [Benchmark](benchmark.qmd) |
-| [#10](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/10) | RQ4: do digital metrics predict physical assembly? | metric correlations in [Benchmark](benchmark.qmd); 3D closure in [3D fold-up](fold3d.qmd); no physical test yet |
+| [#10](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/10) | RQ4: do digital metrics predict physical assembly? | metric correlations in [Benchmark](benchmark.qmd); 3D closure in [lowpoly-fold](https://hi-idn.github.io/lowpoly-fold/); no physical test yet |
 | [#8](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/8) | RQ2: ablation of joint geometry, text and topology | not started |
 | [#9](https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9) | RQ3: correction effort, guided vs exhaustive review | not started; corrections are logged |
 

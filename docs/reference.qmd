@@ -25,9 +25,9 @@ title: "Reference"
 | `make export-check` | Rebuild the synthetic export fixture and check it against the contract |
 | `make check` | Run everything CI runs: Python tests, export-check and the synthetic example |
 | `make install` | Install the Python dependencies |
-| `make report` | Render this site into `report/_site` |
+| `make report` | Render this site into `docs/_site` |
 | `make preview` | Serve this site on localhost and re-render on save |
-| `make report-data` | Write the summary statistics the public site is built from into `report/data/<project>/` |
+| `make report-data` | Write the summary statistics the public site is built from into `docs/data/<project>/` |
 | `make clean` | Remove generated output |
 
 ## Manifest

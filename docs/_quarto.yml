@@ -1,0 +1,118 @@
+# Written by lowpoly's docs-template/site.py from site.yml: edit site.yml, then run
+# `make docs-sync` in the lowpoly umbrella (or python docs-template/site.py docs).
+project:
+  type: website
+  output-dir: _site
+  resources:
+  - styles/hi-watermark.css
+  - img/hi/hi_logo.svg
+  render:
+  - '*.qmd'
+  pre-render: Rscript R/prepare.R
+lang: en
+website:
+  title: lowpoly-trace
+  description: Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs.
+  site-url: https://hi-idn.github.io/lowpoly-trace/
+  repo-url: https://github.com/HI-IDN/lowpoly-trace
+  repo-subdir: docs
+  repo-actions:
+  - edit
+  - issue
+  favicon: img/hi/favicon.svg
+  page-navigation: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    logo: img/hi/hi_named_logo-en.svg
+    logo-alt: University of Iceland
+    background: primary
+    left:
+    - text: Home
+      href: index.qmd
+    - text: Install
+      href: install.qmd
+    - text: Quickstart
+      href: quickstart.qmd
+    - text: Guide
+      href: usage.qmd
+    - text: Cricut
+      href: cricut.qmd
+    - text: Method
+      href: method.qmd
+    - text: Results
+      href: sheets.qmd
+    - text: Reference
+      href: reference.qmd
+    right:
+    - text: Pipeline
+      menu:
+      - text: lowpoly (overview)
+        href: https://hi-idn.github.io/lowpoly/
+      - text: 'lowpoly-fold: SVG to 3D'
+        href: https://hi-idn.github.io/lowpoly-fold/
+      - text: 'lowpoly-unfold: 3D to template'
+        href: https://hi-idn.github.io/lowpoly-unfold/
+      - text: 'papercraft-nester: sheets'
+        href: https://tungufoss.github.io/papercraft-nester/
+    - icon: github
+      href: https://github.com/HI-IDN/lowpoly-trace
+      aria-label: Source on GitHub
+  sidebar:
+    style: floating
+    collapse-level: 1
+    contents:
+    - index.qmd
+    - section: Getting started
+      contents:
+      - install.qmd
+      - quickstart.qmd
+    - section: Guide
+      contents:
+      - usage.qmd
+      - cricut.qmd
+    - section: Method
+      contents:
+      - method.qmd
+    - section: Results
+      contents:
+      - sheets.qmd
+      - glue-pairs.qmd
+    - section: Research
+      contents:
+      - benchmark.qmd
+      - wip.qmd
+    - section: Reference
+      contents:
+      - reference.qmd
+      - export-contract.qmd
+  page-footer:
+    left: © 2026 Helga Ingimundardóttir, University of Iceland
+    right:
+    - text: quarto-hi
+      href: https://github.com/HI-IDN/quarto-hi
+format:
+  html:
+    theme:
+    - cosmo
+    - styles/hi-site.scss
+    css: styles/hi-watermark.css
+    include-in-header:
+    - text: '<link rel="preconnect" href="https://fonts.googleapis.com">
+
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+        <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous"
+        referrerpolicy="no-referrer">
+
+        '
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+execute:
+  echo: false
+  warning: false
+  message: false

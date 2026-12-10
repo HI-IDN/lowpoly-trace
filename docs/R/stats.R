@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
 # Summary statistics for the public site: `make report-data` runs
-#   Rscript report/R/stats.R data/<project> report/data/<project>
+#   Rscript docs/R/stats.R data/<project> docs/data/<project>
 # It reads a model's own tables (edges, corrections, misreads, mirrors, checks, 3D glue) and
-# writes only counts and binned distributions, so report/data/ holds no traced geometry and no
+# writes only counts and binned distributions, so docs/data/ holds no traced geometry and no
 # per-edge rows. A 3D preview render (fold3d.png), when present, is copied as the one
 # static image. Review what it wrote before committing it.
 
