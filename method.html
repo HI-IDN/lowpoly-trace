@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-10-16">
+
+<title>Method – lowpoly-trace</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./sheets.html" rel="next">
+<link href="./cricut.html" rel="prev">
+<link href="./img/hi/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-6bde25d7129cd6bd8894f75d3b1e97fc.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-0ae590e0f3288697f5a8dad9470dc84b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+
+<link rel="stylesheet" href="styles/hi-watermark.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./img/hi/hi_named_logo-en.svg" alt="University of Iceland" class="navbar-logo light-content">
+    <img src="./img/hi/hi_named_logo-en.svg" alt="University of Iceland" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">lowpoly-trace</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./install.html"> 
+<span class="menu-text">Install</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./quickstart.html"> 
+<span class="menu-text">Quickstart</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./usage.html"> 
+<span class="menu-text">Guide</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./cricut.html"> 
+<span class="menu-text">Cricut</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./method.html"> 
+<span class="menu-text">Method</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./sheets.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./reference.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-pipeline" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Pipeline</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-pipeline">    
+        <li>
+    <a class="dropdown-item" href="https://hi-idn.github.io/lowpoly/">
+ <span class="dropdown-text">lowpoly (overview)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://hi-idn.github.io/lowpoly-fold/">
+ <span class="dropdown-text">lowpoly-fold: SVG to 3D</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://hi-idn.github.io/lowpoly-unfold/">
+ <span class="dropdown-text">lowpoly-unfold: 3D to template</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://tungufoss.github.io/papercraft-nester/">
+ <span class="dropdown-text">papercraft-nester: sheets</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/HI-IDN/lowpoly-trace"> <i class="bi bi-github" role="img" aria-label="Source on GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./method.html">Method</a></li><li class="breadcrumb-item"><a href="./method.html">Method</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">lowpoly-trace</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Getting started</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Install</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quickstart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quickstart</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Guide</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./usage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Guide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cricut.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cutting on a Cricut</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Method</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./method.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Method</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Results</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sheets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sheets: before and after</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./glue-pairs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Glue pairs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./benchmark.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Benchmark</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./wip.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Work in progress</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Reference</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./export-contract.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Export SVG contract</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#pipeline" id="toc-pipeline" class="nav-link active" data-scroll-target="#pipeline">Pipeline</a>
+  <ul class="collapse">
+  <li><a href="#render" id="toc-render" class="nav-link" data-scroll-target="#render">1 Render</a></li>
+  <li><a href="#detect" id="toc-detect" class="nav-link" data-scroll-target="#detect">2 Detect</a></li>
+  <li><a href="#read-numbers" id="toc-read-numbers" class="nav-link" data-scroll-target="#read-numbers">3 Read numbers</a></li>
+  <li><a href="#apply-saved-fixes" id="toc-apply-saved-fixes" class="nav-link" data-scroll-target="#apply-saved-fixes">4 Apply saved fixes</a></li>
+  <li><a href="#joint-repair" id="toc-joint-repair" class="nav-link" data-scroll-target="#joint-repair">5 Joint repair</a></li>
+  <li><a href="#self-checks" id="toc-self-checks" class="nav-link" data-scroll-target="#self-checks">6 Self-checks</a></li>
+  </ul></li>
+  <li><a href="#human-in-the-loop" id="toc-human-in-the-loop" class="nav-link" data-scroll-target="#human-in-the-loop">Human in the loop</a>
+  <ul class="collapse">
+  <li><a href="#what-the-person-is-asked" id="toc-what-the-person-is-asked" class="nav-link" data-scroll-target="#what-the-person-is-asked">What the person is asked</a></li>
+  <li><a href="#what-happens-to-an-answer" id="toc-what-happens-to-an-answer" class="nav-link" data-scroll-target="#what-happens-to-an-answer">What happens to an answer</a></li>
+  <li><a href="#why-the-review-is-split-this-way" id="toc-why-the-review-is-split-this-way" class="nav-link" data-scroll-target="#why-the-review-is-split-this-way">Why the review is split this way</a></li>
+  </ul></li>
+  <li><a href="#research-use" id="toc-research-use" class="nav-link" data-scroll-target="#research-use">Research use</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/HI-IDN/lowpoly-trace/edit/main/docs/method.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/HI-IDN/lowpoly-trace/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./method.html">Method</a></li><li class="breadcrumb-item"><a href="./method.html">Method</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Method</h1>
+<p class="subtitle lead">The tracing algorithm and the human-in-the-loop review</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">October 16, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page describes how <code>lowpoly-pdf-to-svg</code> turns a papercraft template into a cut file, and how a person and the program share the work of getting it right. The program does every step it can check itself and fixes what it can prove. It asks the person only about what it cannot decide. Every answer is saved, applied on each later build, and used to train the number reader. The numbers below come from the Bowser model on the current <code>main</code> branch.</p>
+<p>The design rests on one observation. A low-poly template carries more than its picture. Every printed edge number appears exactly twice, once on each of the two edges that are glued together. The two edges must be the same length, one of them must sit on a glue tab, and the finished model must fold up and close. These rules let the program check its own trace without any ground truth. Tracing alone, judged by how close the picture looks, cannot catch these errors. The <a href="./benchmark.html">benchmark</a> shows that visual metrics barely react to them.</p>
+<section id="pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="pipeline">Pipeline</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+  pdf[PDF template] --&gt; render[1 Render pages]
+  render --&gt; detect[2 Detect pieces, cuts, folds, number marks]
+  detect --&gt; read[3 Read numbers: Tesseract + digit matcher]
+  read --&gt; hand[4 Apply saved hand fixes]
+  hand --&gt; joint[5 Joint repair: look-alikes, mirror twins]
+  joint --&gt; check[6 Self-checks: pairs, junctions, scale, 3D fold-up]
+  check --&gt; out[Inkscape SVG, edge table, status page]
+  check --&gt; cards[7 Check page: only what is left in doubt]
+  cards -- "corrections, lines, piece fixes" --&gt; hand
+  cards -- "corrected digits" --&gt; read
+</pre>
+</div>
+<p></p><figcaption> One build (<code>make</code>). Grey boxes run without a person; the check page is the only step that needs one, and its saved files feed the next build.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="render" class="level3">
+<h3 class="anchored" data-anchor-id="render">1 Render</h3>
+<p><code>pdftoppm</code> renders each page listed in the project YAML at 180 dpi. The YAML assigns each page to a cardstock colour and names the fold styles the template uses. All later geometry is in millimetres, using the page’s own scale.</p>
+</section>
+<section id="detect" class="level3">
+<h3 class="anchored" data-anchor-id="detect">2 Detect</h3>
+<p>The template prints three kinds of ink, and <code>detect.py</code> separates them:</p>
+<ul>
+<li><strong>Cut lines</strong> are solid grey strokes that enclose each piece. A piece is the background area fully enclosed by cut lines. Its outline is traced and then reduced to corner points joined by straight segments, because a low-poly piece has no curves. Each segment is fitted to the printed line, and a corner is kept only where the ink turns.</li>
+<li><strong>Fold lines</strong> are dashed (valley) or dash-dot (mountain) grey strokes. Dashes are thinned to centrelines and merged when collinear. Each fold is refitted to its dashes and stretched from cut to cut, ending on a corner. Its style is read from the dash pattern under it.</li>
+<li><strong>Edge numbers</strong> are the darkest ink. Glyphs are grouped into number marks, and each mark is attached to the cut edge or tab fold it labels. Ink that belongs to no piece stays on the Review layer, so nothing disappears silently.</li>
+</ul>
+</section>
+<section id="read-numbers" class="level3">
+<h3 class="anchored" data-anchor-id="read-numbers">3 Read numbers</h3>
+<p>Every number mark goes to two readers. Tesseract reads it in both orientations. A small digit matcher is trained on the page itself, using digits from reads Tesseract is sure of plus every digit a person has corrected. A reading is accepted when both readers agree, or when Tesseract alone is very sure (confidence 93 or higher).</p>
+<p>The remaining marks are settled together, not one at a time. Since every number is printed twice, an uncertain mark prefers a close candidate reading that completes a pair. Any number not printed exactly twice is flagged.</p>
+</section>
+<section id="apply-saved-fixes" class="level3">
+<h3 class="anchored" data-anchor-id="apply-saved-fixes">4 Apply saved fixes</h3>
+<p>Three files in the model folder hold what a person has decided. Each build applies them after reading, so nothing has to be corrected twice.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>file</th>
+<th>holds</th>
+<th>matched by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>number-corrections.csv</code></td>
+<td>what a number should say (or that it is not a number)</td>
+<td>the nearest mark on that piece, within 2 mm</td>
+</tr>
+<tr class="even">
+<td><code>piece-edits.csv</code></td>
+<td>folds added or dropped, corners moved</td>
+<td>the nearest fold or corner</td>
+</tr>
+<tr class="odd">
+<td><code>number-lines.csv</code></td>
+<td>the line a number marks, drawn by hand</td>
+<td>the number’s mark</td>
+</tr>
+</tbody>
+</table>
+<p>After a piece changes, its numbers look for their lines again.</p>
+</section>
+<section id="joint-repair" class="level3">
+<h3 class="anchored" data-anchor-id="joint-repair">5 Joint repair</h3>
+<p>Each edge number is now checked against its partner. The edge table (<code>edge-numbers.csv</code>) gives every number one status: <em>ok</em> (one plain edge and one tab, lengths within 1 mm), <em>unpaired</em>, <em>length mismatch</em>, <em>no tab</em>, <em>both tabs</em> or <em>extra copy</em>. Two kinds of evidence then fix numbers without asking.</p>
+<p><strong>Look-alike misreads.</strong> Take a number that did not pair up. If an unpaired line of the same length on the other side (edge against tab) carries a number that looks like a misreading of it, the two are matched. The evidence is OCR’s own second choice, or a single differing digit. A match is applied only when it is clear-cut: OCR offered the suggested number, the lines agree within 0.3 mm, neither copy has another candidate, and the suggested number has no clean pair yet. In addition, either the read number already pairs elsewhere, or the copy being fixed was a shaky read (confidence below 80) while its partner was not. Any other match becomes a suggestion for the person.</p>
+<p><strong>Mirror twins.</strong> Most pieces have a mirror twin cut from the same cardstock. Twins are found by walking round each piece and comparing the lengths of its numbered lines with another piece’s lengths walked the other way. An <em>exact</em> mirror also matches tab for tab; a <em>variation</em> has its tabs on other edges. Pairing every numbered line with its mirror line gives three checks:</p>
+<ul>
+<li>A line and its mirror should be the same length; if not, one was traced wrongly.</li>
+<li>A fold on one twin with nothing at the mirror place on the other is probably a missed fold.</li>
+<li>Glue pairs mirror too, so a clean pair on one side predicts the number on the other side.</li>
+</ul>
+</section>
+<section id="self-checks" class="level3">
+<h3 class="anchored" data-anchor-id="self-checks">6 Self-checks</h3>
+<p><code>checks.py</code> looks for faults that need no ground truth:</p>
+<ul>
+<li>a fold that meets the cut between two corners (a corner was missed);</li>
+<li>a cut line that runs on past a traced corner (the corner was clipped);</li>
+<li>a piece traced twice, or a tiny outline with no folds or numbers;</li>
+<li>a page whose glued pairs are all slightly longer or shorter than their partners (a scale error).</li>
+</ul>
+<p>Each fault is written to the edge table at the numbers it touches.</p>
+<p>The 3D fold-up (<a href="https://github.com/HI-IDN/lowpoly-fold">lowpoly-fold</a>) is the strongest check. It folds every piece along its scores, glues each numbered pair and measures the gap left. A misread number or a mis-traced line usually shows up as a glue that will not close.</p>
+<p>On Bowser, the program read 1569 numbers on 178 pieces. It was sure of 1487 without help. It fixed 3 further numbers itself: 0 look-alike misreads and 3 predicted from mirror twins. Mirror twins pair up 784 numbered lines (60 of them on exact twins); 2 differ in length from their mirror line. The self-checks flag 12 trace faults. In the 3D fold-up, 754 of 754 glued edges close.</p>
+</section>
+</section>
+<section id="human-in-the-loop" class="level2">
+<h2 class="anchored" data-anchor-id="human-in-the-loop">Human in the loop</h2>
+<p>The aim is that the person spends time only where the program is unsure, and that each answer improves later reads as well as fixing this one. The review happens on one local page, <code>app/number-check.html</code>. <code>make fix</code> writes its data (<code>check-page.json</code>, with crops of the scan, which stays local because the pattern is personal-use only). The page opens the model folder and saves straight back into it.</p>
+<section id="what-the-person-is-asked" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-person-is-asked">What the person is asked</h3>
+<p>The program sorts what it found into cards. Each card shows the scan around the number beside the scan around its partner, with the traced line drawn on both.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>card</th>
+<th>when</th>
+<th>the person</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed for you</td>
+<td>a clear-cut look-alike or mirror fix was applied</td>
+<td>can glance and override; no answer needed</td>
+</tr>
+<tr class="even">
+<td>Suggested</td>
+<td>a likely misread, not clear-cut enough to apply</td>
+<td>confirms the suggestion or types the right number</td>
+</tr>
+<tr class="odd">
+<td>Doubt</td>
+<td>a hand correction that still does not pair</td>
+<td>rechecks the correction, its partner or the line</td>
+</tr>
+<tr class="even">
+<td>Open</td>
+<td>a number with no explanation</td>
+<td>types the number, marks it <em>not a number</em>, or draws its line</td>
+</tr>
+</tbody>
+</table>
+<p>A hint on each suggestion says whether the 3D fold-up agrees: the two pieces meet when glued on that number. By default the page shows only open cards. Fixes the program made itself are listed under <em>Fixed for you</em>.</p>
+<p>The <strong>piece review</strong> works the same way for geometry. Twin pieces are shown side by side and sorted by how much likely needs fixing. That score counts trace faults, untraced line ink inside the piece, numbers that found no fold, and folds the mirror twin has but this piece lacks. Missing folds are drawn in orange. The person adds or drops a fold, moves a corner, or marks the piece OK. The style of an added fold is read from the dashes printed under it.</p>
+</section>
+<section id="what-happens-to-an-answer" class="level3">
+<h3 class="anchored" data-anchor-id="what-happens-to-an-answer">What happens to an answer</h3>
+<p>Saving writes the three fix files from step 4. The next build (<code>make redo</code>, which reuses the saved trace of untouched pages) applies them, reruns joint repair and the self-checks, and rebuilds the cards. Fixing one number can complete a pair, and that can settle a mirror prediction or close a glue in 3D. One answer often clears more than one card.</p>
+<p>Corrections also feed back into reading. Each corrected number teaches the digit matcher its digits, upright as Tesseract turned them. Freshly traced pages therefore read better than the first pages did.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-provenance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-provenance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="method_files/figure-html/fig-provenance-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-provenance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Where each edge number’s final reading comes from. <em>Confirmed</em> means a person checked the number and kept the reading; <em>changed</em> means they typed another one.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>So far the person has answered 670 number cards: 656 confirmed the reading and 14 changed it. The piece review holds 319 piece edits (add 60, drop 8, drop-point 9, move 53, note 9, number 2, ok 178), and 90 lines were drawn by hand (cut 56, fold 34). 1548 of 1569 numbers pair cleanly; the rest are still open.</p>
+</section>
+<section id="why-the-review-is-split-this-way" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-review-is-split-this-way">Why the review is split this way</h3>
+<p>Three rules shape it.</p>
+<ol type="1">
+<li><strong>Act only on proof.</strong> A fix is applied without asking only when several independent checks agree: the reader’s own alternative, matching lengths, a single candidate, and no clash with an existing pair. A wrong automatic fix costs more than a question, because a person would have to find it first. Every automatic fix stays visible and can be overridden.</li>
+<li><strong>Ask with the evidence on screen.</strong> A card shows both copies of the number and the line each one marks. The person judges a pair, not an isolated digit.</li>
+<li><strong>Keep every answer as data.</strong> Corrections are plain CSV files kept in git. They make builds reproducible, they train the reader, and they form the record of human effort that research question 3 needs (<a href="https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9">#9</a>).</li>
+</ol>
+</section>
+</section>
+<section id="research-use" class="level2">
+<h2 class="anchored" data-anchor-id="research-use">Research use</h2>
+<p>The pipeline is the system evaluated in papers 2 and 3. Paper 1 benchmarks existing methods only.</p>
+<ul>
+<li><strong>Joint reasoning</strong> (<a href="https://github.com/HI-IDN/lowpoly-pdf2svg/issues/8">#8</a>). Each repair source can be switched off: pair-up during reading, look-alike fixes, mirror twins, self-checks and the 3D hint. Rerunning without one measures what it adds. The ablation runs have not been done yet.</li>
+<li><strong>Correction effort</strong> (<a href="https://github.com/HI-IDN/lowpoly-pdf2svg/issues/9">#9</a>). The corrections file records what was decided but not how long it took, and not what a person would have had to look at without triage. Logging time per card, and replaying the saved corrections on an exhaustive review order, is the next step.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/hi-idn\.github\.io\/lowpoly-trace\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./cricut.html" class="pagination-link" aria-label="Cutting on a Cricut">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Cutting on a Cricut</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./sheets.html" class="pagination-link" aria-label="Sheets: before and after">
+        <span class="nav-page-text">Sheets: before and after</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Helga Ingimundardóttir, University of Iceland</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/HI-IDN/lowpoly-trace/edit/main/docs/method.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/HI-IDN/lowpoly-trace/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://github.com/HI-IDN/quarto-hi">
+<p>quarto-hi</p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

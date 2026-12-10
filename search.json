@@ -1,0 +1,515 @@
+[
+  {
+    "objectID": "wip.html",
+    "href": "wip.html",
+    "title": "Work in progress",
+    "section": "",
+    "text": "What is still open, by issue. Everything described on the other pages is merged.",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Work in progress"
+    ]
+  },
+  {
+    "objectID": "wip.html#open-pipeline-work",
+    "href": "wip.html#open-pipeline-work",
+    "title": "Work in progress",
+    "section": "Open pipeline work",
+    "text": "Open pipeline work\n\n\n\nissue\nwhat\nstate\n\n\n\n\n#68\nwider, interwoven glue tabs that never cross a fold; merge needlessly small pieces\ngenerated tabs and flaps merged; merging small pieces not started; Bowser still cut with the PDF’s tabs\n\n\n#37\nmodular glue: per-cardstock units, then joins between colours\nplan and fold merged; review-server hook and viewer steps open\n\n\n#35\nprebuilt same-cardstock components for a fast re-glue\nmerged; measured cold vs warm comparison still to run\n\n\n#34\nrebuild only the pages a review edit touched\nmerged; one-piece edit check outstanding\n\n\n#31\nfolds still bent the wrong way\na few remain (counted in the viewer header)\n\n\n#28\nexport follow-ups and a real Design Space test\nBowser green is cut and assembled; the label audit over the whole model is pending",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Work in progress"
+    ]
+  },
+  {
+    "objectID": "wip.html#research-issues",
+    "href": "wip.html#research-issues",
+    "title": "Work in progress",
+    "section": "Research issues",
+    "text": "Research issues\n\n\n\nissue\nwhat\nstate\n\n\n\n\n#11\nbenchmark corpus with ground truth\nsynthetic templates in Benchmark; real templates to come\n\n\n#7\nRQ1: reconstruction against a gold set and baselines\nbaselines A to C and metrics F1 to F5 run in Benchmark\n\n\n#10\nRQ4: do digital metrics predict physical assembly?\nmetric correlations in Benchmark; 3D closure in lowpoly-fold; no physical test yet\n\n\n#8\nRQ2: ablation of joint geometry, text and topology\nnot started\n\n\n#9\nRQ3: correction effort, guided vs exhaustive review\nnot started; corrections are logged\n\n\n\nThe paper 1 manuscript lives in paper/ (make paper) and is not published on this site.",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Work in progress"
+    ]
+  },
+  {
+    "objectID": "sheets.html",
+    "href": "sheets.html",
+    "title": "Sheets: before and after",
+    "section": "",
+    "text": "The template is the Bowser papercraft mask by Remy Del Toro (2017), free for personal use; the sheets are shown only in a local build.\nLeft is the PDF page as rendered for tracing; right is the same page of bowser.svg with only the traced pieces: cut outlines in black, mountain folds blue dash-dot, valley folds green dashed and edge numbers in purple (orange where the reader was unsure). Each edge number is ringed teal when its glue pair checks out and pink when it needs work; hover a ring to see why. See glue pairs for the full list.\n\n\n\n\n\n\nNote\n\n\n\nThe traced sheets are the creator’s pattern, which is free for personal use only, so they are not published here. Run make preview in a local checkout with the template PDF to see them.",
+    "crumbs": [
+      "Home",
+      "Results",
+      "Sheets: before and after"
+    ]
+  },
+  {
+    "objectID": "quickstart.html",
+    "href": "quickstart.html",
+    "title": "Quickstart",
+    "section": "",
+    "text": "Each model gets its own folder, such as data/example/. Put the template PDF there (it is not committed) next to a YAML manifest, data/example/example.yaml, which maps PDF pages to cardstock colours. The conversion writes the SVG, the edge table and a status README.md into the same folder. Then:\nmake                 # all pages -&gt; data/example/example.svg\nmake CONFIG=data/&lt;model&gt;/&lt;model&gt;.yaml   # another model\nmake page PAGE=4     # one page  -&gt; output/example/page-4/example.svg\nmake report          # check the result on the Results pages\nWithout make:\npython -m lowpoly_trace --config data/example/example.yaml\npython -m lowpoly_trace --config data/example/example.yaml --page 4 --output output/example/page-4\nOpen data/example/example.svg in Inkscape 1.2 or newer and work through the guide.",
+    "crumbs": [
+      "Home",
+      "Getting started",
+      "Quickstart"
+    ]
+  },
+  {
+    "objectID": "install.html",
+    "href": "install.html",
+    "title": "Install",
+    "section": "",
+    "text": "Python 3.10 or newer, plus two programs that pip cannot install: Poppler (pdftoppm, renders the PDF pages) and Tesseract OCR (tesseract, reads the edge numbers).\nThen install the package from a clone:\nExtras: \".[bench]\" for the benchmark, \".[dev]\" for the tests (pytest). The folded 3D model is in lowpoly-fold; generated tabs, build order, head fit and re-cutting in lowpoly-unfold.\nThis installs one command with a subcommand per stage; lowpoly-trace alone lists them, and lowpoly-trace &lt;stage&gt; --help shows the options of one stage. For example, lowpoly-trace trace --config data/example/example.yaml is the same as make. The Makefile targets keep working without installing.\nIf a program is not on PATH, the converter stops with a message saying which one. Pass --pdftoppm C:\\path\\to\\pdftoppm.exe for Poppler, or --allow-no-ocr to trace without Tesseract (edge numbers become ?).",
+    "crumbs": [
+      "Home",
+      "Getting started",
+      "Install"
+    ]
+  },
+  {
+    "objectID": "install.html#for-this-site",
+    "href": "install.html#for-this-site",
+    "title": "Install",
+    "section": "For this site",
+    "text": "For this site\nThe results pages are built with Quarto and R (tidyverse, xml2, DT):\nmake report          # render docs/_site\nmake preview         # serve on localhost, re-render on save\nThe public site on GitHub Pages is built with sh docs/publish.sh, which renders the site and pushes it to the docs branch. It uses summary statistics only: counts and binned distributions in docs/data/&lt;project&gt;/, written by make report-data, plus the benchmark results in bench/. No traced geometry, per-edge table, PDF or scan goes on the public site; the traced sheets and full tables appear only in a local build (make preview).",
+    "crumbs": [
+      "Home",
+      "Getting started",
+      "Install"
+    ]
+  },
+  {
+    "objectID": "glue-pairs.html",
+    "href": "glue-pairs.html",
+    "title": "Glue pairs",
+    "section": "",
+    "text": "Every edge number is printed twice in the template: once on the edge and once on the tab that is glued to it. The converter measures the edge each number sits on and pairs the two. A pair matches when it found exactly one edge and one tab of the same length (status ok).\n1548 of 1569 printed numbers match their partner. The 21 still open are shown below, by page and by what went wrong.\n\n\n\n\n\n\n\n\nFigure 1: Edge numbers that still need a look, per PDF page, by reason.\n\n\n\n\n\n\n\n\n\nTable 1: What each reason means.\n\n\n\n\n\n\n\n\n\n\n\nReason\nNumbers\nMeaning\n\n\n\n\nlength mismatch\n6\nPartner found, but the two marked lines differ in length.\n\n\nunpaired\n6\nNo other copy of this number was found: most likely misread.\n\n\nextra copy: likely misread\n5\nRead more than twice; the other copies already form a clean pair.\n\n\nno tab\n4\nNeither copy sits on a tab fold.",
+    "crumbs": [
+      "Home",
+      "Results",
+      "Glue pairs"
+    ]
+  },
+  {
+    "objectID": "cricut.html",
+    "href": "cricut.html",
+    "title": "Cutting on a Cricut",
+    "section": "",
+    "text": "This is the last mile: from a reviewed model to cut, scored and labelled cardstock. It assumes the review and make fix rounds are done (see the Guide). Commands are the ones in a models repository that has this converter and papercraft-nester as submodules; &lt;m&gt; is the model name.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "cricut.html#export-and-plan-the-cuts",
+    "href": "cricut.html#export-and-plan-the-cuts",
+    "title": "Cutting on a Cricut",
+    "section": "1. Export and plan the cuts",
+    "text": "1. Export and plan the cuts\nmake cutpath MODEL=&lt;m&gt;    # export, then order the tool paths on each sheet as laid out in the PDF\nmake nest MODEL=&lt;m&gt;       # or: export, re-nest pieces onto your sheets, then plan the cuts\nBoth start with make export (short labels, cardstock fill, wider glue tabs; see Exporting for the Cricut). The cut planner then writes, in data/&lt;m&gt;/:\n\n\n\n\n\n\n\nFile\nUse\n\n\n\n\n&lt;m&gt;-cutplan-cricut.svg (or &lt;m&gt;-nested-cutplan-cricut.svg)\nOne upload: every sheet side by side, one row per cardstock colour, one group per sheet (P04-red)\n\n\n&lt;m&gt;-cutplan-sheets/\nOne SVG per sheet, if you prefer to upload sheet by sheet\n\n\n&lt;m&gt;-cutplan.svg\nInkscape view with one layer per pass and a hidden Review layer of the moves\n\n\n&lt;m&gt;-cutplan.csv\nCut and travel length per sheet and pass\n\n\n\nEach sheet holds up to four compound paths, one per tool, in the planned order:\n\n\n\nPath\nDesign Space operation\nTool\n\n\n\n\ncut\nBasic Cut\nFine-point blade\n\n\ndeboss-valley\nDeboss (or Score)\nDebossing tip, valley folds\n\n\nscore-mountain\nScore\nDouble scoring wheel, mountain folds\n\n\ndraw\nPen\nFine-point pen: glue labels and piece numbers\n\n\n\nThe SVG sizes are in real units (inches or millimetres), so the pieces import at their real size.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "cricut.html#upload-to-design-space",
+    "href": "cricut.html#upload-to-design-space",
+    "title": "Cutting on a Cricut",
+    "section": "2. Upload to Design Space",
+    "text": "2. Upload to Design Space\n\nNew project → Upload → Upload image, pick the Cricut SVG (or one sheet SVG) and add it to the canvas.\nCheck the size against a known piece; do not rescale.\nUngroup the sheet down to its paths. Set the operation of each path from the table above: Design Space imports everything as Basic Cut. Give draw a pen colour that shows on that cardstock (white on dark card).\nSelect the paths of one sheet and Attach them, so score and pen marks stay on their pieces and the sheet keeps its layout on the mat.\nRepeat for each sheet. Sheets of the same colour go on mats of that cardstock.\n\nDesign Space changes between versions: check operation names in Cricut’s operation guide and the upload guide. Uploads are limited to 5,000 paths, which the compound paths keep well under.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "cricut.html#cut",
+    "href": "cricut.html#cut",
+    "title": "Cutting on a Cricut",
+    "section": "3. Cut",
+    "text": "3. Cut\nMake it, choose the mat size (12 × 12 in for the default sheets) and the cardstock setting, and load the tools as Design Space asks. The machine draws and scores before it cuts, so the paper is still held when the blade goes round the pieces. Weed the pieces off the mat slowly to keep the tabs.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "cricut.html#assemble",
+    "href": "cricut.html#assemble",
+    "title": "Cutting on a Cricut",
+    "section": "4. Assemble",
+    "text": "4. Assemble\n\nFold first: valley folds along the debossed lines, mountain folds along the scored lines.\nEvery glue edge carries a short label (usually two characters, one letter where a piece joins itself, longer on very large models); the other edge with the same label is its partner, on another piece or on the same one. Glue tab to face, one pair at a time.\nMirror twins share a piece number: a circle for the copy on the wearer’s right, a square for the wearer’s left. Looking at the inside, where the numbers are, circles are on the right; seen from outside they are on the left. A piece on the centre line, without a twin, has its number in a triangle.\nAll numbers and labels end up on the inside of the mask (the cardstock lies good side down on the mat), so the outside stays clean.\nWide flaps sit on seams that carry load (big pieces, horns, snout); glue them flat on the inside.\n&lt;m&gt;-labels.csv lists every label with its PDF number and pieces, if you need to check against the PDF instructions. The 3D viewer with Labels: Cricut shows where each label sits on the folded model.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "cricut.html#recut-a-few-pieces",
+    "href": "cricut.html#recut-a-few-pieces",
+    "title": "Cutting on a Cricut",
+    "section": "Recut a few pieces",
+    "text": "Recut a few pieces\nA piece spoiled or cut in the wrong colour? List it in data/&lt;m&gt;/recut.txt (piece number for both twins, 27:DB for one twin, or a piece id like 11-01), or click it with make recut-select MODEL=&lt;m&gt;, or right-click it in the 3D viewer and pick Recut this piece. make recut MODEL=&lt;m&gt; packs only those pieces onto fresh sheets, with the labels they already carry, and writes data/&lt;m&gt;/recut/&lt;m&gt;-recut-cutplan-cricut.svg for upload.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Cutting on a Cricut"
+    ]
+  },
+  {
+    "objectID": "benchmark.html",
+    "href": "benchmark.html",
+    "title": "Benchmark",
+    "section": "",
+    "text": "The paper 1 benchmark (make bench, make bench-report) asks whether a vectorization that looks right is also right to cut. It runs existing raster-to-vector methods on synthetic papercraft templates with exact ground truth, at three raster qualities, and scores each result with conventional visual metrics (raster IoU, chamfer and Hausdorff distance) and the fabrication-aware metrics F1 to F5 from the paper. The T- rows are the ground truth with one known defect added (an open contour, folds drawn as cuts, a 2 % scale error, 0.4 mm jitter), so the metrics can be checked against errors of known size.\n12 templates, 13 pages, 3 raster conditions, 8 methods.",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Benchmark"
+    ]
+  },
+  {
+    "objectID": "benchmark.html#visual-quality-does-not-predict-fabrication-quality",
+    "href": "benchmark.html#visual-quality-does-not-predict-fabrication-quality",
+    "title": "Benchmark",
+    "section": "Visual quality does not predict fabrication quality",
+    "text": "Visual quality does not predict fabrication quality\n\n\n\n\n\nEach point is one page and method. Raster IoU (visual) against two fabrication metrics: share of correctly closed pieces (F1) and length difference between edges that are glued together (F5).",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Benchmark"
+    ]
+  },
+  {
+    "objectID": "benchmark.html#mean-per-method-and-condition",
+    "href": "benchmark.html#mean-per-method-and-condition",
+    "title": "Benchmark",
+    "section": "Mean per method and condition",
+    "text": "Mean per method and condition",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Benchmark"
+    ]
+  },
+  {
+    "objectID": "benchmark.html#spearman-correlation-between-visual-and-fabrication-metrics",
+    "href": "benchmark.html#spearman-correlation-between-visual-and-fabrication-metrics",
+    "title": "Benchmark",
+    "section": "Spearman correlation between visual and fabrication metrics",
+    "text": "Spearman correlation between visual and fabrication metrics",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Benchmark"
+    ]
+  },
+  {
+    "objectID": "export-contract.html",
+    "href": "export-contract.html",
+    "title": "Export SVG contract",
+    "section": "",
+    "text": "The contract between make export (this repository) and downstream tools such as papercraft-nester (converter issue #17, nester issue #12). Version lowpoly-export/1. A consumer reads only what is listed here: data-* attributes, element names, d, x, y and transform. Styles, inkscape:label, layer nesting and element order are presentation and may change without a version bump.\nThe review SVG (&lt;project&gt;.svg) is not covered: it is work in progress and keeps the PDF numbers. Consume only &lt;project&gt;-export.svg.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#document",
+    "href": "export-contract.html#document",
+    "title": "Export SVG contract",
+    "section": "Document",
+    "text": "Document\n\n\n\n\n\n\n\n\nWhere\nAttribute\nMeaning\n\n\n\n\n&lt;svg&gt;\ndata-contract\nlowpoly-export/1. Reject other values.\n\n\n&lt;svg&gt;\ndata-units\nmm: every coordinate (viewBox, d, x, y) is in millimetres.\n\n\n&lt;svg&gt;\nwidth, height\nPhysical size in inches (in), equal to the viewBox size / 25.4, so Inkscape and Cricut Design Space open it at true scale.\n\n\n&lt;svg&gt;\ndata-project\nModel name from the YAML.\n\n\n\n&lt;inkscape:page&gt; elements inside sodipodi:namedview show the source pages; they are informational.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#piece",
+    "href": "export-contract.html#piece",
+    "title": "Export SVG contract",
+    "section": "Piece",
+    "text": "Piece\nEvery physical paper piece is one &lt;g data-piece=\"…\"&gt;. Find pieces by that attribute anywhere in the tree, not by layer.\n\n\n\n\n\n\n\nAttribute\nMeaning\n\n\n\n\ndata-piece\nStable unique id, piece-PP-NN (source page, piece number on the page). Same as the group’s id.\n\n\ndata-material\nCardstock id from the YAML (red, black, …). Pieces with the same id go on the same sheets.\n\n\ndata-material-name\nHuman name, e.g. Red cardstock.\n\n\ndata-color\nCardstock colour as #rrggbb (YAML color:).\n\n\ndata-source-pdf\nSource PDF file name.\n\n\ndata-source-page\n1-based PDF page the piece was traced from.\n\n\ndata-page-origin-mm\nx y of that page’s top-left corner in document mm; subtract it to get PDF page coordinates.\n\n\n\nA piece group and every group inside it has no transform. A nester places a piece by wrapping or setting a transform on the piece group itself.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#operations",
+    "href": "export-contract.html#operations",
+    "title": "Export SVG contract",
+    "section": "Operations",
+    "text": "Operations\nEvery drawable element inside a piece is a &lt;path&gt; or &lt;text&gt; carrying data-operation:\n\n\n\n\n\n\n\n\ndata-operation\nElement\nMeaning\n\n\n\n\ncut\n&lt;path&gt;\nExactly one per piece: the cut boundary. One compound path, outline first then any holes, closed polygons (M x,y x,y … Z, straight segments only), filled with fill-rule:evenodd.\n\n\nscore\n&lt;path&gt;\nOne straight fold line M x,y x,y, with data-fold = mountain or valley.\n\n\ndraw\n&lt;text&gt;\nOne pen label or piece number, see below.\n\n\ndraw\n&lt;path&gt;\nThe circle, square, triangle or underline of a piece number (data-mark), an open polyline.\n\n\n\nCoordinates in d are absolute, comma-separated pairs; no relative commands, arcs or curves. No clipPath, mask, use, symbol or image appears anywhere in the file.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#labels",
+    "href": "export-contract.html#labels",
+    "title": "Export SVG contract",
+    "section": "Labels",
+    "text": "Labels\n\n\n\n\n\n\n\nAttribute\nMeaning\n\n\n\n\ntext content, data-label\nThe short label, e.g. 2A. Same on both edges of a glue pair, used by no other edge. At least one letter; no 0/O, 1/I, Q, 6, 9.\n\n\ndata-pdf-number\nThe number printed in the PDF, for tracing back.\n\n\ndata-pair-status\nEdge-check result for the pair: ok, unpaired, length mismatch, … (ok means two edges of matching length).\n\n\ndata-edge\ntab (glue tab fold) or edge (plain cut edge), from the edge table; absent if the number had no row.\n\n\nx, y, transform\nLabel centre in mm, and rotate(angle x y) only.\n\n\n\nEach label stands centred on the edge it marks (or spread along it when the edge carries two), its baseline along the edge, inside the cut outline. A tab label sits on the tab and reads from the tab’s outer edge, its top towards the fold; on a tab too narrow for the font it reaches over the fold line, still turned to the tab. A label whose spot is taken by another label slides along its edge; as a last resort it may stick out past the outline, but labels never cover each other. Every label has the same font-size, --label-size (default 5 mm); the pen font’s cap height is 0.75 of it.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#piece-numbers",
+    "href": "export-contract.html#piece-numbers",
+    "title": "Export SVG contract",
+    "section": "Piece numbers",
+    "text": "Piece numbers\nEvery piece also gets a &lt;text data-operation=\"draw\" data-piece-number=\"N\" data-label=\"N\"&gt; at its widest inside point, clear of the outline and every label (fold lines may cross it), up to --number-size (default 10 mm). Pieces are numbered 1, 2, … in piece order; mirror twins (from mirror-mismatches.csv) share a number, the copy with the smaller x with a circle round it and the other with a square. In the posed model (face towards +z, y up) smaller x is the wearer’s right, the left of the screen in the viewer’s front Overview. Side is read from the folded model’s mirror-normal x coordinate when fold3d.json is available; before a folded model exists, source-piece order is used as the fallback (&lt;path data-mark=\"circle|square\"&gt;). Unpaired pieces have their number in a triangle (data-mark=\"triangle\"), for example 3 in a triangle; no letter prefix. The original sequence positions are retained so existing paired piece numbers do not change. Numbers that read differently upside down (6, 9, 16, 69, …) are underlined (data-mark=\"underline\"). Piece numbers are not glue labels and never count as one.\n&lt;project&gt;-labels.csv holds the same mapping: label, pdf_number, status, pieces.\nComplete glue pairs whose two edges belong to the same physical piece use a single letter (A–A, then B–B, etc.). These letters are unique across the export and come from the same pen-safe alphabet as other labels. Joins between separate pieces keep their existing two-character (or longer) labels and sequence positions. Incomplete or ambiguous edge groups keep their normal labels. An export containing more self-joins than the alphabet has letters fails explicitly rather than reusing a letter and making the pair ambiguous. Existing exported files are unchanged.\nFor cardstock already cut, set export.frozen_labels: frozen-green/manifest.json in the project YAML (path relative to that YAML). The JSON labels list contains piece_id, pdf_number, edge (tab or edge), and label for every printed edge on the cut pieces. These labels override automatic assignment, including self-joins, and propagate to the matching edge on another piece. Their labels are reserved so new pairs cannot collide with them. Missing edges, conflicting labels, and ambiguous identities fail before writing an export. Freeze the original SVG and cut files alongside this manifest for provenance; never regenerate those files.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#not-provided-yet",
+    "href": "export-contract.html#not-provided-yet",
+    "title": "Export SVG contract",
+    "section": "Not provided yet",
+    "text": "Not provided yet\nBody/tab boundaries are not in the export: the converter knows which numbered edge is a tab (data-edge=\"tab\") but not the tab’s polygon, so a consumer must not infer one from the cut outline.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "export-contract.html#checking",
+    "href": "export-contract.html#checking",
+    "title": "Export SVG contract",
+    "section": "Checking",
+    "text": "Checking\npython -m lowpoly_trace.export --check FILE lists every way a file breaks this contract (exit 1) or confirms it. make export-check rebuilds the synthetic fixture in fixtures/export/ and fails if the export or the check changes; fixtures/export/sample-export.svg is a small file downstream tools can test against.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Export SVG contract"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "lowpoly-trace",
+    "section": "",
+    "text": "Turns low poly papercraft PDF templates into one Inkscape SVG, ready for review and Cricut Design Space. Every piece becomes a group with its cut outline, score lines for the folds and pen-drawn edge numbers, tagged with its cardstock colour.\nThe first template is the Bowser mask. The Results pages summarise whether the printed edge numbers pair up into glue edges of the same length and whether the pieces close when folded up in 3D. The traced sheets themselves are the creator’s pattern, so they appear only in a local build (make preview).",
+    "crumbs": [
+      "Home",
+      "lowpoly-trace"
+    ]
+  },
+  {
+    "objectID": "index.html#the-model",
+    "href": "index.html#the-model",
+    "title": "lowpoly-trace",
+    "section": "The model",
+    "text": "The model\nThe Bowser papercraft mask is by Remy Del Toro (© 2017), made as a Halloween project and free for personal use. This repository does not include or redistribute the PDF; check the designer’s current terms before sharing derived files.\n\n\n\nPapercraft Bowser Mask by Remy Del Toro on Sketchfab",
+    "crumbs": [
+      "Home",
+      "lowpoly-trace"
+    ]
+  },
+  {
+    "objectID": "index.html#where-it-stands",
+    "href": "index.html#where-it-stands",
+    "title": "lowpoly-trace",
+    "section": "Where it stands",
+    "text": "Where it stands\n21 sheets, 1569 printed edge numbers on 178 pieces: 1548 matching, 21 need work.\n\n\n\n\n\n\n\n\nFigure 1: Printed edge numbers by check result. Only ok means both edges were found and their lengths agree.\n\n\n\n\n\n\n\n\n\nTable 1: Edge numbers per sheet, worst first.\n\n\n\n\n\n\nPage\nCardstock\nMatching\nNeeds work\nShare ok\n\n\n\n\n06\nOrange cardstock\n56\n4\n93%\n\n\n12\nGreen cardstock\n83\n4\n95%\n\n\n04\nRed cardstock\n72\n3\n96%\n\n\n09\nOrange cardstock\n56\n2\n97%\n\n\n05\nRed cardstock\n73\n2\n97%\n\n\n07\nOrange cardstock\n74\n2\n97%\n\n\n11\nGreen cardstock\n86\n2\n98%\n\n\n24\nWhite cardstock\n104\n2\n98%\n\n\n08\nOrange cardstock\n56\n0\n100%\n\n\n10\nRed cardstock\n54\n0\n100%\n\n\n13\nGreen cardstock\n30\n0\n100%\n\n\n14\nYellow cardstock\n92\n0\n100%\n\n\n15\nYellow cardstock\n92\n0\n100%\n\n\n16\nYellow cardstock\n94\n0\n100%\n\n\n17\nYellow cardstock\n94\n0\n100%\n\n\n18\nYellow cardstock\n82\n0\n100%\n\n\n19\nYellow cardstock\n82\n0\n100%\n\n\n20\nYellow cardstock\n76\n0\n100%\n\n\n21\nYellow cardstock\n76\n0\n100%\n\n\n22\nGold cardstock\n58\n0\n100%\n\n\n23\nGold cardstock\n58\n0\n100%",
+    "crumbs": [
+      "Home",
+      "lowpoly-trace"
+    ]
+  },
+  {
+    "objectID": "method.html",
+    "href": "method.html",
+    "title": "Method",
+    "section": "",
+    "text": "This page describes how lowpoly-pdf-to-svg turns a papercraft template into a cut file, and how a person and the program share the work of getting it right. The program does every step it can check itself and fixes what it can prove. It asks the person only about what it cannot decide. Every answer is saved, applied on each later build, and used to train the number reader. The numbers below come from the Bowser model on the current main branch.\nThe design rests on one observation. A low-poly template carries more than its picture. Every printed edge number appears exactly twice, once on each of the two edges that are glued together. The two edges must be the same length, one of them must sit on a glue tab, and the finished model must fold up and close. These rules let the program check its own trace without any ground truth. Tracing alone, judged by how close the picture looks, cannot catch these errors. The benchmark shows that visual metrics barely react to them.",
+    "crumbs": [
+      "Home",
+      "Method",
+      "Method"
+    ]
+  },
+  {
+    "objectID": "method.html#pipeline",
+    "href": "method.html#pipeline",
+    "title": "Method",
+    "section": "Pipeline",
+    "text": "Pipeline\n\n\n\n\n\n\nflowchart TD\n  pdf[PDF template] --&gt; render[1 Render pages]\n  render --&gt; detect[2 Detect pieces, cuts, folds, number marks]\n  detect --&gt; read[3 Read numbers: Tesseract + digit matcher]\n  read --&gt; hand[4 Apply saved hand fixes]\n  hand --&gt; joint[5 Joint repair: look-alikes, mirror twins]\n  joint --&gt; check[6 Self-checks: pairs, junctions, scale, 3D fold-up]\n  check --&gt; out[Inkscape SVG, edge table, status page]\n  check --&gt; cards[7 Check page: only what is left in doubt]\n  cards -- \"corrections, lines, piece fixes\" --&gt; hand\n  cards -- \"corrected digits\" --&gt; read\n\n\n One build (make). Grey boxes run without a person; the check page is the only step that needs one, and its saved files feed the next build. \n\n\n\n\n1 Render\npdftoppm renders each page listed in the project YAML at 180 dpi. The YAML assigns each page to a cardstock colour and names the fold styles the template uses. All later geometry is in millimetres, using the page’s own scale.\n\n\n2 Detect\nThe template prints three kinds of ink, and detect.py separates them:\n\nCut lines are solid grey strokes that enclose each piece. A piece is the background area fully enclosed by cut lines. Its outline is traced and then reduced to corner points joined by straight segments, because a low-poly piece has no curves. Each segment is fitted to the printed line, and a corner is kept only where the ink turns.\nFold lines are dashed (valley) or dash-dot (mountain) grey strokes. Dashes are thinned to centrelines and merged when collinear. Each fold is refitted to its dashes and stretched from cut to cut, ending on a corner. Its style is read from the dash pattern under it.\nEdge numbers are the darkest ink. Glyphs are grouped into number marks, and each mark is attached to the cut edge or tab fold it labels. Ink that belongs to no piece stays on the Review layer, so nothing disappears silently.\n\n\n\n3 Read numbers\nEvery number mark goes to two readers. Tesseract reads it in both orientations. A small digit matcher is trained on the page itself, using digits from reads Tesseract is sure of plus every digit a person has corrected. A reading is accepted when both readers agree, or when Tesseract alone is very sure (confidence 93 or higher).\nThe remaining marks are settled together, not one at a time. Since every number is printed twice, an uncertain mark prefers a close candidate reading that completes a pair. Any number not printed exactly twice is flagged.\n\n\n4 Apply saved fixes\nThree files in the model folder hold what a person has decided. Each build applies them after reading, so nothing has to be corrected twice.\n\n\n\n\n\n\n\n\nfile\nholds\nmatched by\n\n\n\n\nnumber-corrections.csv\nwhat a number should say (or that it is not a number)\nthe nearest mark on that piece, within 2 mm\n\n\npiece-edits.csv\nfolds added or dropped, corners moved\nthe nearest fold or corner\n\n\nnumber-lines.csv\nthe line a number marks, drawn by hand\nthe number’s mark\n\n\n\nAfter a piece changes, its numbers look for their lines again.\n\n\n5 Joint repair\nEach edge number is now checked against its partner. The edge table (edge-numbers.csv) gives every number one status: ok (one plain edge and one tab, lengths within 1 mm), unpaired, length mismatch, no tab, both tabs or extra copy. Two kinds of evidence then fix numbers without asking.\nLook-alike misreads. Take a number that did not pair up. If an unpaired line of the same length on the other side (edge against tab) carries a number that looks like a misreading of it, the two are matched. The evidence is OCR’s own second choice, or a single differing digit. A match is applied only when it is clear-cut: OCR offered the suggested number, the lines agree within 0.3 mm, neither copy has another candidate, and the suggested number has no clean pair yet. In addition, either the read number already pairs elsewhere, or the copy being fixed was a shaky read (confidence below 80) while its partner was not. Any other match becomes a suggestion for the person.\nMirror twins. Most pieces have a mirror twin cut from the same cardstock. Twins are found by walking round each piece and comparing the lengths of its numbered lines with another piece’s lengths walked the other way. An exact mirror also matches tab for tab; a variation has its tabs on other edges. Pairing every numbered line with its mirror line gives three checks:\n\nA line and its mirror should be the same length; if not, one was traced wrongly.\nA fold on one twin with nothing at the mirror place on the other is probably a missed fold.\nGlue pairs mirror too, so a clean pair on one side predicts the number on the other side.\n\n\n\n6 Self-checks\nchecks.py looks for faults that need no ground truth:\n\na fold that meets the cut between two corners (a corner was missed);\na cut line that runs on past a traced corner (the corner was clipped);\na piece traced twice, or a tiny outline with no folds or numbers;\na page whose glued pairs are all slightly longer or shorter than their partners (a scale error).\n\nEach fault is written to the edge table at the numbers it touches.\nThe 3D fold-up (lowpoly-fold) is the strongest check. It folds every piece along its scores, glues each numbered pair and measures the gap left. A misread number or a mis-traced line usually shows up as a glue that will not close.\nOn Bowser, the program read 1569 numbers on 178 pieces. It was sure of 1487 without help. It fixed 3 further numbers itself: 0 look-alike misreads and 3 predicted from mirror twins. Mirror twins pair up 784 numbered lines (60 of them on exact twins); 2 differ in length from their mirror line. The self-checks flag 12 trace faults. In the 3D fold-up, 754 of 754 glued edges close.",
+    "crumbs": [
+      "Home",
+      "Method",
+      "Method"
+    ]
+  },
+  {
+    "objectID": "method.html#human-in-the-loop",
+    "href": "method.html#human-in-the-loop",
+    "title": "Method",
+    "section": "Human in the loop",
+    "text": "Human in the loop\nThe aim is that the person spends time only where the program is unsure, and that each answer improves later reads as well as fixing this one. The review happens on one local page, app/number-check.html. make fix writes its data (check-page.json, with crops of the scan, which stays local because the pattern is personal-use only). The page opens the model folder and saves straight back into it.\n\nWhat the person is asked\nThe program sorts what it found into cards. Each card shows the scan around the number beside the scan around its partner, with the traced line drawn on both.\n\n\n\n\n\n\n\n\ncard\nwhen\nthe person\n\n\n\n\nFixed for you\na clear-cut look-alike or mirror fix was applied\ncan glance and override; no answer needed\n\n\nSuggested\na likely misread, not clear-cut enough to apply\nconfirms the suggestion or types the right number\n\n\nDoubt\na hand correction that still does not pair\nrechecks the correction, its partner or the line\n\n\nOpen\na number with no explanation\ntypes the number, marks it not a number, or draws its line\n\n\n\nA hint on each suggestion says whether the 3D fold-up agrees: the two pieces meet when glued on that number. By default the page shows only open cards. Fixes the program made itself are listed under Fixed for you.\nThe piece review works the same way for geometry. Twin pieces are shown side by side and sorted by how much likely needs fixing. That score counts trace faults, untraced line ink inside the piece, numbers that found no fold, and folds the mirror twin has but this piece lacks. Missing folds are drawn in orange. The person adds or drops a fold, moves a corner, or marks the piece OK. The style of an added fold is read from the dashes printed under it.\n\n\nWhat happens to an answer\nSaving writes the three fix files from step 4. The next build (make redo, which reuses the saved trace of untouched pages) applies them, reruns joint repair and the self-checks, and rebuilds the cards. Fixing one number can complete a pair, and that can settle a mirror prediction or close a glue in 3D. One answer often clears more than one card.\nCorrections also feed back into reading. Each corrected number teaches the digit matcher its digits, upright as Tesseract turned them. Freshly traced pages therefore read better than the first pages did.\n\n\n\n\n\n\n\n\nFigure 1: Where each edge number’s final reading comes from. Confirmed means a person checked the number and kept the reading; changed means they typed another one.\n\n\n\n\n\nSo far the person has answered 670 number cards: 656 confirmed the reading and 14 changed it. The piece review holds 319 piece edits (add 60, drop 8, drop-point 9, move 53, note 9, number 2, ok 178), and 90 lines were drawn by hand (cut 56, fold 34). 1548 of 1569 numbers pair cleanly; the rest are still open.\n\n\nWhy the review is split this way\nThree rules shape it.\n\nAct only on proof. A fix is applied without asking only when several independent checks agree: the reader’s own alternative, matching lengths, a single candidate, and no clash with an existing pair. A wrong automatic fix costs more than a question, because a person would have to find it first. Every automatic fix stays visible and can be overridden.\nAsk with the evidence on screen. A card shows both copies of the number and the line each one marks. The person judges a pair, not an isolated digit.\nKeep every answer as data. Corrections are plain CSV files kept in git. They make builds reproducible, they train the reader, and they form the record of human effort that research question 3 needs (#9).",
+    "crumbs": [
+      "Home",
+      "Method",
+      "Method"
+    ]
+  },
+  {
+    "objectID": "method.html#research-use",
+    "href": "method.html#research-use",
+    "title": "Method",
+    "section": "Research use",
+    "text": "Research use\nThe pipeline is the system evaluated in papers 2 and 3. Paper 1 benchmarks existing methods only.\n\nJoint reasoning (#8). Each repair source can be switched off: pair-up during reading, look-alike fixes, mirror twins, self-checks and the 3D hint. Rerunning without one measures what it adds. The ablation runs have not been done yet.\nCorrection effort (#9). The corrections file records what was decided but not how long it took, and not what a person would have had to look at without triage. Logging time per card, and replaying the saved corrections on an exhaustive review order, is the next step.",
+    "crumbs": [
+      "Home",
+      "Method",
+      "Method"
+    ]
+  },
+  {
+    "objectID": "reference.html",
+    "href": "reference.html",
+    "title": "Reference",
+    "section": "",
+    "text": "python -m lowpoly_trace [options]\n\n\n\n\n\n\n\n\nOption\nDefault\nDescription\n\n\n\n\n--config\ndata/example/example.yaml\nProject YAML manifest\n\n\n--output\nthe YAML’s folder, data/&lt;project&gt;/\nOutput directory\n\n\n--dpi\n180\nPDF render resolution\n\n\n--page\nall pages\nConvert only this 1-based page; repeatable\n\n\n--pdftoppm\npdftoppm\nPoppler pdftoppm executable\n\n\n--allow-no-ocr\noff\ntrace even without Tesseract; edge numbers become ? and glues no longer pair (by default a retrace without Tesseract stops with an error)",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "reference.html#command-line",
+    "href": "reference.html#command-line",
+    "title": "Reference",
+    "section": "",
+    "text": "python -m lowpoly_trace [options]\n\n\n\n\n\n\n\n\nOption\nDefault\nDescription\n\n\n\n\n--config\ndata/example/example.yaml\nProject YAML manifest\n\n\n--output\nthe YAML’s folder, data/&lt;project&gt;/\nOutput directory\n\n\n--dpi\n180\nPDF render resolution\n\n\n--page\nall pages\nConvert only this 1-based page; repeatable\n\n\n--pdftoppm\npdftoppm\nPoppler pdftoppm executable\n\n\n--allow-no-ocr\noff\ntrace even without Tesseract; edge numbers become ? and glues no longer pair (by default a retrace without Tesseract stops with an error)",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "reference.html#make-targets",
+    "href": "reference.html#make-targets",
+    "title": "Reference",
+    "section": "Make targets",
+    "text": "Make targets\n\n\n\nTarget\nWhat it does\n\n\n\n\nmake\nConvert every page in the manifest into data/&lt;project&gt;/&lt;project&gt;.svg\n\n\nmake page PAGE=4\nConvert one page into output/&lt;project&gt;/page-4/\n\n\nmake export\nLast step: data/&lt;project&gt;/&lt;project&gt;-export.svg with short glue-pair labels and cardstock fills, see Export SVG contract\n\n\nmake export-check\nRebuild the synthetic export fixture and check it against the contract\n\n\nmake check\nRun everything CI runs: Python tests, export-check and the synthetic example\n\n\nmake install\nInstall the Python dependencies\n\n\nmake report\nRender this site into docs/_site\n\n\nmake preview\nServe this site on localhost and re-render on save\n\n\nmake report-data\nWrite the summary statistics the public site is built from into docs/data/&lt;project&gt;/\n\n\nmake clean\nRemove generated output",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "reference.html#manifest",
+    "href": "reference.html#manifest",
+    "title": "Reference",
+    "section": "Manifest",
+    "text": "Manifest\n\n\ndata/example/example.yaml\n\nproject: example\n\nsource:\n  pdf: example.pdf         # in data/, not committed\n  page_size: letter\n  credit: \"Template designer (year)\"   # optional: printed on the head-fit drawings\n\nfolds:                     # which printed line style is which fold\n  dash_dot: mountain       # Pepakura default; swap if a template\n  dashed: valley           # draws mountain folds dashed\n\noutput:\n  default_sheet: a4        # a4 or 12x12 for nesting\n\nmaterials:                 # one entry per cardstock colour\n  - id: red\n    name: Red cardstock\n    pages: [4, 5, 6, 7, 8, 9, 10]\n  - id: brown\n    name: Brown cardstock\n    pieces: [piece-04-06, piece-05-06]   # cut from brown although page 4 and 5 are red\n\ntabs:                      # optional: glue tabs generated at export (default on)\n  depth_mm: 7.5            # tab depth from its fold: half a 15 mm tape (the PDF's are about 5.6 mm)\n  flap_mm: 15              # flap tongue width, one full tape width; 0 for none\n  flap_length_mm: 18       # how far the tongue reaches from the fold (15-20 mm)\n  flap_area_mm2: 5000      # seams between two pieces this big get a flap on their longest glue\n  flap_edge_mm: 25         # ... when that glue is at least this long\n  stress_top: 0.1          # share of seams with the most load in fold3d.json that get a flap; 0 for none\n  flaps: [piece-07-03, 412]  # stress points (piece ids or PDF numbers), twins follow\n  extra_flaps: [piece-24-*]  # these pieces' plain glue edges get a flap too; twins follow\n  generate: true           # false: keep the traced tabs, add only the extra flaps\n  angle_deg: 45            # slope of the tab ends\n  margin_mm: 0.8           # clearance from the partner face's folds and cuts\n  gap_mm: 1                # clearance between two tabs of one piece\n  keep: [green]            # materials already cut: keep their traced tabs\n# tabs: false              # keep the PDF's traced tabs everywhere\n\nexport:                    # optional\n  numbers: build           # piece numbers in build order (make assembly); pages: page order, for pieces already cut\n\nreference:                 # optional: the finished model, checked by the 3D fold\n  parts: 1                 # glues into one piece\n  openings: 4              # holes left open (e.g. two eyes, mouth, neck)\n  symmetric: true          # every piece has a mirror twin\n  triangles: 1238          # face and corner counts, when the finished model is known\n  corners: 633\n\nA page belongs to one material (pages:). A page whose pieces are cut from more than one cardstock lists the odd pieces under their own material (pieces:, the trace’s piece ids); a material may have only pieces:. Such a piece carries its own data-material and sits in its cardstock’s layer, so the export colour, the glue units and the 3D colours follow it. Moving a piece needs no retrace: make redo with no pages rebuilds the SVG from the saved traces.\nmake -f fold3d.mk compares each reference: count it knows (triangles, corners, parts, openings) with the folded trace in fold3d-baseline.csv. A part is a set of pieces held together by closing glues. An opening is one closed run of rim, where an edge belongs to one surface face only. Glue tabs are not surface.\nWith symmetric: true, the fold also holds mirror twins to each other. Twins come from the trace’s mirror-mismatches.csv, and their surface corners are matched on the flat pattern, mirrored. Pairs whose corners do not mirror within 1 mm stay untied; their tabs are never tied. After the settle pass, each tied corner is pulled onto the mirror image of its twin’s corner across the plane the twins agree on best, and the plane is fitted again between rounds. A pair far from mirrored pulls less, so a pair traced differently cannot pull the glue apart. fold3d-baseline.csv adds mirrored_pairs: tied pairs that fold to within 2 mm of mirrored, against all tied pairs.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "reference.html#outputs",
+    "href": "reference.html#outputs",
+    "title": "Reference",
+    "section": "Outputs",
+    "text": "Outputs\n\n\n\nFile\nContents\n\n\n\n\ndata/&lt;project&gt;/&lt;project&gt;.svg\nOne Inkscape SVG, one row of pages per cardstock (not committed); document size in inches, drawing in millimetres\n\n\ndata/&lt;project&gt;/previews/page-PP-&lt;material&gt;.png\nEach PDF page as rendered for tracing (not committed)\n\n\ndata/&lt;project&gt;/fold3d-mirror.csv\nEach tied twin pair: how well its flat corners mirror (flat_rms_mm), how far the folded pair is from mirrored (folded_mm) and mirrors (within 2 mm) or differs, worst first\n\n\ndata/&lt;project&gt;/mirror-fixes.csv\nWhat the mirror-twin step changed: corners moved (move), folds added (add), fold styles matched (style), each with its reason\n\n\ndata/&lt;project&gt;/edge-numbers.csv\nOne row per printed edge number, read by the glue pairs page\n\n\ndata/&lt;project&gt;/README.md\nConversion status and edge check; its first paragraph is shown on the home page\n\n\n\n\nEdge table columns\n\n\n\n\n\n\n\nColumn\nDescription\n\n\n\n\nnumber\nThe printed edge number, as text (leading zeros kept)\n\n\npiece\nPiece id piece-PP-NN, PP the PDF page\n\n\nside\nedge, tab or none (no cut edge found under the number)\n\n\nlength_mm\nLength of that edge\n\n\nx_mm, y_mm\nPosition of the number on its page\n\n\nocr_trusted\nyes when the number was read with confidence\n\n\npartner_piece, partner_side, partner_length_mm\nThe other place the same number is printed\n\n\nlength_diff_mm\nDifference between the two edge lengths\n\n\nstatus\nok, length mismatch, both tabs, no tab, unpaired, line not found, printed N times",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "reference.html#d-fold-up-head-fit-and-re-cutting",
+    "href": "reference.html#d-fold-up-head-fit-and-re-cutting",
+    "title": "Reference",
+    "section": "3D fold-up, head fit and re-cutting",
+    "text": "3D fold-up, head fit and re-cutting\nFolding the traced pieces into a 3D model (fold3d.json, the 3D viewer), live in lowpoly-fold; generated tabs, the build order, the head fit and re-cutting pieces from the folded mesh live in lowpoly-unfold. Both read this repository’s review SVG and export.",
+    "crumbs": [
+      "Home",
+      "Reference",
+      "Reference"
+    ]
+  },
+  {
+    "objectID": "usage.html",
+    "href": "usage.html",
+    "title": "Guide",
+    "section": "",
+    "text": "Each stage is a class in src/lowpoly_trace/:\n\n\n\nStage\nModule\nWhat it does\n\n\n\n\nManifest\nconfig.py\nReads the YAML: source PDF, sheet size, pages per cardstock.\n\n\nRender\nrender.py\nRenders each page with pdftoppm at 180 dpi; the PNG is kept in data/&lt;project&gt;/previews/.\n\n\nDetect\ndetect.py\nSeparates grey cut lines, dashed folds and black edge numbers. The paper around the pieces is flood-filled from the page border; each enclosed area grows through everything the fill did not reach, so numbers and fold dashes touching a cut line cannot notch it. Outlines are low-poly: every edge is a straight line fitted to the printed cut line, corners are where edges meet. The right margin’s “Print on … paper” note is read and checked against the YAML. Folds are found with a Hough transform, classified by line style (dash-dot or dashed; the folds: block in the YAML says which is mountain and which valley, Pepakura default dash-dot = mountain), and stretched into one straight line from cut edge to cut edge; a line that is not mostly printed dashes is dropped.\n\n\nRead numbers\nocr.py\nTesseract reads each number; its confident reads train a digit matcher on the template’s own font, which reads every number again. Every edge number is printed exactly twice, so uncertain reads prefer the candidate that completes a pair.\n\n\nEdge pairs\nedges.py\nLinks each number to the line it marks (a plain cut edge, or the fold of a glue tab) and pairs the two copies. Writes edge-numbers.csv and the summary README.md (the model folder’s status page): a good pair is one tab and one plain edge of the same length.\n\n\nMirror twins\nsymmetry.py\nTwins have the same faces; their glue tabs may differ. Face corners that sit 0.2–1.5 mm from their mirror corner move to the mirrored mean, or onto the twin when only the twin folded cleanly in the last 3D fold (up to 3 mm). A fold one twin lacks is added where the scan shows one. Mirror folds read in different styles both take the style the scan shows more clearly. Corners and folds edited by hand are left alone. Logged in mirror-fixes.csv.\n\n\nModel\nmodel.py\nPiece, Fold, Label and PageLayout, in page pixels.\n\n\nWrite\nsvg.py\nOne Inkscape SVG for the whole project: document size in inches for Cricut Design Space, drawing coordinates in millimetres.\n\n\n3D fold\n\nFolding the pattern back into the 3D model and the 3D viewer: lowpoly-fold. Generated tabs, build order, head fit and re-cutting: lowpoly-unfold.\n\n\nExport\nexport.py\nLast step, run with make export once review and fixes are done. Writes &lt;project&gt;-export.svg and the label key &lt;project&gt;-labels.csv.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Guide"
+    ]
+  },
+  {
+    "objectID": "usage.html#pipeline",
+    "href": "usage.html#pipeline",
+    "title": "Guide",
+    "section": "",
+    "text": "Each stage is a class in src/lowpoly_trace/:\n\n\n\nStage\nModule\nWhat it does\n\n\n\n\nManifest\nconfig.py\nReads the YAML: source PDF, sheet size, pages per cardstock.\n\n\nRender\nrender.py\nRenders each page with pdftoppm at 180 dpi; the PNG is kept in data/&lt;project&gt;/previews/.\n\n\nDetect\ndetect.py\nSeparates grey cut lines, dashed folds and black edge numbers. The paper around the pieces is flood-filled from the page border; each enclosed area grows through everything the fill did not reach, so numbers and fold dashes touching a cut line cannot notch it. Outlines are low-poly: every edge is a straight line fitted to the printed cut line, corners are where edges meet. The right margin’s “Print on … paper” note is read and checked against the YAML. Folds are found with a Hough transform, classified by line style (dash-dot or dashed; the folds: block in the YAML says which is mountain and which valley, Pepakura default dash-dot = mountain), and stretched into one straight line from cut edge to cut edge; a line that is not mostly printed dashes is dropped.\n\n\nRead numbers\nocr.py\nTesseract reads each number; its confident reads train a digit matcher on the template’s own font, which reads every number again. Every edge number is printed exactly twice, so uncertain reads prefer the candidate that completes a pair.\n\n\nEdge pairs\nedges.py\nLinks each number to the line it marks (a plain cut edge, or the fold of a glue tab) and pairs the two copies. Writes edge-numbers.csv and the summary README.md (the model folder’s status page): a good pair is one tab and one plain edge of the same length.\n\n\nMirror twins\nsymmetry.py\nTwins have the same faces; their glue tabs may differ. Face corners that sit 0.2–1.5 mm from their mirror corner move to the mirrored mean, or onto the twin when only the twin folded cleanly in the last 3D fold (up to 3 mm). A fold one twin lacks is added where the scan shows one. Mirror folds read in different styles both take the style the scan shows more clearly. Corners and folds edited by hand are left alone. Logged in mirror-fixes.csv.\n\n\nModel\nmodel.py\nPiece, Fold, Label and PageLayout, in page pixels.\n\n\nWrite\nsvg.py\nOne Inkscape SVG for the whole project: document size in inches for Cricut Design Space, drawing coordinates in millimetres.\n\n\n3D fold\n\nFolding the pattern back into the 3D model and the 3D viewer: lowpoly-fold. Generated tabs, build order, head fit and re-cutting: lowpoly-unfold.\n\n\nExport\nexport.py\nLast step, run with make export once review and fixes are done. Writes &lt;project&gt;-export.svg and the label key &lt;project&gt;-labels.csv.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Guide"
+    ]
+  },
+  {
+    "objectID": "usage.html#reviewing-in-inkscape",
+    "href": "usage.html#reviewing-in-inkscape",
+    "title": "Guide",
+    "section": "Reviewing in Inkscape",
+    "text": "Reviewing in Inkscape\nbowser.svg needs Inkscape 1.2 or newer. Every PDF page is an Inkscape page at its true size (US Letter for this source), with one row of pages per cardstock. The layers are:\n\nSource: the rendered scans, locked and faint, to compare traces against.\nPieces, with one sublayer per cardstock: each piece is one group named like piece-04-03, holding its Cut outline, Score folds (Mountain folds dash-dot blue, Valley folds dashed green) and Draw edge numbers as rotated text. The group carries data-material for later nesting.\nReview (hidden): artwork outside every piece, such as credits, instructions or an outline the detector could not close. Move anything that belongs to a piece into it.\n\nNumbers the reader is unsure of are orange (data-review=\"ocr\"), and their piece is labelled ⚠ check numbers. On the Bowser template about 56% of numbers are read with confidence, and a spot check put those at roughly 90% correct; the orange ones are wrong more often. Folds that had to be stretched far to reach the cut have data-review=\"unsnapped\" and the piece is labelled ⚠ check folds. Search for either with Edit &gt; Find.\nThe numbers are text, so you can correct one by double-clicking it. For the Cricut pen, turn them into single-stroke paths with Extensions &gt; Text &gt; Hershey Text before export. Before uploading to Design Space, delete the Source and Review layers, then assign Score to the fold paths and Draw/Pen to the number paths and attach them to each cut outline.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Guide"
+    ]
+  },
+  {
+    "objectID": "usage.html#exporting-for-the-cricut",
+    "href": "usage.html#exporting-for-the-cricut",
+    "title": "Guide",
+    "section": "Exporting for the Cricut",
+    "text": "Exporting for the Cricut\nmake export is the last step, after the review and make fix rounds. It reads the finished &lt;project&gt;.svg and edge-numbers.csv and writes &lt;project&gt;-export.svg beside them; the review file is not changed, so the check page, the fix loop and the 3D fold keep working on the PDF numbers.\n\nShort labels. Every glue pair gets its own two-character label, such as 2A, in place of the PDF number, so the pen draws two characters instead of three. Both edges of a pair carry the same label and no other edge does; a number the edge check left unpaired gets a label of its own. The alphabet leaves out look-alikes (0/O, 1/I, Q) and 6/9, since labels sit at any angle, and every label has a letter so none reads as a PDF number; two characters cover 851 pairs, beyond that labels grow to three. &lt;project&gt;-labels.csv lists each label with its PDF number, edge status and pieces, and each label in the SVG keeps data-pdf-number.\nCardstock fill. Each piece’s cut outline is filled with the color: of its material in the YAML (named defaults for red, green, yellow, black and a few others when it is missing); holes stay open. Labels turn white on dark card.\nGenerated glue tabs (with lowpoly-unfold installed). The PDF’s traced tabs (about 5.6 mm) are replaced by wider ones, 7.5 mm by default (half of a 15 mm double-sided tape, so one strip fits), with sloped ends. Each tab is laid onto the face of the partner piece it glues to and clipped to that face, 0.8 mm inside its other edges, so a tab never runs over a fold and never has to bend. Where two big pieces meet (both at least 5000 mm², glue edge at least 25 mm) and at stress points you list under flaps: (piece ids or PDF numbers, e.g. around the nose; a twin follows), the longest glue of the seam gets a flap instead: the 7.5 mm tab along the whole edge plus a paper doll’s tongue in the middle, 15 mm wide (one full tape width, or the edge length on a shorter edge) and 18 mm long, trimmed only where it would cross a fold. Stress points are also found automatically from the folded 3D model (fold3d.json, stress.py): the mask rests on the head at its largest opening, each seam carries the paper hanging beyond it, and its stress is that weight times the sideways lever arm over the glued length squared, so horns, snout and other heavy parts on short seams score high. The top 10 % of seams (stress_top) get a flap. Bowser would get 49 flaps, 20 of them from stress. Mirror twins get mirrored tabs: the first twin’s tab side decides for both. Where a piece glues to its own twin (the centre seam), the tabs alternate between the two pieces along the seam. This holds the two halves in line while the glue sets, so a tab does not slide past its score line. Narrow pieces listed under tabs: outward: (ids or patterns, for example 24-* for teeth; twins follow) carry the tab on every seam they share with an unlisted piece, so it points out of the narrow piece where it is easy to reach. A tab moved to the other piece takes its label with it. Pairs that are not one tab and one plain edge keep the traced tab, and so does any tab with no room. The pieces grow (Bowser: about 15 % more card), so re-nest after changing tabs. Set the sizes, or turn this off, under tabs: in the YAML; --traced-tabs keeps the PDF’s tabs for one run.\nConfirmed joins. A PDF number can appear on more than two edges. List the right pair under export: confirmed_joins: in the YAML (number, the two pieces, optionally the label to keep); the export joins exactly those two edges, marks them ok, and the 3D fold glues them. A pair that does not resolve to one edge and one tab, or a label already in use, stops the export.\nFrozen labels. Once some cardstock is cut, export: frozen_labels: can point at a JSON file of the labels already cut (relative to the YAML); those pairs keep their label and new labels avoid them.\nPiece numbers. Every piece gets a number in its middle for finding it on the sheet. Mirror twins share one number, a circle on the copy on the wearer’s right and a square on the wearer’s left: circle right seen from inside, left seen from outside (side from the folded model; in the viewer’s front Overview the circle copy is on the left of the screen). A piece on the centre line, which has no twin because it spans both sides, gets its number in a triangle; the triangle alone marks it. Once the model is folded (fold3d.json), the numbers follow the build order (see Build order): glue 1 first, then 2, and so on. export: numbers: pages in the YAML keeps the older page order, for a model whose pieces are already cut. Numbers and labels are turned upright for the assembled model’s vertical direction. All marks are drawn on the inside of the mask: lay the cardstock good side down on the Cricut mat, so the pen draws on the back. The viewer shows the labels on both sides so you can see them while turning the model.\nExtra flaps. List pieces under tabs: extra_flaps: (ids or patterns such as piece-24-*; twins follow) for weak spots with many short seams, such as a nose or the teeth. Each plain glue edge of those pieces gets a flap: a 7.5 mm tab along the whole edge plus a tongue flap_mm wide (15 mm) reaching flap_length_mm (18 mm), folded from the piece onto its partner’s face, while the partner keeps its tab, so both pieces hold the seam. With generate: false the traced tabs stay as they are and only the extra flaps are added, which suits a model that is already cut: recut just those pieces.\nOnly the Pieces layer is kept, with its cardstock sublayers and each piece’s Cut, Score and Draw groups; Source and Review are dropped and the review marks (orange numbers, ⚠ check names) removed.\nThe file follows the export contract that the nester reads: piece id, material, colour, page provenance and the operation of every path are data-* attributes. make export checks it on every run.\n\nFor cutting the export on a Cricut (cut plan, Design Space operations, recut), see Cutting on a Cricut.",
+    "crumbs": [
+      "Home",
+      "Guide",
+      "Guide"
+    ]
+  }
+]
