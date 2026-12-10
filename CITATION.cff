@@ -1,0 +1,30 @@
+# Citation metadata (https://citation-file-format.github.io/). GitHub shows it as "Cite this repository".
+# The paper is under double-blind review: authors are a placeholder and no venue is named.
+# After the decision: put in the real authors (here and in preferred-citation), the venue,
+# year and DOI, and the Zenodo DOI of the tagged release (identifiers).
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "lowpoly-pdf2svg"
+abstract: >-
+  Converts raster low poly papercraft PDF templates into one editable Inkscape SVG with
+  cut, score and draw layers, ready for review and for cutting machines such as Cricut.
+authors:
+  - name: "Anonymous (under double-blind review)"
+version: 0.3.0
+license: MIT
+repository-code: "https://github.com/HI-IDN/lowpoly-pdf2svg"
+url: "https://hi-idn.github.io/lowpoly-pdf2svg/"
+keywords:
+  - papercraft
+  - vectorization
+  - pdf
+  - svg
+  - ocr
+  - cricut
+preferred-citation:
+  type: unpublished
+  title: "Cut, Fold, Check: Constraint-Guided Vectorization of Papercraft Templates"
+  status: submitted
+  authors:
+    - name: "Anonymous (under double-blind review)"

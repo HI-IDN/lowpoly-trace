@@ -21,6 +21,10 @@ a template PDF plus a deliberately flawed copy and scores which faults the pipel
 Bowser numbers come from a template that cannot be redistributed, so they are not part of this.
 Details: [bench/README.md](bench/README.md).
 
+## How to cite
+
+A paper describing the method has been submitted. Until it is published, please cite this repository; GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff).
+
 ## Licence
 
 Code: [MIT](LICENSE). Docs, papers and example data: [CC BY 4.0](LICENSE-docs). Third-party fonts and the paper kit keep their own licences; source PDF templates are not included.

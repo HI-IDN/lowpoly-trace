@@ -1,16 +1,16 @@
 """Export: the last step, turning the finished review SVG into a cut-ready file.
 
-    python -m lowpoly_pdf_to_svg.export --config data/bowser/bowser.yaml
+    python -m lowpoly_pdf_to_svg.export --config data/example/example.yaml
 
-reads data/bowser/bowser.svg and edge-numbers.csv (both as left by make, make fix and
+reads data/example/example.svg and edge-numbers.csv (both as left by make, make fix and
 the piece review) and writes
 
-* data/bowser/bowser-export.svg: the Pieces layer only (Source and Review dropped),
+* data/example/example-export.svg: the Pieces layer only (Source and Review dropped),
   every piece filled with its cardstock colour, and every edge number replaced by a
   short label such as 2A. Two edges that glue together share a label, and no other
   edge has it, so the PDF's three-digit numbers become two characters for the
   Cricut pen. Layers and the per-piece Cut, Score and Draw groups stay as they are.
-* data/bowser/bowser-labels.csv: which PDF number and which edges each label stands
+* data/example/example-labels.csv: which PDF number and which edges each label stands
   for, so a label traces back to the template.
 
 The review SVG, the check page and the fix loop keep the PDF numbers; only this file
@@ -58,7 +58,7 @@ class LabelAlphabet:
     """Short labels of one width, at least two characters (2A, not A next to 2A), as few
     characters as the number of glue pairs allows."""
 
-    # No 0/O, 1/I or Q (look alike), no G (reads as 6 in pen; Helga picked 6), no 9 (an upside-down 6).
+    # No 0/O, 1/I or Q (look alike), no G (reads as 6 in pen; 6 was kept), no 9 (an upside-down 6).
     SYMBOLS = "12345678ABCDEFHJKLMNPRSTUVWXYZ"
 
     def __init__(self, symbols: str = SYMBOLS, shortest: int = 2):
@@ -258,7 +258,7 @@ class ExportWriter:
                  twins: dict[str, str] | None = None, label_size: float = 5.0, number_size: float = 10.0,
                  piece_positions: dict[str, float] | None = None, build_order: list[str] | None = None):
         self.pairs, self.materials, self.alphabet, self.twins = pairs, materials, alphabet, twins or {}
-        # One size for every edge label (Helga: same font size); the pen font's cap height is 0.75 of it.
+        # One size for every edge label (one size reads more evenly); the pen font's cap height is 0.75 of it.
         self.sizes = (label_size,)
         self.number_size = number_size
         self.piece_positions = piece_positions or {}
@@ -445,7 +445,7 @@ def _place(text: ET.Element, line: tuple[float, ...], ox: float, oy: float,
     other = minus if plus else 0.0  # depth on the far side, kept for a fold label that has no room
     if flip:
         nx, ny, plus, other = -nx, -ny, minus, plus
-    # A tab label stays on its tab (Helga: 5F), so a fold with a tab gives it only that side.
+    # A tab label stays on its tab, so a fold with a tab gives it only that side.
     sides = [(nx, ny, plus)] + ([(-nx, -ny, other)] if plus and other and not tab else [])
 
     def fits(size: float, at_: float, side, inside: bool = True):
@@ -453,7 +453,7 @@ def _place(text: ET.Element, line: tuple[float, ...], ox: float, oy: float,
         sx_, sy_, depth = side
         on_tab = tab and depth and side is sides[0]
         # On a narrow tab the box is the pen's cap height (0.75 of the size) with 0.2 mm to spare,
-        # so the label still fits between the fold and the tab's edge (Helga: 4L below its line).
+        # so the label still fits between the fold and the tab's edge.
         half_w, half_h = 0.6 * size * chars / 2, (0.375 if on_tab else 0.4) * size
         px, py = ax + (bx - ax) * at_, ay + (by - ay) * at_
         start = max(half_h + 0.2, depth / 2) if on_tab else half_h + 0.5
@@ -499,7 +499,7 @@ def _place(text: ET.Element, line: tuple[float, ...], ox: float, oy: float,
                   for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     angle = math.degrees(math.atan2(nx, -ny))  # rotate(angle) turns the text's up (0,-1) onto (nx, ny)
     if tab and chosen[2] and other:  # on the tab: reads from the tab's outer edge,
-        angle = (angle + 180) % 360                    # its top towards the fold (Helga, 5E)
+        angle = (angle + 180) % 360  # its top towards the fold
     text.set("x", f"{cx:.3f}")
     text.set("y", f"{cy:.3f}")
     text.set("font-size", f"{size:.2f}")
@@ -734,7 +734,7 @@ def _numeric(number: str) -> tuple[int, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write the cut-ready export SVG with short edge labels and cardstock fills.")
-    parser.add_argument("--config", type=Path, default=Path("data/bowser/bowser.yaml"), help="project YAML manifest")
+    parser.add_argument("--config", type=Path, default=Path("data/example/example.yaml"), help="project YAML manifest")
     parser.add_argument("--output", type=Path, help="model folder (default: the YAML's folder)")
     parser.add_argument("--svg", type=Path, help="review SVG to export (default: <folder>/<project>.svg)")
     parser.add_argument("--check", type=Path, metavar="EXPORT", help="only check an export SVG against the contract")

@@ -22,6 +22,7 @@
 #                   tape strip, mirror twins kept; CSVs, flat SVG and a 3D preview in data/<project>/segment/
 #   make partition MATERIAL=green  the same, solved exactly over a pool of candidate pieces
 #                   (set partitioning; SOLVER=gurobi uses Gurobi, default HiGHS from SciPy)
+#   make check      everything CI runs: Python and viewer tests, export-check and the example
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
@@ -42,7 +43,7 @@ DPI     ?= 180
 SOURCES := $(filter-out %/export.py %/fold3d.py,$(wildcard src/lowpoly_pdf_to_svg/*.py))
 CONVERT  = $(PYTHON) -m lowpoly_pdf_to_svg --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
-.PHONY: all page redo piece number fix export export-check assembly segment partition example obj reproduce install clean
+.PHONY: all page redo piece number fix export export-check check assembly segment partition example obj reproduce install clean
 
 all: $(OUT)/$(PROJECT).svg
 
@@ -132,6 +133,14 @@ reproduce:
 
 install:
 	$(PYTHON) -m pip install -e .
+
+# The same steps as the Tests workflow (.github/workflows/test.yml), on the synthetic example.
+check:
+	$(PYTHON) -m pytest -q
+	for f in tests/*.cjs; do node "$$f" || exit 1; done
+	$(MAKE) export-check
+	$(MAKE) CONFIG=data/example/example.yaml
+	test -s data/example/example.svg
 
 clean:
 	rm -rf $(OUT)/previews $(OUT)/$(PROJECT).svg $(OUT)/$(PROJECT)-export.svg $(OUT)/$(PROJECT)-labels.csv $(OUT)/edge-numbers.csv $(OUT)/number-misreads.csv $(OUT)/README.md $(OUT)/pieces $(OUT)/cache $(OUT)/review.png $(OUT)/check-page.json output/$(PROJECT)

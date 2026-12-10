@@ -24,6 +24,7 @@ title: "Reference"
 | `make export` | Last step: `data/<project>/<project>-export.svg` with short glue-pair labels and cardstock fills, see [Export SVG contract](export-contract.qmd) |
 | `make assembly` | Build order from the folded model: `data/<project>/assembly.json` and `assembly.csv`, see [Build order](usage.qmd#build-order) |
 | `make export-check` | Rebuild the synthetic export fixture and check it against the contract |
+| `make check` | Run everything CI runs: Python and viewer tests, export-check and the synthetic example |
 | `make install` | Install the Python dependencies |
 | `make report` | Render this site into `report/_site` |
 | `make preview` | Serve this site on localhost and re-render on save |

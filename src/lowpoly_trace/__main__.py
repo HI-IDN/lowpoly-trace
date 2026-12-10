@@ -120,8 +120,8 @@ def main() -> int:
     page_of = {piece.id: page for page, layout, _ in results for piece in layout.pieces}
     changed, missed = piece_fixes.apply([(layout, page.mm_per_px) for page, layout, _ in results],
                                         lambda piece, a, b: detector.fold_kind(page_of[piece], a, b))
-    # Corners the folded 3D model says are slightly off (written by the 3D thread); a corner Helga
-    # moved by hand keeps her position.
+    # Corners the folded 3D model says are slightly off (written by the 3D fold-up); a corner
+    # moved by hand keeps its position.
     nudges = PieceFixes.load(output / f"fold3d-moves.csv")
     if nudges.rows:
         hand = [(r.piece, p) for r in piece_fixes.rows if r.action == "move" for p in (r.a, r.b)]
@@ -198,7 +198,7 @@ def main() -> int:
     mirrors = output / f"mirror-mismatches.csv"
     off = symmetry.write(mirrors, records)
     print(f"Wrote {mirrors}: {off} lines differ in length from their mirror line")
-    # a fold Helga removed by hand is not suggested again from the twin
+    # a fold removed by hand is not suggested again from the twin
     dropped = [(r.piece, r.a, r.b) for r in piece_fixes.rows if r.action == "drop"]
     undone = lambda g: any(piece == g["piece"] and min(
         math.dist(a, (g["ax_mm"], g["ay_mm"])) + math.dist(b, (g["bx_mm"], g["by_mm"])),
@@ -233,7 +233,7 @@ def mirror_fixes(results, piece_fixes: PieceFixes, detector: PageDetector, page_
     """Mirror twins have the same faces (tabs may differ). Their face corners move to the mirrored
     mean, a fold one twin lacks is added where the scan shows one, and mirror folds read in
     different styles both take the style the scan shows more clearly. A twin that folded cleanly
-    in the last 3D fold is the truth for the other. Corners and folds Helga edited by hand keep
+    in the last 3D fold is the truth for the other. Corners and folds edited by hand keep
     her version."""
     measured = [(layout, page.mm_per_px) for page, layout, _ in results]
     twins = Symmetry(measured)
