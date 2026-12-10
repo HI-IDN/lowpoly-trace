@@ -9,15 +9,10 @@ on:
       - '.github/workflows/publish.yml'
       - 'data/**'
       - 'report/**'
-  workflow_run:                  # a new toad round trip on main: show it on the Benchmark page
-    workflows: ["Toad round trip"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read                  # download the latest toad-roundtrip artifact
   pages: write
   id-token: write
 
@@ -62,15 +57,6 @@ jobs:
             any::tidyr
             any::xml2
             any::DT
-
-      - name: Latest toad round trip from main (Benchmark page)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow roundtrip.yml --branch main --status success \
-                --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -n "$run" ]; then gh run download "$run" -R "$GITHUB_REPOSITORY" --name toad-roundtrip --dir report/roundtrip; \
-          else echo "no toad round trip on main yet"; fi
 
       - name: Render site
         run: quarto render report

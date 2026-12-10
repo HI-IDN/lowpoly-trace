@@ -1,7 +1,7 @@
 # The toad round trip: print the shipped mesh as a template PDF and as a mislabelled copy, trace
 # both, fold both back into 3D (lowpoly-fold) and compare each with the original mesh. The table
 # and renders are uploaded as the `toad-roundtrip` artifact; the site's Benchmark page shows the
-# latest one from main (publish.yml).
+# latest one from main (docs/publish.sh downloads it before rendering).
 name: Toad round trip
 
 on:
