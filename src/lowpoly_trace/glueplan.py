@@ -5,7 +5,7 @@ a face); a piece with no same-colour glue is a unit of its own. Units are glued 
 each on its own, and then joined to the units of other colours. fold3d.py folds the
 units in that order; this module only names them and writes the plan.
 
-    python -m lowpoly_pdf_to_svg.glueplan --config data/example/example.yaml
+    python -m lowpoly_fold.glueplan --config data/example/example.yaml
 
 reads <project>.svg (no solve, seconds) and, when present, the statuses in the last
 fold3d-glue.csv, and writes fold3d-units.csv and fold3d-joins.csv.

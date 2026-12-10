@@ -1,6 +1,6 @@
 import copy
 import unittest
-from lowpoly_pdf_to_svg.inspection import inspection_targets
+from lowpoly_fold.inspection import inspection_targets
 
 class InspectionTargetsTest(unittest.TestCase):
     def model(self):
