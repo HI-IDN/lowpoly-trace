@@ -18,7 +18,7 @@ cd lowpoly-trace
 make install         # python -m pip install -e .
 ```
 
-Extras: `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`). The folded 3D model is in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold), re-cutting in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold).
+Extras: `".[fold3d]"` for the 3D fold-up (`make -f fold3d.mk install` does the same), `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`). Generated glue tabs, build order, head fit and re-cutting are in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold).
 
 This installs one command with a subcommand per stage; `lowpoly-trace` alone lists them, and `lowpoly-trace <stage> --help` shows the options of one stage. For example, `lowpoly-trace trace --config data/example/example.yaml` is the same as `make`. The Makefile targets keep working without installing.
 

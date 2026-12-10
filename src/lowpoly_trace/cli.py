@@ -17,7 +17,8 @@ STAGES = {
     "piece": ("piece", "show one piece (or every piece with a number) over its scan"),
     "fix": ("fixer", "write the check page data for app/number-check.html"),
     "export": ("export", "Cricut export: short edge labels, cardstock fill, label key"),
-    "retab": ("retab", "redraw glue tabs (width, mirrored, never across a fold)"),
+    "fold3d": ("fold3d", "fold the traced pieces into a 3D model and check every glue (needs the [fold3d] extra)"),
+    "glueplan": ("glueplan", "glue plan per cardstock unit, in seconds, no fold"),
 }
 
 

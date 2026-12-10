@@ -1,6 +1,6 @@
 import copy
 import unittest
-from lowpoly_fold.inspection import inspection_targets
+from lowpoly_trace.inspection import inspection_targets
 
 class InspectionTargetsTest(unittest.TestCase):
     def model(self):

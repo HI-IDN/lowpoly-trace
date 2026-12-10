@@ -68,7 +68,7 @@ still held when the blade goes round the pieces. Weed the pieces off the mat slo
 - All numbers and labels end up on the inside of the mask (the cardstock lies good side down on the mat), so the outside stays clean.
 - Wide flaps sit on seams that carry load (big pieces, horns, snout); glue them flat on the inside.
 - `<m>-labels.csv` lists every label with its PDF number and pieces, if you need to check against the PDF
-  instructions. The [3D viewer](https://github.com/HI-IDN/lowpoly-fold) with *Labels: Cricut* shows where
+  instructions. The [3D viewer](usage.qmd#viewer) with *Labels: Cricut* shows where
   each label sits on the folded model.
 
 ## Recut a few pieces

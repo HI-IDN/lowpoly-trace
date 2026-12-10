@@ -1,0 +1,41 @@
+label,pdf_number,status,pieces
+1A,19,ok,piece-01-01 piece-01-02
+1B,39,unpaired,piece-01-01
+1C,41,unpaired,piece-01-01
+1D,143,ok,piece-01-01 piece-01-07
+1E,240,ok,piece-01-01 piece-01-09
+1F,295,line not found,piece-01-01 piece-01-07
+1H,395,line not found,piece-01-01 piece-01-10
+1J,13,unpaired,piece-01-02
+1K,17,length mismatch,piece-01-02 piece-01-09
+1L,31,length mismatch,piece-01-02 piece-01-03
+1M,64,both tabs,piece-01-02 piece-01-05
+1N,341,ok,piece-01-02 piece-01-11
+1P,14,length mismatch,piece-01-03 piece-01-09
+1R,37,unpaired,piece-01-03
+1S,47,unpaired,piece-01-03
+1T,105,ok,piece-01-03 piece-01-07
+1U,106,unpaired,piece-01-03
+1V,292,both tabs,piece-01-03 piece-01-04
+1W,65,ok,piece-01-04 piece-01-05
+1X,93,unpaired,piece-01-04
+1Y,239,unpaired,piece-01-04
+1Z,300,line not found,piece-01-04 piece-01-05
+2A,307,unpaired,piece-01-04
+2B,447,unpaired,piece-01-04
+2C,15,unpaired,piece-01-05
+2D,117,unpaired,piece-01-05
+2E,272,ok,piece-01-05 piece-01-10
+2F,02,unpaired,piece-01-06
+2H,194,unpaired,piece-01-06
+2J,198,unpaired,piece-01-06
+2K,236,unpaired,piece-01-06
+2L,771,line not found,piece-01-06 piece-01-07
+2M,49,unpaired,piece-01-07
+2N,195,unpaired,piece-01-07
+2P,97,unpaired,piece-01-08
+2R,153,unpaired,piece-01-08
+2S,247,unpaired,piece-01-08
+2T,278,unpaired,piece-01-08
+2U,131,unpaired,piece-01-09
+2V,433,unpaired,piece-01-11

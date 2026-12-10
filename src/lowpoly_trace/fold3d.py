@@ -9,7 +9,7 @@ Where the model will not close, the glued edge stays open in the result: the
 gap in mm is listed per number, which points at a misread number or a mis-traced
 line. All lengths are millimetres.
 
-    python -m lowpoly_fold.fold3d --config data/example/example.yaml
+    python -m lowpoly_trace.fold3d --config data/example/example.yaml
 """
 
 from __future__ import annotations

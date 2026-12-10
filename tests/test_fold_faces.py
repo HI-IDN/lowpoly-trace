@@ -1,6 +1,6 @@
 import math
 import unittest
-from lowpoly_fold.fold3d import FlatPiece
+from lowpoly_trace.fold3d import FlatPiece
 
 
 class FoldCornerTests(unittest.TestCase):

@@ -36,7 +36,6 @@ from pathlib import Path
 
 import yaml
 
-from .retab import Retabber, TabStyle
 
 SVG, INKSCAPE = "http://www.w3.org/2000/svg", "http://www.inkscape.org/namespaces/inkscape"
 for prefix, uri in (("", SVG), ("xlink", "http://www.w3.org/1999/xlink"), ("inkscape", INKSCAPE),
@@ -263,7 +262,9 @@ class ExportWriter:
         self.piece_positions = piece_positions or {}
         self.build_order = build_order or []
 
-    def export(self, source: Path, target: Path, retab: "Retabber | None" = None) -> dict[str, int]:
+    def export(self, source: Path, target: Path, retab=None) -> dict[str, int]:
+        """`retab` is anything with `apply(root, pairs) -> {kind: count}` that redraws the glue
+        tabs (lowpoly-unfold's Retabber); without it the PDF's traced tabs stay."""
         tree = ET.parse(source)
         root = tree.getroot()
         tabs = retab.apply(root, self.pairs) if retab else {}
@@ -731,19 +732,28 @@ def _numeric(number: str) -> tuple[int, str]:
     return (int(number), number) if number.isdigit() else (sys.maxsize, number)
 
 
-def build_order(fold3d: Path) -> list[str]:
-    """Pieces in glue order from the folded model, by lowpoly-fold's assembly module when it is
-    installed (https://github.com/HI-IDN/lowpoly-fold); page order otherwise."""
-    if not fold3d.is_file():
+class ExportHooks:
+    """What lowpoly-unfold (https://github.com/HI-IDN/lowpoly-unfold) adds to the export: generated
+    glue tabs (`tabs:` in the YAML) and piece numbers in build order from the folded model. Without
+    it the export keeps the PDF's traced tabs and numbers pieces in page order."""
+
+    def retabber(self, raw: dict, folder: Path):
+        return None
+
+    def build_order(self, folder: Path) -> list[str]:
         return []
+
+
+def default_hooks() -> ExportHooks:
+    """lowpoly-unfold's hooks when it is installed (imported only here, so this package never needs it)."""
     try:
-        from lowpoly_fold.assembly import AssemblyOrder
+        from lowpoly_unfold.export import UnfoldExportHooks
     except ImportError:
-        return []
-    return AssemblyOrder(fold3d).order()
+        return ExportHooks()
+    return UnfoldExportHooks()
 
 
-def main() -> int:
+def main(hooks: ExportHooks | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the cut-ready export SVG with short edge labels and cardstock fills.")
     parser.add_argument("--config", type=Path, default=Path("data/example/example.yaml"), help="project YAML manifest")
     parser.add_argument("--output", type=Path, help="model folder (default: the YAML's folder)")
@@ -767,15 +777,14 @@ def main() -> int:
     target = folder / f"{project}-export.svg"
     twins = PieceNumbers.read_twins(folder / "mirror-mismatches.csv")
     raw = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    style = TabStyle.from_config(raw.get("tabs"))
-    # Piece numbers in build order (assembly.py) once the model is folded, unless the YAML keeps page order.
+    hooks = default_hooks() if hooks is None else hooks
+    # Piece numbers in build order (lowpoly-unfold) once the model is folded, unless the YAML keeps page order.
     numbering = str((raw.get("export") or {}).get("numbers", "build"))
     if numbering not in ("build", "pages"):
         parser.error(f"export: numbers: {numbering!r} must be build or pages")
     fold3d = folder / "fold3d.json"
-    order = build_order(fold3d) if numbering == "build" else []
-    retab = (Retabber(style, folder / "mirror-mismatches.csv", folder / "fold3d.json")
-             if style and not args.traced_tabs else None)
+    order = hooks.build_order(folder) if numbering == "build" else []
+    retab = None if args.traced_tabs else hooks.retabber(raw, folder)
     counts = ExportWriter(pairs, Materials(args.config), twins=twins, label_size=args.label_size,
                           number_size=args.number_size,
                           piece_positions=PieceNumbers.read_positions(fold3d), build_order=order).export(source, target, retab)
@@ -792,4 +801,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Run the importable module, not this __main__ copy, so plug-ins that import
+    # lowpoly_trace.export (lowpoly-unfold's hooks and Retabber) share its classes.
+    from lowpoly_trace.export import main as _main
+    raise SystemExit(_main())
