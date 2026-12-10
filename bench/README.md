@@ -47,6 +47,19 @@ as `data/<name>/<name>.pdf` with the truth in `truth/`. Pages look like the temp
 expects: grey solid cuts, grey dashed valley and dash-dot mountain folds (seen from the printed
 inside; faces should wind counter-clockwise from outside), black edge numbers next to their line.
 
+Materials of the same colour (`Kd` in the OBJ's `mtllib`) share one cardstock. With `--mirror`
+a model that is symmetric about the middle of its x range is cut the same way on both sides: the
+right half is unfolded and the left pieces are its mirror twins (`twin` in `truth/pieces.csv`),
+tabs mirrored too, except that a seam on the centre line has its one tab on the right piece.
+Where a seam inside one piece has no room for a tab, its two faces are kept in different pieces
+and the model is unfolded again, so every cut edge can be glued.
+
+`--print` makes a template to build rather than to test the reader on: black lines, mountain
+folds dashed and valley folds dotted (on the printed side, which goes inside), a header with the
+page, the card to print it on and a 50 mm scale bar, and one SVG per page in `svg/`. The reader
+does not read dotted folds, so `--print` writes no reader YAML and no flawed copy, e.g.
+`python -m bench.objtemplate --obj toad.obj --size-mm 363 --mirror --print --max-faces 30`.
+
 `FAULTS=numbers` (the default) also writes `data/<name>-flawed/` with an edge printed with
 another pair's number, a number left out and a number printed 1 mm high in light grey;
 `fold-as-cut` and `seam-gap` can be added, comma separated. The pipeline runs on both, and
