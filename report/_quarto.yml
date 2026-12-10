@@ -44,6 +44,18 @@ website:
       - text: Reference
         href: reference.qmd
     right:
+      - text: Pipeline
+        menu:
+          - text: "lowpoly (overview)"
+            href: https://hi-idn.github.io/lowpoly/
+          - text: "lowpoly-trace: PDF to SVG"
+            href: https://hi-idn.github.io/lowpoly-trace/
+          - text: "lowpoly-fold: SVG to 3D"
+            href: https://hi-idn.github.io/lowpoly-fold/
+          - text: "lowpoly-unfold: 3D to template"
+            href: https://hi-idn.github.io/lowpoly-unfold/
+          - text: "papercraft-nester: sheets"
+            href: https://tungufoss.github.io/papercraft-nester/
       - icon: github
         href: https://github.com/HI-IDN/lowpoly-trace
         aria-label: Source on GitHub
