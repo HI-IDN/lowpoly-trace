@@ -17,7 +17,6 @@ STAGES = {
     "piece": ("piece", "show one piece (or every piece with a number) over its scan"),
     "fix": ("fixer", "write the check page data for app/number-check.html"),
     "export": ("export", "Cricut export: short edge labels, cardstock fill, label key"),
-    "retab": ("retab", "redraw glue tabs (width, mirrored, never across a fold)"),
 }
 
 

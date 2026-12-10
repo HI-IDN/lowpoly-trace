@@ -68,7 +68,7 @@ fix:
 
 export: $(OUT)/$(PROJECT)-export.svg
 
-$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_trace/export.py src/lowpoly_trace/retab.py
+$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_trace/export.py
 	$(PYTHON) -m lowpoly_trace.export --config $(CONFIG) --output $(OUT)
 
 export-check:
