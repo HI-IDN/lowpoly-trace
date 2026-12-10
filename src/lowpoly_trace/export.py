@@ -18,7 +18,7 @@ is renumbered. Labels are handed out in PDF-number order from an alphabet withou
 look-alikes (0/O, 1/I, Q; G reads as 6 in pen; 9 is an upside-down 6), all of one width and
 each with at least one letter so none reads as a PDF number: two characters cover 851
 glue pairs, three beyond that. The export follows the contract in
-report/export-contract.qmd; `--check FILE` tests a file against it.
+docs/export-contract.qmd; `--check FILE` tests a file against it.
 """
 
 from __future__ import annotations
@@ -247,7 +247,7 @@ class Materials:
 
 class ExportWriter:
     """Rewrites the review SVG into the export SVG, following the export contract
-    (report/reference.qmd): every fact a consumer needs is a data-* attribute on the
+    (docs/reference.qmd): every fact a consumer needs is a data-* attribute on the
     piece group or on each path and text, never only a style or the element order."""
 
     PIECE_ID = re.compile(r"piece-(\d+)-\d+$")

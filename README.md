@@ -11,7 +11,7 @@ lowpoly-trace               # one command, one subcommand per stage
 
 Your own source PDFs stay local and are not committed; only the synthetic example is.
 
-Install, the pipeline stages, reviewing in Inkscape and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-trace/> (built from `report/`).
+Install, the pipeline stages, reviewing in Inkscape and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-trace/> (built from `docs/`).
 
 ## Reproduce
 

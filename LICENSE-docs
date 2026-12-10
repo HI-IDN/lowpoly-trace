@@ -1,6 +1,6 @@
 Copyright (c) 2026 Helga Ingimundardóttir, University of Iceland
 
-Documentation, papers and example data in this repository (report/, paper/,
+Documentation, papers and example data in this repository (docs/, paper/,
 data/example/, bench/summary/, fixtures/, assets/ and *.md files) are licensed
 under the Creative Commons Attribution 4.0 International License (CC BY 4.0),
 SPDX-License-Identifier: CC-BY-4.0. The code is MIT licensed, see LICENSE.

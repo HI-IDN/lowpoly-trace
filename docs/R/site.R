@@ -1,4 +1,4 @@
-# Readers for the committed summary statistics in report/data/<project>/ (written by
+# Readers for the committed summary statistics in docs/data/<project>/ (written by
 # R/stats.R through `make report-data`). The public site is built from these alone.
 
 suppressPackageStartupMessages({
