@@ -103,13 +103,19 @@ obj:
 	@if [ -d data/$(NAME)-flawed ]; then $(MAKE) CONFIG=data/$(NAME)-flawed/$(NAME)-flawed.yaml && \
 	  $(PYTHON) -m bench.numbers --data data --model $(NAME) --bench /dev/null --out data/$(NAME)-flawed/numbers.tex; fi
 
-# Everything that can be shared, in order (the paper's Bowser numbers come from data that cannot
-# be shared). Run from a tagged release after `pip install -e .[bench]`; needs Poppler, Tesseract, and R with
-# the tidyverse for the bench summary (skipped with a note when Rscript is missing).
+# Everything that can be shared, in order (the paper's Bowser numbers come from a template that is
+# free for personal use and not redistributed here). Run from a clean clone or tagged release after
+# `pip install -e .[bench]`; needs Poppler, Tesseract, and R with the tidyverse for the bench
+# summary (skipped with a note when Rscript is missing). Steps: the synthetic example, the bench/
+# methods comparison, a template plus deliberately flawed copy from the shipped icosahedron
+# (bench/models/), and its scores as LaTeX macros in bench/summary/numbers.tex.
+REPRO_OBJ ?= bench/models/icosahedron.obj
 reproduce:
 	$(MAKE) example
 	$(MAKE)
 	$(MAKE) bench
+	$(MAKE) obj OBJ=$(REPRO_OBJ) NAME=ico
+	$(PYTHON) -m bench.numbers --data data --model ico --bench bench/results.csv --out bench/summary/numbers.tex
 	@if command -v Rscript >/dev/null; then $(MAKE) bench-report; else echo "Rscript not found: skipping bench-report"; fi
 
 install:
