@@ -68,15 +68,15 @@ LaTeX macros to `numbers.tex`. A fault counts as reported when one of its number
 up cleanly, a misread is suggested or fixed for it, a trace fault or mirror mismatch lies within
 15 mm, or its page has the wrong piece count.
 
-Example, a 20-face icosahedron in two colours: 36 of 36 numbers pair on the clean PDF; all 3
-number faults are reported on the flawed one, none fixed without asking. Keep models you may
-not share out of the repository.
+Keep models you may not share out of the repository.
 
-`make toad` runs the same on the shipped toad mask, `bench/toad/toad.obj` with `toad.mtl`: a
+The benchmark model is the toad: `make toad` runs the above on the shipped mask, `bench/toad/toad.obj` with `toad.mtl`: a
 fan-made low poly mushroom-head mask inspired by Toad from Super Mario, 256 faces, mirror-symmetric, five materials of four colours (hat top and
 underside both white) and two eye openings, 363 mm tall. It is cut with `--mirror`, so the reader's
 mirror check has real twins to compare. Only the model is in git; the template, its flawed copy and the traced output are made by `make toad` in
-`bench/toad/` and `bench/toad-flawed/` and ignored.
+`bench/toad/` and `bench/toad-flawed/` and ignored. On the clean PDF 284 of 336 numbers pair
+cleanly; all 3 number faults are reported on the flawed one, 1 of them fixed without asking.
+`make roundtrip` then folds both traces back into 3D and measures how far each is from the mesh.
 
 Toad and Super Mario are trademarks of Nintendo. This model is a fan-made tribute, not affiliated
 with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of the other example data.
