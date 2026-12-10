@@ -514,10 +514,6 @@ class FoldSolver:
         """How far each fold bends the wrong way (0 when right or when its way is unknown)."""
         return _hinge_signs(x, self.hinge if indices is None else self.hinge[indices])
 
-    def bends(self, x: np.ndarray) -> np.ndarray:
-        nl, nr = self._normals(x)
-        return np.degrees(np.arccos(np.clip(np.einsum("ij,ij->i", nl, nr), -1, 1)))
-
     def solve(self, x: np.ndarray, free: list[int] | None = None, active: set[int] | None = None,
               rounds: int = 1, max_nfev: int = 100, reweight: bool = False) -> np.ndarray:
         """Move the `free` vertices (default all); use only terms whose vertices are all `active`.
