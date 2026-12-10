@@ -38,3 +38,5 @@ bench/toad/*
 !bench/toad/toad.obj
 !bench/toad/toad.mtl
 bench/toad-flawed/
+bench/toad-roundtrip/
+report/roundtrip/

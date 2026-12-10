@@ -21,6 +21,7 @@
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
 #   make toad       the same for the shipped toad mask (bench/toad/toad.obj), with mirror twins
+#   make roundtrip  fold both toad traces back to 3D and compare them with the original mesh
 #   make reproduce  everything that can be shared, from a clean clone: example and bench
 #   make clean      remove generated files (keeps the PDF and YAML)
 
@@ -113,6 +114,16 @@ toad:
 	$(MAKE) CONFIG=bench/toad/toad.yaml
 	@if [ -d bench/toad-flawed ]; then $(MAKE) CONFIG=bench/toad-flawed/toad-flawed.yaml && \
 	  $(PYTHON) -m bench.numbers --data bench --model toad --bench /dev/null --out bench/toad-flawed/numbers.tex; fi
+
+# Round trip of the toad (after make toad): fold both traces back into 3D with lowpoly-fold
+# (pip install "lowpoly-fold @ git+https://github.com/HI-IDN/lowpoly-fold") and compare each with
+# the original mesh: bench/toad-roundtrip/results.md and front/side renders (CI: roundtrip.yml).
+.PHONY: roundtrip
+roundtrip:
+	-$(PYTHON) -m lowpoly_fold.fold3d --config bench/toad/toad.yaml --cold
+	-$(PYTHON) -m lowpoly_fold.fold3d --config bench/toad-flawed/toad-flawed.yaml --cold
+	$(PYTHON) -m bench.roundtrip --original bench/toad/truth/toad.obj --colours bench/toad/toad.mtl \
+	  --model clean=bench/toad/fold3d.obj --model mislabelled=bench/toad-flawed/fold3d.obj --out bench/toad-roundtrip
 
 # Everything that can be shared, in order (the paper's Bowser numbers come from data that cannot
 # be shared). Run from a tagged release after `pip install -e .[bench]`; needs Poppler, Tesseract, and R with

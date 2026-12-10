@@ -72,12 +72,14 @@ Example, a 20-face icosahedron in two colours: 36 of 36 numbers pair on the clea
 number faults are reported on the flawed one, none fixed without asking. Keep models you may
 not share out of the repository.
 
-`make toad` runs the same on the shipped toad mask, `bench/toad/toad.obj` with `toad.mtl`: a low
-poly mushroom-head mask, 256 faces, mirror-symmetric, five materials of four colours (hat top and
+`make toad` runs the same on the shipped toad mask, `bench/toad/toad.obj` with `toad.mtl`: a
+fan-made low poly mushroom-head mask inspired by Toad from Super Mario, 256 faces, mirror-symmetric, five materials of four colours (hat top and
 underside both white) and two eye openings, 363 mm tall. It is cut with `--mirror`, so the reader's
-mirror check has real twins to compare. Only the model is in git (CC BY 4.0 like the other example
-data); the template, its flawed copy and the traced output are made by `make toad` in
+mirror check has real twins to compare. Only the model is in git; the template, its flawed copy and the traced output are made by `make toad` in
 `bench/toad/` and `bench/toad-flawed/` and ignored.
+
+Toad and Super Mario are trademarks of Nintendo. This model is a fan-made tribute, not affiliated
+with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of the other example data.
 
 ## Known limits
 
