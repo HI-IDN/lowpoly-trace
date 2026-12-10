@@ -89,9 +89,6 @@ class Corrections:
         return applied, missed
 
 
-LINE_COLUMNS = ["piece", "x_mm", "y_mm", "number", "kind", "ax_mm", "ay_mm", "bx_mm", "by_mm"]
-
-
 @dataclass
 class LineFix:
     """The line a number marks, drawn by hand on the number check page: two points on the page (mm),
@@ -143,7 +140,6 @@ class LineFixes:
         return applied, missed
 
 
-PIECE_COLUMNS = ["piece", "action", "kind", "ax_mm", "ay_mm", "bx_mm", "by_mm", "note"]
 MERGE_MM = 0.8         # corners and fold ends closer than this are one point
 ON_LINE_MM = 0.5       # a point this close to a fold, away from its ends, splits it there
 FOLD_MM = 1.5          # a dropped fold is the traced fold whose two ends lie this close to the row's

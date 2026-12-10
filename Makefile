@@ -17,6 +17,8 @@
 #                   The export numbers the pieces in this order unless the YAML says export: numbers: pages
 #   make export-check  rebuild the synthetic fixture in fixtures/export/ and check it against the
 #                   export contract (report/export-contract.qmd)
+#   make deadcode   vulture dead-code scan of src/ (pip install -e ".[dev]"); vulture-whitelist.py
+#                   lists code that is used but looks unused to vulture
 #   make segment PIECES=piece-11-04,piece-11-05  (or MATERIAL=green) re-cut those pieces and their
 #                   twins from the 3D mesh (fold3d.json): fewer pieces, no seam shorter than a 15 mm
 #                   tape strip, mirror twins kept; CSVs, flat SVG and a 3D preview in data/<project>/segment/
@@ -97,6 +99,9 @@ export-check:
 	$(PYTHON) -m lowpoly_pdf_to_svg.export --config fixtures/export/sample.yaml --svg fixtures/export/sample-review.svg
 	$(PYTHON) -m lowpoly_pdf_to_svg.export --check fixtures/export/sample-export.svg
 	git diff --exit-code -- fixtures/export
+
+deadcode:
+	vulture src vulture-whitelist.py
 
 # A synthetic template with exact ground truth: one A4 page, cut lines grey like the real
 # templates (the reader tells numbers from lines by darkness), numbers black.
