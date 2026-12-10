@@ -4,7 +4,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
-title: "lowpoly-pdf2svg"
+title: "lowpoly-trace"
 abstract: >-
   Converts raster low poly papercraft PDF templates into one editable Inkscape SVG with
   cut, score and draw layers, ready for review and for cutting machines such as Cricut.
@@ -13,8 +13,8 @@ authors:
     family-names: "Ingimundardóttir"
 version: 0.3.0
 license: MIT
-repository-code: "https://github.com/HI-IDN/lowpoly-pdf2svg"
-url: "https://hi-idn.github.io/lowpoly-pdf2svg/"
+repository-code: "https://github.com/HI-IDN/lowpoly-trace"
+url: "https://hi-idn.github.io/lowpoly-trace/"
 keywords:
   - papercraft
   - vectorization

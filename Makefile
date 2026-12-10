@@ -12,19 +12,11 @@
 #   make export     last step: data/<project>/<project>-export.svg with short edge labels (2A instead
 #                   of 558, one per glue pair) and pieces filled in their cardstock colour; the key
 #                   from label to PDF number goes to <project>-labels.csv
-#   make assembly   build order from the folded model (fold3d.json): far from the neck first, twins
-#                   together; data/<project>/assembly.json (the viewer's Assemble player) and assembly.csv.
-#                   The export numbers the pieces in this order unless the YAML says export: numbers: pages
 #   make export-check  rebuild the synthetic fixture in fixtures/export/ and check it against the
 #                   export contract (report/export-contract.qmd)
 #   make deadcode   vulture dead-code scan of src/ (pip install -e ".[dev]"); vulture-whitelist.py
 #                   lists code that is used but looks unused to vulture
-#   make segment PIECES=piece-11-04,piece-11-05  (or MATERIAL=green) re-cut those pieces and their
-#                   twins from the 3D mesh (fold3d.json): fewer pieces, no seam shorter than a 15 mm
-#                   tape strip, mirror twins kept; CSVs, flat SVG and a 3D preview in data/<project>/segment/
-#   make partition MATERIAL=green  the same, solved exactly over a pool of candidate pieces
-#                   (set partitioning; SOLVER=gurobi uses Gurobi, default HiGHS from SciPy)
-#   make check      everything CI runs: Python and viewer tests, export-check and the example
+#   make check      everything CI runs: Python tests, export-check and the example
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
@@ -42,10 +34,10 @@ CONFIG  ?= data/example/example.yaml
 PROJECT ?= $(basename $(notdir $(CONFIG)))
 OUT     ?= $(patsubst %/,%,$(dir $(CONFIG)))
 DPI     ?= 180
-SOURCES := $(filter-out %/export.py %/fold3d.py,$(wildcard src/lowpoly_pdf_to_svg/*.py))
-CONVERT  = $(PYTHON) -m lowpoly_pdf_to_svg --config $(CONFIG) --output $(OUT) --dpi $(DPI)
+SOURCES := $(filter-out %/export.py,$(wildcard src/lowpoly_trace/*.py))
+CONVERT  = $(PYTHON) -m lowpoly_trace --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
-.PHONY: all page redo piece number fix export export-check check assembly segment partition example obj reproduce install clean
+.PHONY: all page redo piece number fix export export-check check example obj reproduce install clean
 
 all: $(OUT)/$(PROJECT).svg
 
@@ -63,41 +55,25 @@ redo:
 piece:
 	@test -n "$(PIECE)" || { echo "usage: make piece PIECE=piece-05-08"; exit 2; }
 	@test -f $(OUT)/$(PROJECT).svg || { echo "run make first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.piece --config $(CONFIG) $(PIECE)
+	$(PYTHON) -m lowpoly_trace.piece --config $(CONFIG) $(PIECE)
 
 number:
 	@test -n "$(NUMBER)" || { echo "usage: make number NUMBER=20"; exit 2; }
 	@test -f $(OUT)/$(PROJECT).svg || { echo "run make first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.piece --config $(CONFIG) --number $(NUMBER)
+	$(PYTHON) -m lowpoly_trace.piece --config $(CONFIG) --number $(NUMBER)
 
 fix:
 	@test -f $(OUT)/number-misreads.csv || { echo "run make first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.fixer --config $(CONFIG) --dpi $(DPI)
+	$(PYTHON) -m lowpoly_trace.fixer --config $(CONFIG) --dpi $(DPI)
 
 export: $(OUT)/$(PROJECT)-export.svg
 
-$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_pdf_to_svg/export.py src/lowpoly_pdf_to_svg/retab.py src/lowpoly_pdf_to_svg/assembly.py
-	$(PYTHON) -m lowpoly_pdf_to_svg.export --config $(CONFIG) --output $(OUT)
-
-assembly:
-	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.assembly --fold3d $(OUT)/fold3d.json
-
-SEGMENT ?= $(if $(MATERIAL),$(MATERIAL),segment)
-segment:
-	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.segment --fold3d $(OUT)/fold3d.json --name $(SEGMENT) \
-	  $(if $(PIECES),--pieces $(PIECES),) $(if $(MATERIAL),--material $(MATERIAL),) $(if $(RESTARTS),--restarts $(RESTARTS),)
-
-partition:
-	@test -f $(OUT)/fold3d.json || { echo "run make -f fold3d.mk first"; exit 2; }
-	$(PYTHON) -m lowpoly_pdf_to_svg.partition --fold3d $(OUT)/fold3d.json --name $(SEGMENT)-partition \
-	  $(if $(PIECES),--pieces $(PIECES),) $(if $(MATERIAL),--material $(MATERIAL),) \
-	  $(if $(RESTARTS),--restarts $(RESTARTS),) $(if $(SOLVER),--solver $(SOLVER),)
+$(OUT)/$(PROJECT)-export.svg: $(OUT)/$(PROJECT).svg $(CONFIG) src/lowpoly_trace/export.py src/lowpoly_trace/retab.py
+	$(PYTHON) -m lowpoly_trace.export --config $(CONFIG) --output $(OUT)
 
 export-check:
-	$(PYTHON) -m lowpoly_pdf_to_svg.export --config fixtures/export/sample.yaml --svg fixtures/export/sample-review.svg
-	$(PYTHON) -m lowpoly_pdf_to_svg.export --check fixtures/export/sample-export.svg
+	$(PYTHON) -m lowpoly_trace.export --config fixtures/export/sample.yaml --svg fixtures/export/sample-review.svg
+	$(PYTHON) -m lowpoly_trace.export --check fixtures/export/sample-export.svg
 	git diff --exit-code -- fixtures/export
 
 deadcode:
@@ -142,7 +118,6 @@ install:
 # The same steps as the Tests workflow (.github/workflows/test.yml), on the synthetic example.
 check:
 	$(PYTHON) -m pytest -q
-	for f in tests/*.cjs; do node "$$f" || exit 1; done
 	$(MAKE) export-check
 	$(MAKE) CONFIG=data/example/example.yaml
 	test -s data/example/example.svg

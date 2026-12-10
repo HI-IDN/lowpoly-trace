@@ -6,7 +6,7 @@ This project converts paper craft PDFs into Cricut-ready SVGs. The public reposi
 
 ## Build, Test, and Development
 
-`make` converts every page in `data/example/example.yaml` into one Inkscape review file, `data/example/example.svg` (`make CONFIG=<path>/<model>.yaml` for another model, absolute paths included); each model keeps its PDF, YAML, SVG, edge table and status `README.md` together in `data/<project>/`. `make page PAGE=4` converts a single page into `output/` for quick checks. The Python package `lowpoly_pdf_to_svg` (in `src/`, packaged by `pyproject.toml`) keeps each stage (manifest, render, detect, OCR, model, SVG writer, export, 3D fold-up) in its own module. `make install` runs `pip install -e .` and installs one command, `lowpoly-pdf2svg <stage>`; the Makefiles also work without installing (they put `src/` on `PYTHONPATH`). Poppler (`pdftoppm`) and Tesseract come from the OS. Preserve source PDFs and make SVGs reproducible. Start by checking a small input.
+`make` converts every page in `data/example/example.yaml` into one Inkscape review file, `data/example/example.svg` (`make CONFIG=<path>/<model>.yaml` for another model, absolute paths included); each model keeps its PDF, YAML, SVG, edge table and status `README.md` together in `data/<project>/`. `make page PAGE=4` converts a single page into `output/` for quick checks. The Python package `lowpoly_trace` (in `src/`, packaged by `pyproject.toml`) keeps each stage (manifest, render, detect, OCR, model, SVG writer, export) in its own module. `make install` runs `pip install -e .` and installs one command, `lowpoly-trace <stage>`; the Makefiles also work without installing (they put `src/` on `PYTHONPATH`). Poppler (`pdftoppm`) and Tesseract come from the OS. Preserve source PDFs and make SVGs reproducible. Start by checking a small input.
 
 ## Coding and Naming
 
@@ -14,11 +14,15 @@ Use descriptive lowercase kebab-case filenames, such as example-page-01.svg. Kee
 
 ## Quality Checks
 
-Run `python -m pytest` (Python tests in `tests/`), `node tests/<name>.cjs` (viewer tests) and `make export-check` (export contract fixture); the Tests workflow runs all of these plus `make` on the synthetic example on every push and pull request. Beyond that, check that each SVG opens, has correct physical dimensions, and preserves the source artwork. Confirm each item remains a single movable group with distinct cut, dashed score, and pen-label operations; its number labels match the intended folds or piece; and its cardstock color is retained. Check that same-color groups fit the selected sheet without overlap or clipping, and compare the result with the PDF before cutting.
+Run `python -m pytest` (Python tests in `tests/`) and `make export-check` (export contract fixture); the Tests workflow runs all of these plus `make` on the synthetic example on every push and pull request. Beyond that, check that each SVG opens, has correct physical dimensions, and preserves the source artwork. Confirm each item remains a single movable group with distinct cut, dashed score, and pen-label operations; its number labels match the intended folds or piece; and its cardstock color is retained. Check that same-color groups fit the selected sheet without overlap or clipping, and compare the result with the PDF before cutting.
 
 ## Commits and Pull Requests
 
 No pull request template is established. Use short imperative subjects, such as Add PDF to SVG conversion. Pull requests should describe the workflow stage changed, affected files, validation performed, and include an SVG or nesting preview when useful.
+
+## Sister repositories
+
+The 3D fold-up, viewer, build order and head fit are in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); re-cutting from the folded mesh is in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). Both depend on this package (`lowpoly_trace`) and the export contract `lowpoly-export/1`; keep that API stable.
 
 ## Licences
 

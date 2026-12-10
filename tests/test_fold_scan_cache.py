@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from lowpoly_pdf_to_svg.detect import PageDetector
+from lowpoly_trace.detect import PageDetector
 
 
 class FoldScanCacheTests(unittest.TestCase):

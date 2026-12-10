@@ -1,7 +1,7 @@
 """Debug view of one piece: cut it out of the project SVG, lay it over its scan, and
 colour each edge number by how its glue pair checked out.
 
-    python -m lowpoly_pdf_to_svg.piece --config data/example/example.yaml piece-01-02
+    python -m lowpoly_trace.piece --config data/example/example.yaml piece-01-02
 
 writes data/example/pieces/piece-01-02.svg (open it in a browser or Inkscape),
 piece-05-08.md (the piece's rows of the edge table, with each partner), and

@@ -13,14 +13,14 @@ Python 3.10 or newer, plus two programs that pip cannot install: [Poppler](https
 Then install the package from a clone:
 
 ```bash
-git clone https://github.com/HI-IDN/lowpoly-pdf2svg.git
-cd lowpoly-pdf2svg
+git clone https://github.com/HI-IDN/lowpoly-trace.git
+cd lowpoly-trace
 make install         # python -m pip install -e .
 ```
 
-Extras: `pip install -e ".[fold3d]"` for the folded 3D model and re-cutting (`make -f fold3d.mk install` does the same), `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`).
+Extras: `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`). The folded 3D model is in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold), re-cutting in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold).
 
-This installs one command with a subcommand per stage; `lowpoly-pdf2svg` alone lists them, and `lowpoly-pdf2svg <stage> --help` shows the options of one stage. For example, `lowpoly-pdf2svg trace --config data/example/example.yaml` is the same as `make`. The Makefile targets keep working without installing.
+This installs one command with a subcommand per stage; `lowpoly-trace` alone lists them, and `lowpoly-trace <stage> --help` shows the options of one stage. For example, `lowpoly-trace trace --config data/example/example.yaml` is the same as `make`. The Makefile targets keep working without installing.
 
 If a program is not on `PATH`, the converter stops with a message saying which one. Pass `--pdftoppm C:\path\to\pdftoppm.exe` for Poppler, or `--allow-no-ocr` to trace without Tesseract (edge numbers become `?`).
 

@@ -3,8 +3,8 @@ import xml.etree.ElementTree as ET
 
 from shapely.geometry import LineString, Polygon
 
-from lowpoly_pdf_to_svg.export import Edge, GluePairs, SVG
-from lowpoly_pdf_to_svg.retab import Retabber, TabStyle, _rings
+from lowpoly_trace.export import Edge, GluePairs, SVG
+from lowpoly_trace.retab import Retabber, TabStyle, _rings
 
 # Piece a: a 20 mm square with a traced 5 mm tab on its right edge (fold x = 20).
 # Piece b: a 20 mm square split by a diagonal fold; its left edge glues to a's tab.

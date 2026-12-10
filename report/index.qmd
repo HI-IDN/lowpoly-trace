@@ -1,5 +1,5 @@
 ---
-title: "lowpoly-pdf2svg"
+title: "lowpoly-trace"
 ---
 
 ```{r}
@@ -13,10 +13,10 @@ Turns low poly papercraft PDF templates into one Inkscape SVG, ready for review 
 ```bash
 make install    # pip install -e . (also needs Poppler and Tesseract, see Get started)
 make            # data/example/example.pdf -> data/example/example.svg
-lowpoly-pdf2svg # lists the stages: trace, export, fix, piece, fold3d, ...
+lowpoly-trace # lists the stages: trace, piece, fix, export
 ```
 
-The first template is the Bowser mask. The [Results](sheets.qmd) pages summarise whether the printed edge numbers pair up into [glue edges](glue-pairs.qmd) of the same length and whether the pieces close when [folded up in 3D](fold3d.qmd). The traced sheets themselves are the creator's pattern, so they appear only in a local build (`make preview`).
+The first template is the Bowser mask. The [Results](sheets.qmd) pages summarise whether the printed edge numbers pair up into [glue edges](glue-pairs.qmd) of the same length and whether the pieces close when [folded up in 3D](https://github.com/HI-IDN/lowpoly-fold). The traced sheets themselves are the creator's pattern, so they appear only in a local build (`make preview`).
 
 ## The model
 

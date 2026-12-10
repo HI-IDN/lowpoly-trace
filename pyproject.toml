@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lowpoly-pdf2svg"
+name = "lowpoly-trace"
 dynamic = ["version"]
-description = "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
+description = "Trace low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -23,18 +23,17 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-fold3d = ["matplotlib>=3.8"]
 bench = ["potracer>=0.0.4", "cairosvg>=2.7"]
 dev = ["pytest>=8", "vulture>=2.11"]
 
 [project.scripts]
-lowpoly-pdf2svg = "lowpoly_pdf_to_svg.cli:main"
+lowpoly-trace = "lowpoly_trace.cli:main"
 
 [project.urls]
-Documentation = "https://hi-idn.github.io/lowpoly-pdf2svg/"
+Documentation = "https://hi-idn.github.io/lowpoly-trace/"
 
 [tool.setuptools.dynamic]
-version = { attr = "lowpoly_pdf_to_svg.__version__" }
+version = { attr = "lowpoly_trace.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

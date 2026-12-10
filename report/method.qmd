@@ -125,7 +125,7 @@ checks:
 
 Each fault is written to the edge table at the numbers it touches.
 
-The 3D fold-up (`make -f fold3d.mk`, [3D fold-up](fold3d.qmd)) is the strongest check. It
+The 3D fold-up ([lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold)) is the strongest check. It
 folds every piece along its scores, glues each numbered pair and measures the gap left. A
 misread number or a mis-traced line usually shows up as a glue that will not close.
 

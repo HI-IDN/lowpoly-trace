@@ -1,6 +1,6 @@
 """Export: the last step, turning the finished review SVG into a cut-ready file.
 
-    python -m lowpoly_pdf_to_svg.export --config data/example/example.yaml
+    python -m lowpoly_trace.export --config data/example/example.yaml
 
 reads data/example/example.svg and edge-numbers.csv (both as left by make, make fix and
 the piece review) and writes
@@ -36,7 +36,6 @@ from pathlib import Path
 
 import yaml
 
-from .assembly import AssemblyOrder
 from .retab import Retabber, TabStyle
 
 SVG, INKSCAPE = "http://www.w3.org/2000/svg", "http://www.inkscape.org/namespaces/inkscape"
@@ -732,6 +731,18 @@ def _numeric(number: str) -> tuple[int, str]:
     return (int(number), number) if number.isdigit() else (sys.maxsize, number)
 
 
+def build_order(fold3d: Path) -> list[str]:
+    """Pieces in glue order from the folded model, by lowpoly-fold's assembly module when it is
+    installed (https://github.com/HI-IDN/lowpoly-fold); page order otherwise."""
+    if not fold3d.is_file():
+        return []
+    try:
+        from lowpoly_fold.assembly import AssemblyOrder
+    except ImportError:
+        return []
+    return AssemblyOrder(fold3d).order()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write the cut-ready export SVG with short edge labels and cardstock fills.")
     parser.add_argument("--config", type=Path, default=Path("data/example/example.yaml"), help="project YAML manifest")
@@ -762,7 +773,7 @@ def main() -> int:
     if numbering not in ("build", "pages"):
         parser.error(f"export: numbers: {numbering!r} must be build or pages")
     fold3d = folder / "fold3d.json"
-    order = AssemblyOrder(fold3d).order() if numbering == "build" and fold3d.is_file() else []
+    order = build_order(fold3d) if numbering == "build" else []
     retab = (Retabber(style, folder / "mirror-mismatches.csv", folder / "fold3d.json")
              if style and not args.traced_tabs else None)
     counts = ExportWriter(pairs, Materials(args.config), twins=twins, label_size=args.label_size,

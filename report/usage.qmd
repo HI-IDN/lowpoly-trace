@@ -4,7 +4,7 @@ title: "Guide"
 
 ## Pipeline
 
-Each stage is a class in `src/lowpoly_pdf_to_svg/`:
+Each stage is a class in `src/lowpoly_trace/`:
 
 | Stage | Module | What it does |
 | --- | --- | --- |
@@ -16,8 +16,7 @@ Each stage is a class in `src/lowpoly_pdf_to_svg/`:
 | Mirror twins | `symmetry.py` | Twins have the same faces; their glue tabs may differ. Face corners that sit 0.2–1.5 mm from their mirror corner move to the mirrored mean, or onto the twin when only the twin folded cleanly in the last 3D fold (up to 3 mm). A fold one twin lacks is added where the scan shows one. Mirror folds read in different styles both take the style the scan shows more clearly. Corners and folds edited by hand are left alone. Logged in `mirror-fixes.csv`. |
 | Model | `model.py` | `Piece`, `Fold`, `Label` and `PageLayout`, in page pixels. |
 | Write | `svg.py` | One Inkscape SVG for the whole project: document size in inches for Cricut Design Space, drawing coordinates in millimetres. |
-| 3D fold | `fold3d.py`, `glueplan.py` | Folds the pattern back into the 3D model with `make -f fold3d.mk`. Glue is modular: by cardstock, then glue units of same-colour pieces tied by glues, then the joins between colours; `make -f fold3d.mk plan` lists them in seconds. See [3D fold-up](reference.qmd#d-fold-up). |
-| Head fit | `headfit.py` | Scales the folded mask to a wearer's head and marks where to cut the sight holes, with `make -f fold3d.mk headfit`. See [Head fit](reference.qmd#head-fit). |
+| 3D fold | | Folding the pattern back into the 3D model, the 3D viewer, build order and head fit: [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold). Re-cutting pieces from the folded mesh: [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). |
 | Export | `export.py` | Last step, run with `make export` once review and fixes are done. Writes `<project>-export.svg` and the label key `<project>-labels.csv`. |
 
 ## Reviewing in Inkscape
@@ -46,27 +45,5 @@ The numbers are text, so you can correct one by double-clicking it. For the Cric
 - Only the Pieces layer is kept, with its cardstock sublayers and each piece's Cut, Score and Draw groups; Source and Review are dropped and the review marks (orange numbers, `⚠ check` names) removed.
 - The file follows the [export contract](export-contract.qmd) that the nester reads: piece id, material, colour, page provenance and the operation of every path are `data-*` attributes. `make export` checks it on every run.
 
-## Build order {#build-order}
-
-`make assembly` works out the order to glue the pieces from the folded model and writes `data/<project>/assembly.json` (for the viewer) and `assembly.csv` (`step`, `pieces`, `material`, `distance_mm`, `onto`, `starts_part`, `joins`). A mask is glued from the inside, so every seam needs a hand behind it, and the way in is the neck, the largest opening. The order is a sweep from the pieces farthest from the neck towards it: a piece goes on once everything farther away is on, so the part of the model between it and the neck is still open. Hair and horn tips go first and the neck rim last, so nothing has to be pushed in after its seams are out of reach. Distance is measured along the model, from piece centre to piece centre over the glued seams. Mirror twins are one step and share its number. Among pieces nearly as far as the farthest (25 mm, `--slack-mm`), one that glues onto the step just placed wins, so the build stays in one place. Far parts that do not touch yet start their own sub-assembly (`starts_part`) and are joined when the sweep reaches them (`joins`). Bowser: 89 steps, 6 of which start a part (two in the hair, one at the horns, three in the yellow). The export uses the same order for the piece numbers (`make export` computes it, no need to run `make assembly` first).
 
 For cutting the export on a Cricut (cut plan, Design Space operations, recut), see [Cutting on a Cricut](cricut.qmd).
-
-## Re-cutting pieces from the 3D mesh (prototype)
-
-`make segment MATERIAL=green` (or `PIECES=piece-11-04,piece-11-05`, twins added) cuts those pieces again from the folded 3D model (`fold3d.json`) instead of the PDF's split. The faces are welded into one mesh, made exactly mirror-symmetric (corners move about 1 mm; `--keep-shapes` skips this), and merged greedily, both twins at once. A merge is kept only if the piece still lies flat without overlapping itself and fits A4 with room for tabs. The score counts seams shorter than one 15 mm tape strip first, then tiny pieces (under 600 mm²), then pieces, seams, cuts inside a piece and seam length. A seam is one straight run, so a zigzag of short edges counts as several seams. Colour boundaries stay seams. The PDF's pieces are scored the same way for comparison. Output goes to `data/<project>/segment/`: `<name>-{pdf,new}-pieces.csv`, `-seams.csv` (length, short flag and load from `stress.py`), `-{pdf,new}.svg` (each piece flat: cuts solid, folds dashed, cuts inside a piece red) and `<name>.png` (both in 3D). `RESTARTS=n` adds randomised runs. Bowser's green goes from 26 pieces with 11 short seams to 10 pieces with 2 (both at the eyebrow, a colour boundary). The result is not yet wired into the export (issue #68).
-
-`make partition MATERIAL=green` solves the same problem exactly over a pool of candidate pieces: every piece the greedy runs build, every single face, and each grown by one neighbouring face, all checked to lie flat and fit. A set-partitioning program picks pieces so each face is in exactly one and twins are picked together; each piece is credited with the seam cost of every edge it folds, which makes the score linear. HiGHS (SciPy) is the default; `SOLVER=gurobi` uses Gurobi (the free pip licence stops at 2000 candidates, about the nose). The answer is the best over the pool, and is kept only if it beats the greedy on the full score.
-
-## 3D viewer and Piece Review {#viewer}
-
-`app/fold3d-viewer.html` shows the folded model (`fold3d.json`) beside the flat pattern; picking a face in 3D shows that piece, cropped from its page when scans are available, and picking a piece in 2D lights up its faces. The models repository serves it with `make review MODEL=<model>` (local, with saving) and puts a read-only copy on its unlisted site with `make site`.
-
-- **Cardstock** filter shows one material in both views; *Cardstock tint* sets how strongly faces take the card colour.
-- **Labels** switches between the PDF numbers and the Cricut labels from the export (short glue labels and piece numbers, mirror twins sharing a number in a circle or square); *3D numbers* chooses which labels sit on the faces.
-- **Find** takes a PDF glue number (the two pieces, glue edge in red), a Cricut label (the pieces carrying it) or a piece id (that piece and its twin); *Show all pages* goes back.
-- **Issues** lists the pieces the fold flags for inspection (red: confirmed conflict, yellow: uncertain, green: reviewed and accepted); picking one marks the affected corners or edges in blue without changing the model.
-- **Assemble** (when `assembly.json` is next to `fold3d.json`) builds the model in glue order: *Play* adds one step every 1.2 s, ◀ and ▶ go one piece back or forward (keys B and N, space plays or pauses, Home and End jump to the ends). Only the pieces glued so far are shown, the new one in blue, and the bar names it by its Cricut number with its frame (○□27 for a twin pair, △12 for a centre piece) and the pieces it glues onto. It works on a phone, where the buttons sit under the step text.
-- **Mirror pairs** steps through the twin pairs, worst first, with *Back*/*Next* (keys B and N); *Edit pair…* opens both in Piece Review.
-- Right-click a face to *Edit piece in Piece Review…*, mark it as tab or surface (*Save tab marks & re-glue* writes the overrides and folds again), or *Recut this piece*; *Make recut* then runs `make recut` and opens the Cricut upload.
-- The split between the two views can be dragged or collapsed to either side.

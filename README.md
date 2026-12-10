@@ -1,4 +1,4 @@
-# Low Poly PDF to SVG
+# lowpoly-trace
 
 Turns low poly papercraft PDF templates into one Inkscape SVG, ready for review and Cricut Design Space: every piece is a group with its cut outline, score lines for folds and pen-drawn edge numbers, tagged with its cardstock colour.
 
@@ -6,12 +6,12 @@ Turns low poly papercraft PDF templates into one Inkscape SVG, ready for review 
 make install   # pip install -e .; also needs Poppler (pdftoppm) and Tesseract
 make           # data/example/example.pdf -> data/example/example.svg (a synthetic template)
 make CONFIG=/path/to/data/<model>/<model>.yaml   # your own template
-lowpoly-pdf2svg               # one command, one subcommand per stage
+lowpoly-trace               # one command, one subcommand per stage
 ```
 
 Your own source PDFs stay local and are not committed; only the synthetic example is.
 
-Install, the pipeline stages, reviewing in Inkscape, the 3D fold-up and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-pdf2svg/> (built from `report/`).
+Install, the pipeline stages, reviewing in Inkscape and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-trace/> (built from `report/`).
 
 ## Reproduce
 
@@ -20,6 +20,13 @@ the synthetic example and the benchmark in `bench/`. `make obj OBJ=model.obj` tu
 a template PDF plus a deliberately flawed copy and scores which faults the pipeline reports. The
 Bowser numbers come from a template that cannot be redistributed, so they are not part of this.
 Details: [bench/README.md](bench/README.md).
+
+## Sister repositories
+
+- [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold): fold the traced pieces back into the 3D model, the 3D viewer, build order and head fit.
+- [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold): re-cut a template from the folded 3D model.
+
+This repository was split out of `lowpoly-pdf2svg` (December 2026), with its git history.
 
 ## How to cite
 
@@ -31,6 +38,4 @@ Code: [MIT](LICENSE). Docs, papers and example data: [CC BY 4.0](LICENSE-docs). 
 
 ## Credit
 
-The Bowser papercraft mask is by Remy Del Toro (© 2017), free for personal use; this repository does not redistribute the PDF. 3D model on [Sketchfab](https://sketchfab.com/3d-models/papercraft-bowser-mask-92627b8a93c941b89dad9f6ab62a8fe9).
-
-![Our 3D reconstruction of the Bowser mask, folded from the traced pieces](assets/bowser-mask-render.png)
+The Bowser papercraft mask is by Remy Del Toro (© 2017), free for personal use; this repository does not redistribute the PDF. It is the template the method was developed and tested on. 3D model on [Sketchfab](https://sketchfab.com/3d-models/papercraft-bowser-mask-92627b8a93c941b89dad9f6ab62a8fe9).

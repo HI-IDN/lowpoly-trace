@@ -13,10 +13,10 @@ project:
 lang: en
 
 website:
-  title: "lowpoly-pdf2svg"
+  title: "lowpoly-trace"
   description: "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
-  site-url: https://hi-idn.github.io/lowpoly-pdf2svg/
-  repo-url: https://github.com/HI-IDN/lowpoly-pdf2svg
+  site-url: https://hi-idn.github.io/lowpoly-trace/
+  repo-url: https://github.com/HI-IDN/lowpoly-trace
   repo-subdir: report
   repo-actions: [edit, issue]
   favicon: img/hi/favicon.svg
@@ -45,7 +45,7 @@ website:
         href: reference.qmd
     right:
       - icon: github
-        href: https://github.com/HI-IDN/lowpoly-pdf2svg
+        href: https://github.com/HI-IDN/lowpoly-trace
         aria-label: Source on GitHub
   sidebar:
     style: floating
@@ -66,7 +66,6 @@ website:
         contents:
           - sheets.qmd
           - glue-pairs.qmd
-          - fold3d.qmd
       - section: "Research"
         contents:
           - benchmark.qmd
