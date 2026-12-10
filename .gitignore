@@ -32,3 +32,11 @@ paper/figures/
 build/
 dist/
 *.egg-info/
+
+# make toad output: everything but the model is regenerated (template, flawed copy, traced pattern)
+bench/toad/*
+!bench/toad/toad.obj
+!bench/toad/toad.mtl
+bench/toad-flawed/
+bench/toad-roundtrip/
+docs/roundtrip/
