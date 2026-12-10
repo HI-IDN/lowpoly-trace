@@ -10,9 +10,12 @@ and position in flaws.csv; bench/numbers.py scores which ones the pipeline repor
 Materials of the same colour (`Kd` in the OBJ's mtllib) share one cardstock. --mirror cuts the
 model the same way on both sides of the plane x = mid (the left pieces are mirror twins of the
 right ones; pieces on the plane are their own mirror). --print draws a template to cut and fold
-rather than to test the reader: black lines, mountain folds dashed and valley folds dotted, a
-header with the card colour and a 50 mm scale bar, one SVG per page in svg/. The reader does not
-read dotted lines, so --print writes no reader YAML and no flawed copy.
+rather than to test the reader: black lines (the same dashed valleys and dash-dot mountains), a
+header with the card colour and a 50 mm scale bar, one SVG per page in svg/. The reader takes
+black for number ink, so --print writes no reader YAML and no flawed copy.
+
+Fold lines use Bowser's dash lengths (FOLD_STYLE), the usual Pepakura look the reader was tuned
+on; the YAML says so under folds: style.
 
     python -m bench.objtemplate --obj model.obj --faults numbers     # data/model/, data/model-flawed/
     python -m bench.objtemplate --obj toad.obj --size-mm 363 --mirror --print --max-faces 30
@@ -122,7 +125,7 @@ class ObjTemplate(TemplateGenerator):
                  mirror: bool = False, printing: bool = False):
         self.name = name
         self.rng = random.Random(seed)
-        self.style = Style(cut_mm=0.3, fold_mm=0.25, dash=(2.0, 1.0), label_mm=2.5)
+        self.style = Style(cut_mm=0.3, fold_mm=0.25, dash=FOLD_DASHES["dashed"], label_mm=2.5)
         self.printing = printing
         self.header_mm = HEADER_MM if printing else 0.0
         self.solid = ObjMesh(path, size_mm)
@@ -488,24 +491,26 @@ class Flaws:
 
 # --- output ---------------------------------------------------------------------------------
 
-MOUNTAIN_DASH = "2.7 0.5 0.4 0.5"
-PRINT_MOUNTAIN = "2 1"              # --print: dashes
-PRINT_VALLEY = "0.01 1"             # --print: dots (round caps), 1 mm apart
+# How folds are drawn, in mm: Bowser's template measured on its page 4 at 600 dpi (70 folds),
+# dashed = valley and dash-dot = mountain seen from the printed side. Both the grey benchmark
+# pages and --print use it, and write_yaml copies it into the YAML for the reader.
+FOLD_STYLE = {"dashed": {"dash": 1.0, "gap": 1.3},
+              "dash_dot": {"dash": 2.1, "gap": 1.3, "dot": 0.4}}
+FOLD_DASHES = {"dashed": (FOLD_STYLE["dashed"]["dash"], FOLD_STYLE["dashed"]["gap"]),
+               "dash_dot": tuple(FOLD_STYLE["dash_dot"][k] for k in ("dash", "gap", "dot", "gap"))}
 
 
 def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_labels=frozenset(),
              printing: dict | None = None) -> str:
-    """The printed page: grey solid cuts, grey dashed folds, black numbers (empty ones left out).
-    With printing (title, pages, card, colour) a template to cut and fold instead: black lines,
-    dashed mountain and dotted valley folds, and a header with the card and a 50 mm bar."""
+    """The printed page: grey solid cuts, grey dashed valley and dash-dot mountain folds, black
+    numbers (empty ones left out). With printing (title, pages, card, colour) a template to cut
+    and fold instead: the same lines in black and a header with the card and a 50 mm bar."""
     def path(points, closed):
         d = "M " + " L ".join(f"{x:.3f} {y:.3f}" for x, y in points)
         return f'<path d="{d}{" Z" if closed else ""}"/>'
     st = page.style
-    dash = " ".join(f"{d:g}" for d in st["dash"])
-    valley_dash, mountain_dash, ink = dash, MOUNTAIN_DASH, LINE_GREY
-    if printing:
-        valley_dash, mountain_dash, ink = PRINT_VALLEY, PRINT_MOUNTAIN, "black"
+    valley_dash, mountain_dash = (" ".join(f"{d:g}" for d in FOLD_DASHES[k]) for k in ("dashed", "dash_dot"))
+    ink = "black" if printing else LINE_GREY
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{page.width_mm}mm" height="{page.height_mm}mm" '
            f'viewBox="0 0 {page.width_mm} {page.height_mm}" fill="none" stroke="{ink}">',
            f'<rect width="{page.width_mm}" height="{page.height_mm}" fill="white" stroke="none"/>']
@@ -516,7 +521,7 @@ def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_l
             f'<text x="{MARGIN}" y="{top + 3.5}" font-size="4.2" font-weight="bold">{printing["title"]} — page '
             f'{page.page} of {printing["pages"]} — print on {printing["card"]} card</text>'
             f'<text x="{MARGIN}" y="{top + 7.3}" font-size="2.5">Print at 100 % (not fit to page): the bar is 50 mm. '
-            'Cut the solid lines. Fold on the printed side, which goes inside: dashes = mountain, dots = valley.</text>'
+            'Cut the solid lines. Fold on the printed side, which goes inside: dash-dot = mountain, dashed = valley.</text>'
             f'<text x="{MARGIN}" y="{top + 10.3}" font-size="2.5">Glue each tab to the edge with the same number. '
             'Left and right pieces are mirror twins.</text></g>'
             f'<path d="M {right - 50} {top + 2} H {right}" stroke-width="0.6"/>')
@@ -529,13 +534,13 @@ def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_l
                     if (piece.id, i) not in solid_folds and (piece.id, i) in mountains]
         if printing:
             out.append(f'<g id="{piece.id}"><g stroke-width="0.3" stroke-linejoin="round">{"".join(cuts)}</g>'
-                       f'<g stroke-width="0.3" stroke-linecap="round" stroke-dasharray="{valley_dash}">{"".join(folds)}</g>'
+                       f'<g stroke-width="0.25" stroke-dasharray="{valley_dash}">{"".join(folds)}</g>'
                        f'<g stroke-width="0.25" stroke-dasharray="{mountain_dash}">{"".join(dash_dot)}</g>'
                        + _labels(piece, faint_labels) + "</g>")
             continue
         out.append(f'<g id="{piece.id}"><g stroke-width="{st["cut_mm"]}" stroke-linejoin="round">{"".join(cuts)}</g>'
-                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{dash}">{"".join(folds)}</g>'
-                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{MOUNTAIN_DASH}">{"".join(dash_dot)}</g>'
+                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{valley_dash}">{"".join(folds)}</g>'
+                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{mountain_dash}">{"".join(dash_dot)}</g>'
                    + _labels(piece, faint_labels) + "</g>")
     out.append("</svg>")
     return "\n".join(out)
@@ -567,7 +572,10 @@ def write_yaml(path: Path, project: str, pages: list[Page], note: str) -> None:
     for page in pages:
         by.setdefault(page.style["material"], []).append(page.page)
     lines = [f"project: {project}", "", f"# {note}", "# Generated by bench/objtemplate.py (make obj); edit the code, not this file.",
-             "source:", f"  pdf: {project}.pdf", "  page_size: a4", "", "folds:", "  dash_dot: mountain", "  dashed: valley", "",
+             "source:", f"  pdf: {project}.pdf", "  page_size: a4", "", "folds:", "  dash_dot: mountain", "  dashed: valley",
+             "  style:                      # how the lines look, in mm",
+             *(f"    {kind}: {{{', '.join(f'{k}: {v:g}' for k, v in FOLD_STYLE[kind].items())}}}"
+               for kind in ("dashed", "dash_dot")), "",
              "output:", "  default_sheet: a4", "", "materials:"]
     for material, nums in by.items():
         lines += [f"  - id: {material}", f"    name: {material.capitalize()} cardstock", f"    pages: {nums}"]
@@ -652,7 +660,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--mirror", action="store_true", help="cut both sides of x = mid the same way (mirror twins)")
     parser.add_argument("--print", dest="printing", action="store_true",
-                        help="a template to print and build: black lines, dotted valleys, card header, SVG pages")
+                        help="a template to print and build: black lines, card header, SVG pages")
     parser.add_argument("--faults", default="", help="comma list for a flawed copy, from " + ", ".join(FAULTS)
                         + "; 'numbers' for " + ", ".join(NUMBER_FAULTS))
     args = parser.parse_args()

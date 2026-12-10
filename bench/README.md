@@ -46,6 +46,8 @@ is `SIZE_MM` (default 250), numbered and tabbed, packed at any 10 degree rotatio
 as `data/<name>/<name>.pdf` with the truth in `truth/`. Pages look like the templates the reader
 expects: grey solid cuts, grey dashed valley and dash-dot mountain folds (seen from the printed
 inside; faces should wind counter-clockwise from outside), black edge numbers next to their line.
+The folds use Bowser's dash lengths (`FOLD_STYLE`: dashes 1.0 mm with 1.3 mm gaps; dash-dot
+2.1 mm dashes and 0.4 mm dots, 1.3 mm apart), and the YAML describes them under `folds: style`.
 
 Materials of the same colour (`Kd` in the OBJ's `mtllib`) share one cardstock. With `--mirror`
 a model that is symmetric about the middle of its x range is cut the same way on both sides: the
@@ -54,10 +56,10 @@ tabs mirrored too, except that a seam on the centre line has its one tab on the 
 Where a seam inside one piece has no room for a tab, its two faces are kept in different pieces
 and the model is unfolded again, so every cut edge can be glued.
 
-`--print` makes a template to build rather than to test the reader on: black lines, mountain
-folds dashed and valley folds dotted (on the printed side, which goes inside), a header with the
+`--print` makes a template to build rather than to test the reader on: the same dashed valley
+and dash-dot mountain folds in black (on the printed side, which goes inside), a header with the
 page, the card to print it on and a 50 mm scale bar, and one SVG per page in `svg/`. The reader
-does not read dotted folds, so `--print` writes no reader YAML and no flawed copy, e.g.
+takes black ink for numbers, so `--print` writes no reader YAML and no flawed copy, e.g.
 `python -m bench.objtemplate --obj toad.obj --size-mm 363 --mirror --print --max-faces 30`.
 
 `FAULTS=numbers` (the default) also writes `data/<name>-flawed/` with an edge printed with

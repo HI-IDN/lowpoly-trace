@@ -64,7 +64,7 @@ def main() -> int:
         if missing:
             parser.error(f"no saved trace for page(s) {', '.join(missing)}; run a full make first")
     renderer = PageRenderer(project.pdf, args.dpi, renderer_path)
-    detector = PageDetector(folds=project.folds)
+    detector = PageDetector(folds=project.folds, fold_style=project.fold_style)
     results, fresh = [], []
     for number, material in pages:
         if number in saved:
