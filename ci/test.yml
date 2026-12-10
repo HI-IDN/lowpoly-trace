@@ -1,0 +1,36 @@
+# Tests and the synthetic example on every push and pull request.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Poppler and Tesseract
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the package
+        run: python -m pip install -e ".[dev]"
+
+      - name: Python tests
+        run: python -m pytest -q
+
+      - name: Export contract fixture
+        run: make export-check
+
+      - name: Trace the synthetic example
+        run: make && test -s data/example/example.svg
