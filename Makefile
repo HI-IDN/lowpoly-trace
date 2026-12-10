@@ -24,6 +24,8 @@
 #                   (set partitioning; SOLVER=gurobi uses Gurobi, default HiGHS from SciPy)
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
+#   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
+#   make reproduce  everything that can be shared, from a clean clone: example and bench
 #   make clean      remove generated files (keeps the PDF and YAML)
 
 PYTHON  ?= python3
@@ -40,7 +42,7 @@ DPI     ?= 180
 SOURCES := $(filter-out %/export.py %/fold3d.py,$(wildcard src/lowpoly_pdf_to_svg/*.py))
 CONVERT  = $(PYTHON) -m lowpoly_pdf_to_svg --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
-.PHONY: all page redo piece number fix export export-check assembly segment partition example install clean
+.PHONY: all page redo piece number fix export export-check assembly segment partition example obj reproduce install clean
 
 all: $(OUT)/$(PROJECT).svg
 
@@ -102,6 +104,31 @@ example:
 	$(PYTHON) -m bench.synth --out output/example --templates 1 --seed $(EXAMPLE_SEED)
 	$(PYTHON) -c "import cairosvg, pathlib; s = pathlib.Path('output/example/synth-$(shell printf %02d $(EXAMPLE_SEED))-01/page-01.svg'); \
 	  cairosvg.svg2pdf(bytestring=s.read_text().replace('stroke=\"black\"', 'stroke=\"#7f7f7f\"', 1).encode(), write_to='data/example/example.pdf')"
+
+# A template PDF from any OBJ you have (faces wound counter-clockwise from outside, `usemtl` per
+# cardstock): make obj OBJ=path/model.obj [NAME=model] [FAULTS=numbers] [SIZE_MM=250]
+# writes data/<name>/ and, with FAULTS, a flawed copy in data/<name>-flawed/ (mislabelled,
+# missing and unclear numbers by default), runs the pipeline on both and scores what it recovers
+# into data/<name>-flawed/numbers.tex. Keep models you may not share out of the repository.
+NAME    ?= $(basename $(notdir $(OBJ)))
+FAULTS  ?= numbers
+SIZE_MM ?= 250
+.PHONY: obj
+obj:
+	@test -n "$(OBJ)" || { echo "usage: make obj OBJ=path/model.obj [NAME=model] [FAULTS=numbers] [SIZE_MM=250]"; exit 2; }
+	$(PYTHON) -m bench.objtemplate --obj $(OBJ) --name $(NAME) --size-mm $(SIZE_MM) --faults "$(FAULTS)"
+	$(MAKE) CONFIG=data/$(NAME)/$(NAME).yaml
+	@if [ -d data/$(NAME)-flawed ]; then $(MAKE) CONFIG=data/$(NAME)-flawed/$(NAME)-flawed.yaml && \
+	  $(PYTHON) -m bench.numbers --data data --model $(NAME) --bench /dev/null --out data/$(NAME)-flawed/numbers.tex; fi
+
+# Everything that can be shared, in order (the paper's Bowser numbers come from data that cannot
+# be shared). Run from a tagged release after `pip install -e .[bench]`; needs Poppler, Tesseract, and R with
+# the tidyverse for the bench summary (skipped with a note when Rscript is missing).
+reproduce:
+	$(MAKE) example
+	$(MAKE)
+	$(MAKE) bench
+	@if command -v Rscript >/dev/null; then $(MAKE) bench-report; else echo "Rscript not found: skipping bench-report"; fi
 
 install:
 	$(PYTHON) -m pip install -e .

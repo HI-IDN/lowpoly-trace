@@ -13,6 +13,14 @@ Your own source PDFs stay local and are not committed; only the synthetic exampl
 
 Install, the pipeline stages, reviewing in Inkscape, the 3D fold-up and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-pdf2svg/> (built from `report/`).
 
+## Reproduce
+
+`make reproduce` rebuilds everything that can be shared, from a clean clone or a tagged release:
+the synthetic example and the benchmark in `bench/`. `make obj OBJ=model.obj` turns any OBJ into
+a template PDF plus a deliberately flawed copy and scores which faults the pipeline reports. The
+Bowser numbers come from a template that cannot be redistributed, so they are not part of this.
+Details: [bench/README.md](bench/README.md).
+
 ## Licence
 
 Code: [MIT](LICENSE). Docs, papers and example data: [CC BY 4.0](LICENSE-docs). Third-party fonts and the paper kit keep their own licences; source PDF templates are not included.

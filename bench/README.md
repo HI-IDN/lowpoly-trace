@@ -37,6 +37,28 @@ make bench-report   # R summary: bench/summary/{methods,correlations}.csv, summa
 Visual metrics use each method's raw output; fabrication metrics use it after the shared
 classifier. Typed methods (the `T-` variants, later our own pipeline) skip the classifier.
 
+## Template PDFs from any OBJ, with deliberate faults
+
+`make obj OBJ=path/model.obj` (`bench/objtemplate.py`) turns a model of your own into a
+template the reader can be tested on: faces are grouped by `usemtl` (one cardstock each),
+unfolded into pieces of at most 10 faces that fit A4 (`--max-faces`), scaled so the longest side
+is `SIZE_MM` (default 250), numbered and tabbed, packed at any 10 degree rotation, and printed
+as `data/<name>/<name>.pdf` with the truth in `truth/`. Pages look like the templates the reader
+expects: grey solid cuts, grey dashed valley and dash-dot mountain folds (seen from the printed
+inside; faces should wind counter-clockwise from outside), black edge numbers next to their line.
+
+`FAULTS=numbers` (the default) also writes `data/<name>-flawed/` with an edge printed with
+another pair's number, a number left out and a number printed 1 mm high in light grey;
+`fold-as-cut` and `seam-gap` can be added, comma separated. The pipeline runs on both, and
+`bench/numbers.py` writes which faults it reported to `data/<name>-flawed/flaws-caught.csv` and
+LaTeX macros to `numbers.tex`. A fault counts as reported when one of its numbers does not pair
+up cleanly, a misread is suggested or fixed for it, a trace fault or mirror mismatch lies within
+15 mm, or its page has the wrong piece count.
+
+Example, a 20-face icosahedron in two colours: 36 of 36 numbers pair on the clean PDF; all 3
+number faults are reported on the flawed one, none fixed without asking. Keep models you may
+not share out of the repository.
+
 ## Known limits
 
 - Ground truth is synthetic: convex solids, triangles only, one fold style per template,

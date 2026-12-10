@@ -82,9 +82,13 @@ class Solid:
         for a, b, c in hull.simplices:
             normal = np.cross(points[b] - points[a], points[c] - points[a])
             tris.append((a, b, c) if normal @ (points[a] - centre) > 0 else (a, c, b))
-        self.faces = tris
+        self._index(tris)
+
+    def _index(self, tris) -> None:
+        """Faces and the faces on each edge (one face on a boundary edge of an open mesh)."""
+        self.faces = list(tris)
         self.edge_faces: dict[tuple[int, int], list[int]] = {}
-        for f, tri in enumerate(tris):
+        for f, tri in enumerate(self.faces):
             for i in range(3):
                 key = tuple(sorted((tri[i], tri[(i + 1) % 3])))
                 self.edge_faces.setdefault(key, []).append(f)
@@ -133,9 +137,9 @@ class Unfolder:
         y = math.sqrt(max(ri ** 2 - x ** 2, 0.0))
         return {i: pi, j: pj, k: pi + u * x + n * y}
 
-    def nets(self):
-        """Yield (face placements, joined edges) per net."""
-        unplaced = set(range(len(self.s.faces)))
+    def nets(self, faces=None):
+        """Yield (face placements, joined edges) per net, over all faces or only these."""
+        unplaced = set(range(len(self.s.faces)) if faces is None else faces)
         while unplaced:
             root = min(unplaced)
             placement = {root: self._root(root)}
@@ -236,7 +240,14 @@ class TemplateGenerator:
         return Polygon([a, b, b + n * h - u * inset, a + n * h + u * inset])
 
     def _layout(self, shapes) -> list[Page]:
-        """Rotate each net to its smallest box, then shelf-pack them onto A4 pages."""
+        """Place the nets on A4 pages (see _placements) and build the pages' truth."""
+        pages = self._placements(shapes)
+        return self._pages(shapes, pages)
+
+    def _placements(self, shapes) -> list[list[tuple[int, float, float, float]]]:
+        """Rotate each net to its smallest box, then shelf-pack them onto A4 pages:
+        per page a list of (net, angle in degrees, dx, dy), the net rotated by -angle about
+        the origin and then moved by (dx, dy)."""
         placed = []
         for n, s in enumerate(shapes):
             outline = unary_union([s["body"], *s["tabs"]])
@@ -261,6 +272,9 @@ class TemplateGenerator:
                 x, y, shelf = MARGIN, MARGIN, 0.0
             pages[-1].append((n, angle, x - minx, y - miny))
             x, shelf = x + w + GAP, max(shelf, h)
+        return pages
+
+    def _pages(self, shapes, pages) -> list[Page]:
         transform = {n: (page, angle, dx, dy) for page, items in enumerate(pages) for n, angle, dx, dy in items}
 
         def move(n, point):
