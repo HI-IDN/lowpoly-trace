@@ -50,8 +50,8 @@ plan: $(OUT)/$(PROJECT).svg
 headfit:   # no rebuild: uses the fold3d.json there is
 	$(PYTHON) -m lowpoly_fold.headfit --config $(CONFIG) $(if $(HEAD),--head $(HEAD),) $(if $(filter 1,$(COMPARE)),--compare,)
 
-install:
-	$(PYTHON) -m pip install -e .
+install:   # lowpoly-trace from a clone at TRACE if there is one, else from GitHub (not on PyPI yet)
+	$(PYTHON) -m pip install $(if $(wildcard $(TRACE)/pyproject.toml),-e $(TRACE),"lowpoly-trace @ git+https://github.com/HI-IDN/lowpoly-trace") -e .
 
 assembly:   # no rebuild: uses the fold3d.json there is
 	@test -f $(OUT)/fold3d.json || { echo "run make first"; exit 2; }
