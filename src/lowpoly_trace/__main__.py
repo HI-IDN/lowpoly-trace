@@ -18,7 +18,7 @@ from .checks import TraceChecks
 from .corrections import FOLD_MM, Correction, Corrections, LineFixes, PieceFix, PieceFixes
 from .detect import PageDetector
 from .edges import EdgeTable
-from .ocr import EdgeNumberReader, read_paper
+from .ocr import ABLATE, EdgeNumberReader, read_paper
 from .render import PageRenderer
 from .svg import InkscapeSvgWriter
 from .symmetry import Symmetry
@@ -36,6 +36,8 @@ def main() -> int:
     parser.add_argument("--pdftoppm", default="pdftoppm", help="Poppler pdftoppm executable")
     parser.add_argument("--allow-no-ocr", action="store_true", help="trace even when tesseract is missing (numbers become '?')")
     args = parser.parse_args()
+    if ABLATE:
+        print(f"ablation: {', '.join(sorted(ABLATE))} turned off (LOWPOLY_ABLATE)")
 
     try:
         project = Project.load(args.config)
@@ -131,7 +133,7 @@ def main() -> int:
         changed |= nudged
         print(f"moved {len(nudges.rows) - len(unmatched)} corners on {len(nudged)} pieces from the 3D fold"
               + (f", {len(unmatched)} matched no corner" if unmatched else ""))
-    mirrored, notes = mirror_fixes(results, piece_fixes, detector, page_of, output)
+    mirrored, notes = (set(), []) if "twins" in ABLATE else mirror_fixes(results, piece_fixes, detector, page_of, output)
     changed |= mirrored
     _write_rows(output / "mirror-fixes.csv", notes)
     print(f"mirror twins: " + ", ".join(f"{n} {a}" for a, n in
@@ -153,7 +155,7 @@ def main() -> int:
     first = EdgeTable()
     for layout, mm in measured:
         first.add(layout, mm)
-    sure = [m for m in first.misreads() if m["sure"] == "yes"]
+    sure = [] if "lookalike" in ABLATE else [m for m in first.misreads() if m["sure"] == "yes"]
     Corrections([Correction(m["piece"], float(m["x_mm"]), float(m["y_mm"]), m["read"], m["suggested"])
                  for m in sure], by_hand=False).apply(measured)
     print(f"fixed {len(sure)} clear-cut misreads without asking")
@@ -163,7 +165,7 @@ def main() -> int:
     for layout, mm in measured:
         second.add(layout, mm)
     predicted = symmetry.predictions(second.records())
-    mirrored = [m for m in predicted if m["sure"] == "yes"]
+    mirrored = [] if "twins" in ABLATE else [m for m in predicted if m["sure"] == "yes"]
     Corrections([Correction(m["piece"], float(m["x_mm"]), float(m["y_mm"]), m["read"], m["suggested"])
                  for m in mirrored], by_hand=False).apply(measured)
     print(f"{len(symmetry.twins)} mirror twins; fixed {len(mirrored)} numbers from their twins without asking")

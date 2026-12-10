@@ -30,6 +30,9 @@ from .model import Label
 HEIGHT = 24        # px, upright number height used for matching
 CELL_WIDTH = 14    # px, normalised digit width
 TRUST = 93.0       # Tesseract confidence accepted on its own
+# Constraint ablation for the paper (lowpoly #8): LOWPOLY_ABLATE=pairup,lookalike,twins turns
+# those repair steps off. Research switch only; a normal build leaves it unset.
+ABLATE = set(filter(None, os.environ.get("LOWPOLY_ABLATE", "").split(",")))
 TRAIN = 90.0       # Tesseract confidence good enough to learn a digit from
 
 
@@ -146,6 +149,11 @@ class EdgeNumberReader:
             options = candidates[i]
             if not options:
                 labels[i].text, labels[i].confident = "?", False
+                continue
+            if "pairup" in ABLATE:  # OCR only: the reader's first choice, no pair-count preference
+                labels[i].text, labels[i].confident = options[0][0], False
+                labels[i].angle = (labels[i].angle + options[0][2]) % 360
+                counts[options[0][0]] += 1
                 continue
             best = options[0][1]
             close = [o for o in options if o[1] >= best - 0.05]
