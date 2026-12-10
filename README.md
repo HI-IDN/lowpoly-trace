@@ -23,7 +23,7 @@ Details: [bench/README.md](bench/README.md).
 
 ## How to cite
 
-A paper describing the method has been submitted. Until it is published, please cite this repository; GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff).
+The method is described in: Helga Ingimundardóttir. *Cut, Fold, Check: Constraint-Guided Vectorization of Papercraft Templates.* Manuscript submitted for publication. Until the paper is published, please cite this repository; GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff).
 
 ## Licence
 
