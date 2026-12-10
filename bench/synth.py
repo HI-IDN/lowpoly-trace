@@ -137,8 +137,9 @@ class Unfolder:
         y = math.sqrt(max(ri ** 2 - x ** 2, 0.0))
         return {i: pi, j: pj, k: pi + u * x + n * y}
 
-    def nets(self, faces=None):
-        """Yield (face placements, joined edges) per net, over all faces or only these."""
+    def nets(self, faces=None, apart=frozenset()):
+        """Yield (face placements, joined edges) per net, over all faces or only these. The two
+        faces of an edge in apart never go into one net (a seam there would have no room for a tab)."""
         unplaced = set(range(len(self.s.faces)) if faces is None else faces)
         while unplaced:
             root = min(unplaced)
@@ -150,6 +151,9 @@ class Unfolder:
             while queue and len(placement) < self.max_faces:
                 f, g, key = queue.popleft()
                 if f not in unplaced:
+                    continue
+                if apart and any(e in apart and any(h_ in placement for h_ in self.s.edge_faces[e] if h_ != f)
+                                 for e in (tuple(sorted((a, b))) for a, b in zip(self.s.faces[f], self.s.faces[f][1:] + self.s.faces[f][:1]))):
                     continue
                 pos = self._across(placement[g], f, key)
                 tri = Polygon([pos[v] for v in self.s.faces[f]])

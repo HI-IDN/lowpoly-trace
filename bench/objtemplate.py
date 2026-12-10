@@ -7,7 +7,18 @@ dash-dot mountain folds (seen from the printed inside), black edge numbers next 
 With --faults the same pages are printed again with deliberate faults (FAULTS), listed with page
 and position in flaws.csv; bench/numbers.py scores which ones the pipeline reports.
 
+Materials of the same colour (`Kd` in the OBJ's mtllib) share one cardstock. --mirror cuts the
+model the same way on both sides of the plane x = mid (the left pieces are mirror twins of the
+right ones; pieces on the plane are their own mirror). --print draws a template to cut and fold
+rather than to test the reader: black lines (the same dashed valleys and dash-dot mountains), a
+header with the card colour and a 50 mm scale bar, one SVG per page in svg/. The reader takes
+black for number ink, so --print writes no reader YAML and no flawed copy.
+
+Fold lines use Bowser's dash lengths (FOLD_STYLE), the usual Pepakura look the reader was tuned
+on; the YAML says so under folds: style.
+
     python -m bench.objtemplate --obj model.obj --faults numbers     # data/model/, data/model-flawed/
+    python -m bench.objtemplate --obj toad.obj --size-mm 363 --mirror --print --max-faces 30
 """
 
 from __future__ import annotations
@@ -32,6 +43,7 @@ from .synth import A4, GAP, MARGIN, Solid, Style, TemplateGenerator, Unfolder
 
 LINE_GREY = "#808080"               # cut and fold lines grey, numbers black (detect.py)
 PACK_MM = 1.0                       # raster cell for packing pieces onto pages
+HEADER_MM = 12.0                    # --print: strip above the pieces for title, card and scale bar
 
 
 class ObjMesh(Solid):
@@ -41,11 +53,14 @@ class ObjMesh(Solid):
 
     def __init__(self, path: Path, size_mm: float):
         v, faces, mats, material = [], [], [], "white"
+        self.colour: dict[str, tuple[float, float, float]] = {}     # material -> Kd, from the mtllib
         for line in path.read_text().splitlines():
             parts = line.split()
             if not parts:
                 continue
-            if parts[0] == "v":
+            if parts[0] == "mtllib" and (path.parent / " ".join(parts[1:])).exists():
+                self._read_mtl(path.parent / " ".join(parts[1:]))
+            elif parts[0] == "v":
                 v.append([float(x) for x in parts[1:4]])
             elif parts[0] == "usemtl":
                 material = parts[1].lower()
@@ -61,6 +76,37 @@ class ObjMesh(Solid):
         self.part = [(m, 0) for m in mats]
         self._index(faces)
 
+    def _read_mtl(self, path: Path) -> None:
+        name = None
+        for line in path.read_text().splitlines():
+            parts = line.split()
+            if parts and parts[0] == "newmtl":
+                name = " ".join(parts[1:]).lower()
+            elif parts and parts[0] == "Kd" and name:
+                self.colour[name] = tuple(float(x) for x in parts[1:4])
+
+    def mirror(self, tol: float = 1e-3) -> tuple[dict[int, int], dict[int, int]]:
+        """Vertex and face maps of the reflection x -> mid - x, mid half way across the box.
+        Raises ValueError when the mesh is not symmetric to within tol (mm)."""
+        mid = (self.v[:, 0].min() + self.v[:, 0].max()) / 2
+        flipped = self.v * [-1, 1, 1] + [2 * mid, 0, 0]
+        mv = {}
+        for i, p in enumerate(flipped):
+            d = np.linalg.norm(self.v - p, axis=1)
+            j = int(np.argmin(d))
+            if d[j] > tol:
+                raise ValueError(f"--mirror: vertex {i + 1} has no mirror image within {tol} mm")
+            mv[i] = j
+        index = {frozenset(f): n for n, f in enumerate(self.faces)}
+        mf = {}
+        for n, f in enumerate(self.faces):
+            m = index.get(frozenset(mv[v] for v in f))
+            if m is None:
+                raise ValueError(f"--mirror: face {n + 1} has no mirror image")
+            mf[n] = m
+        self.mid = mid
+        return mv, mf
+
     def outward(self, f: int) -> np.ndarray:
         a, b, c = (self.v[i] for i in self.faces[f])
         n = np.cross(b - a, c - a)
@@ -75,21 +121,64 @@ class ObjTemplate(TemplateGenerator):
     """A template from an OBJ: per material, faces unfolded breadth first into nets of at most
     max_faces that fit A4, each cardstock packed onto its own pages."""
 
-    def __init__(self, path: Path, name: str, size_mm: float = 250.0, max_faces: int = 10, seed: int = 1):
+    def __init__(self, path: Path, name: str, size_mm: float = 250.0, max_faces: int = 10, seed: int = 1,
+                 mirror: bool = False, printing: bool = False):
         self.name = name
         self.rng = random.Random(seed)
-        self.style = Style(cut_mm=0.3, fold_mm=0.25, dash=(2.0, 1.0), label_mm=2.5)
+        self.style = Style(cut_mm=0.3, fold_mm=0.25, dash=FOLD_DASHES["dashed"], label_mm=2.5)
+        self.printing = printing
+        self.header_mm = HEADER_MM if printing else 0.0
         self.solid = ObjMesh(path, size_mm)
         self.unfolder = Unfolder(self.solid, 1.0, self.rng, max_faces=max_faces)
+        self.unfolder.limit = (self.unfolder.limit[0], self.unfolder.limit[1] - self.header_mm)
+        # one cardstock per colour: materials with the same Kd share the first one's card
+        by_colour, self.card = {}, {}
+        for m in dict.fromkeys(m for m, _ in self.solid.part):
+            c = self.solid.colour.get(m)
+            self.card[m] = by_colour.setdefault(c, m) if c is not None else m
+        self.solid.part = [(self.card[m], k) for m, k in self.solid.part]
         materials = list(dict.fromkeys(m for m, _ in self.solid.part))
         self.MATERIAL_ORDER = tuple(materials)
         self.MATERIALS = {m: m for m in materials}
-        self.pieces, self._nets = {}, {}
-        for material in materials:
+        self.mv, self.mf = self.solid.mirror() if mirror else ({}, {})
+        self.apart: set[tuple[int, int]] = set()
+        self._unfold()
+
+    def _unfold(self) -> None:
+        mirror, apart = bool(self.mv), self.apart
+        self.pieces, self._nets, self.twin = {}, {}, {}
+        for material in self.MATERIAL_ORDER:
             faces = [f for f, (m, _) in enumerate(self.solid.part) if m == material]
-            for i, (placement, joined) in enumerate(self.unfolder.nets(faces)):
-                self.pieces[f"{material}-{i + 1}"] = list(placement)
-                self._nets[f"{material}-{i + 1}"] = (placement, joined)
+            if not mirror:
+                for i, net in enumerate(self.unfolder.nets(faces, apart)):
+                    self._add(f"{material}-{i + 1}", net)
+                continue
+            # Faces on the plane only join each other across edges that cross it, so their nets
+            # are symmetric; the right side is unfolded and the left side is its mirror image.
+            centre = [f for f in faces if self.mf[f] == f]
+            right = [f for f in faces if self.mf[f] != f and self._side(f) > 0]
+            n = 0
+            for net in self.unfolder.nets(centre, apart):
+                n += 1
+                self._add(f"{material}-{n}", net)
+            for net in self.unfolder.nets(right, apart):
+                n += 1
+                self._add(f"{material}-{n}r", net)
+                self._add(f"{material}-{n}l", self._mirror_net(net))
+                self.twin[f"{material}-{n}r"], self.twin[f"{material}-{n}l"] = f"{material}-{n}l", f"{material}-{n}r"
+
+    def _add(self, name, net) -> None:
+        self.pieces[name] = list(net[0])
+        self._nets[name] = net
+
+    def _side(self, f: int) -> float:
+        return float(np.mean([self.solid.v[v][0] for v in self.solid.faces[f]]) - self.solid.mid)
+
+    def _mirror_net(self, net):
+        placement, joined = net
+        mv, mf = self.mv, self.mf
+        flipped = {mf[f]: {mv[v]: np.array([-p[0], p[1]]) for v, p in pos.items()} for f, pos in placement.items()}
+        return flipped, [(mf[f], mf[g], tuple(sorted(mv[v] for v in key))) for f, g, key in joined]
 
     def material(self, piece: str) -> str:
         return piece.rsplit("-", 1)[0]
@@ -105,6 +194,20 @@ class ObjTemplate(TemplateGenerator):
         return self._pages(shapes, self._placements(shapes))
 
     def build(self) -> list[Page]:
+        """Pages; where a seam inside one piece got no tab, its faces are kept apart and the
+        model unfolded again (a few rounds), so every cut edge can be glued."""
+        for _ in range(4):
+            pages = self._build()
+            new = {k for k in self._untabbed_keys if k not in self.apart}
+            if not new:
+                break
+            if self.mv:
+                new |= {tuple(sorted(self.mv[v] for v in k)) for k in new}
+            self.apart |= new
+            self._unfold()
+        return pages
+
+    def _build(self) -> list[Page]:
         s = self.solid
         nets = self._nets
         names = list(self.pieces)
@@ -115,7 +218,8 @@ class ObjTemplate(TemplateGenerator):
                 for _, key in s.neighbours(f):
                     if key not in tree:
                         where.setdefault(key, []).append((name, f))
-        numbers = self.rng.sample(range(10, 100), len(where))
+        # two-digit numbers like real templates, more digits when there are too many edges for that
+        numbers = self.rng.sample(range(10, 100 if len(where) <= 90 else 10 + 2 * len(where)), len(where))
         shapes = {}
         for name in names:
             placement, joined = nets[name]
@@ -125,13 +229,26 @@ class ObjTemplate(TemplateGenerator):
                             # The printed side is the inside: a fold that bulges out is a valley
                             # there (dashed), one that dips in a mountain (dash-dot). Tabs are valleys.
                             "mountains": {i for i, (f, g, k) in enumerate(joined) if not s.convex(f, g, k)}}
+        tab_face: dict[tuple[int, int], int] = {}
+        self.untabbed: list[str] = []
+        self._untabbed_keys: list[tuple[int, int]] = []
         for (key, copies), number in zip(sorted(where.items()), numbers):
             sides = []
             for name, f in copies:
                 pos = nets[name][0][f]
                 k = next(v for v in s.faces[f] if v not in key)
                 sides.append((name, f, pos[key[0]], pos[key[1]], pos[k]))
-            tab_side = self._tab_side(shapes, sides)
+            first = 0
+            if self.mv:     # the twin seam's tab, if it has one, decides: same side, mirrored
+                twin = tab_face.get(tuple(sorted(self.mv[v] for v in key)))
+                if twin is not None and len(sides) == 2 and sides[1][1] == self.mf[twin]:
+                    first = 1
+            tab_side = self._tab_side(shapes, sides, first)
+            if tab_side is None and len(sides) == 2:
+                self.untabbed.append(str(number))
+                self._untabbed_keys.append(key)
+            elif tab_side is not None:
+                tab_face[key] = sides[tab_side][1]
             for idx, (name, f, a, b, inner) in enumerate(sides):
                 shapes[name]["cuts"].append(dict(a=tuple(a), b=tuple(b), inner=inner, label=str(number),
                                                  tab=idx == tab_side, partner=None))
@@ -166,7 +283,7 @@ class ObjTemplate(TemplateGenerator):
         the highest place where it fits, trying every 10 degrees. Outlines are rasterised at
         PACK_MM and kept GAP apart; a page keeps MARGIN free, and the reader's footer strip."""
         k = 1 / PACK_MM
-        width, height = round((A4[0] - 2 * MARGIN) * k), round((A4[1] - 2 * MARGIN) * k)
+        width, height = round((A4[0] - 2 * MARGIN) * k), round((A4[1] - 2 * MARGIN - self.header_mm) * k)
         outlines = [unary_union([s["body"], *s["tabs"]]) for s in shapes]
         order = sorted(range(len(shapes)), key=lambda n: -outlines[n].area)
         pages: list[list] = []
@@ -195,7 +312,7 @@ class ObjTemplate(TemplateGenerator):
                 pages.append([])
             free[p][y:y + mask.shape[0], x:x + mask.shape[1]] |= mask
             # Cell 0 is MARGIN - GAP/2 on the page; the outline starts GAP/2 into its mask.
-            pages[p].append((n, angle, MARGIN + x / k - minx, MARGIN + y / k - miny))
+            pages[p].append((n, angle, MARGIN + x / k - minx, MARGIN + self.header_mm + y / k - miny))
         return pages
 
     def _label(self, a, b, inner, text):
@@ -214,9 +331,8 @@ class ObjTemplate(TemplateGenerator):
         """Name of a just-laid-out piece (ids are still P01.. in group order)."""
         return group[int(piece.id[1:]) - 1]
 
-    def _tab_side(self, shapes, sides) -> int | None:
+    def _tab_side(self, shapes, sides, first: int = 0) -> int | None:
         """Tab on the first copy, or the other if it would overlap; narrower if neither fits."""
-        first = 0
         for height in (6.0, 4.0, 2.5):          # a narrower tab where a full one would overlap
             for idx in (first, 1 - first):
                 name, f, a, b, inner = sides[idx]
@@ -375,19 +491,40 @@ class Flaws:
 
 # --- output ---------------------------------------------------------------------------------
 
-MOUNTAIN_DASH = "2.7 0.5 0.4 0.5"
+# How folds are drawn, in mm: Bowser's template measured on its page 4 at 600 dpi (70 folds),
+# dashed = valley and dash-dot = mountain seen from the printed side. Both the grey benchmark
+# pages and --print use it, and write_yaml copies it into the YAML for the reader.
+FOLD_STYLE = {"dashed": {"dash": 1.0, "gap": 1.3},
+              "dash_dot": {"dash": 2.1, "gap": 1.3, "dot": 0.4}}
+FOLD_DASHES = {"dashed": (FOLD_STYLE["dashed"]["dash"], FOLD_STYLE["dashed"]["gap"]),
+               "dash_dot": tuple(FOLD_STYLE["dash_dot"][k] for k in ("dash", "gap", "dot", "gap"))}
 
 
-def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_labels=frozenset()) -> str:
-    """The printed page: grey solid cuts, grey dashed folds, black numbers (empty ones left out)."""
+def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_labels=frozenset(),
+             printing: dict | None = None) -> str:
+    """The printed page: grey solid cuts, grey dashed valley and dash-dot mountain folds, black
+    numbers (empty ones left out). With printing (title, pages, card, colour) a template to cut
+    and fold instead: the same lines in black and a header with the card and a 50 mm bar."""
     def path(points, closed):
         d = "M " + " L ".join(f"{x:.3f} {y:.3f}" for x, y in points)
         return f'<path d="{d}{" Z" if closed else ""}"/>'
     st = page.style
-    dash = " ".join(f"{d:g}" for d in st["dash"])
+    valley_dash, mountain_dash = (" ".join(f"{d:g}" for d in FOLD_DASHES[k]) for k in ("dashed", "dash_dot"))
+    ink = "black" if printing else LINE_GREY
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{page.width_mm}mm" height="{page.height_mm}mm" '
-           f'viewBox="0 0 {page.width_mm} {page.height_mm}" fill="none" stroke="{LINE_GREY}">',
+           f'viewBox="0 0 {page.width_mm} {page.height_mm}" fill="none" stroke="{ink}">',
            f'<rect width="{page.width_mm}" height="{page.height_mm}" fill="white" stroke="none"/>']
+    if printing:
+        top, right = MARGIN, page.width_mm - MARGIN
+        out.append(
+            f'<g stroke="none" fill="black" font-family="DejaVu Sans">'
+            f'<text x="{MARGIN}" y="{top + 3.5}" font-size="4.2" font-weight="bold">{printing["title"]} — page '
+            f'{page.page} of {printing["pages"]} — print on {printing["card"]} card</text>'
+            f'<text x="{MARGIN}" y="{top + 7.3}" font-size="2.5">Print at 100 % (not fit to page): the bar is 50 mm. '
+            'Cut the solid lines. Fold on the printed side, which goes inside: dash-dot = mountain, dashed = valley.</text>'
+            f'<text x="{MARGIN}" y="{top + 10.3}" font-size="2.5">Glue each tab to the edge with the same number. '
+            'Left and right pieces are mirror twins.</text></g>'
+            f'<path d="M {right - 50} {top + 2} H {right}" stroke-width="0.6"/>')
     for piece in page.pieces:
         cuts = [path(r, True) for r in [piece.outline, *piece.holes]]
         cuts += [path(f, False) for i, f in enumerate(piece.folds) if (piece.id, i) in solid_folds]
@@ -395,17 +532,27 @@ def page_svg(page: Page, mountains=frozenset(), solid_folds=frozenset(), faint_l
                  if (piece.id, i) not in solid_folds and (piece.id, i) not in mountains]
         dash_dot = [path(f, False) for i, f in enumerate(piece.folds)
                     if (piece.id, i) not in solid_folds and (piece.id, i) in mountains]
+        if printing:
+            out.append(f'<g id="{piece.id}"><g stroke-width="0.3" stroke-linejoin="round">{"".join(cuts)}</g>'
+                       f'<g stroke-width="0.25" stroke-dasharray="{valley_dash}">{"".join(folds)}</g>'
+                       f'<g stroke-width="0.25" stroke-dasharray="{mountain_dash}">{"".join(dash_dot)}</g>'
+                       + _labels(piece, faint_labels) + "</g>")
+            continue
         out.append(f'<g id="{piece.id}"><g stroke-width="{st["cut_mm"]}" stroke-linejoin="round">{"".join(cuts)}</g>'
-                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{dash}">{"".join(folds)}</g>'
-                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{MOUNTAIN_DASH}">{"".join(dash_dot)}</g>'
-                   '<g stroke="none" fill="black" font-family="DejaVu Sans">' + "".join(
-                       f'<text x="{l.center[0]:.3f}" y="{l.center[1]:.3f}" font-size="{l.height * 1.35:.2f}" '
-                       + ('fill="#b0b0b0" ' if (piece.id, i) in faint_labels else "")
-                       + 'text-anchor="middle" dominant-baseline="central" '
-                       f'transform="rotate({l.angle:.2f} {l.center[0]:.3f} {l.center[1]:.3f})">{l.text}</text>'
-                       for i, l in enumerate(piece.labels) if l.text) + "</g></g>")
+                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{valley_dash}">{"".join(folds)}</g>'
+                   f'<g stroke-width="{st["fold_mm"]}" stroke-dasharray="{mountain_dash}">{"".join(dash_dot)}</g>'
+                   + _labels(piece, faint_labels) + "</g>")
     out.append("</svg>")
     return "\n".join(out)
+
+
+def _labels(piece, faint_labels) -> str:
+    return '<g stroke="none" fill="black" font-family="DejaVu Sans">' + "".join(
+        f'<text x="{l.center[0]:.3f}" y="{l.center[1]:.3f}" font-size="{l.height * 1.35:.2f}" '
+        + ('fill="#b0b0b0" ' if (piece.id, i) in faint_labels else "")
+        + 'text-anchor="middle" dominant-baseline="central" '
+        f'transform="rotate({l.angle:.2f} {l.center[0]:.3f} {l.center[1]:.3f})">{l.text}</text>'
+        for i, l in enumerate(piece.labels) if l.text) + "</g>"
 
 
 def write_pdf(svgs: list[str], path: Path) -> None:
@@ -425,7 +572,10 @@ def write_yaml(path: Path, project: str, pages: list[Page], note: str) -> None:
     for page in pages:
         by.setdefault(page.style["material"], []).append(page.page)
     lines = [f"project: {project}", "", f"# {note}", "# Generated by bench/objtemplate.py (make obj); edit the code, not this file.",
-             "source:", f"  pdf: {project}.pdf", "  page_size: a4", "", "folds:", "  dash_dot: mountain", "  dashed: valley", "",
+             "source:", f"  pdf: {project}.pdf", "  page_size: a4", "", "folds:", "  dash_dot: mountain", "  dashed: valley",
+             "  style:                      # how the lines look, in mm",
+             *(f"    {kind}: {{{', '.join(f'{k}: {v:g}' for k, v in FOLD_STYLE[kind].items())}}}"
+               for kind in ("dashed", "dash_dot")), "",
              "output:", "  default_sheet: a4", "", "materials:"]
     for material, nums in by.items():
         lines += [f"  - id: {material}", f"    name: {material.capitalize()} cardstock", f"    pages: {nums}"]
@@ -435,6 +585,7 @@ def write_yaml(path: Path, project: str, pages: list[Page], note: str) -> None:
 def generate(out: Path, template: "ObjTemplate", name: str, plan, note: str) -> None:
     """Write data/<name>/ (PDF, YAML, truth) and, when plan is not empty, data/<name>-flawed/."""
     pages = template.build()
+    ids = {template.piece_names[pc.id]: pc.id for pg in pages for pc in pg.pieces}
     good_dir, bad_dir = out / name, out / f"{name}-flawed"
     (good_dir / "truth").mkdir(parents=True, exist_ok=True)      # the flawed copy shares this truth
     for stale in (good_dir / "truth").glob("page-*.json"):
@@ -447,10 +598,24 @@ def generate(out: Path, template: "ObjTemplate", name: str, plan, note: str) -> 
         for page in pages:
             for piece in page.pieces:
                 part = template.piece_names[piece.id]
-                w.writerow([piece.id, part, page.style["material"], "", len(template.pieces[part])])
+                w.writerow([piece.id, part, page.style["material"], ids.get(template.twin.get(part), ""),
+                            len(template.pieces[part])])
     mountains = template.mountain_folds
-    write_pdf([page_svg(p, mountains) for p in pages], good_dir / f"{name}.pdf")
-    write_yaml(good_dir / f"{name}.yaml", name, pages, f"{note}, drawn correctly.")
+    if template.printing:
+        svgs = [page_svg(p, mountains, printing=dict(title=name, pages=len(pages), card=_card_text(template, p)))
+                for p in pages]
+        (good_dir / "svg").mkdir(exist_ok=True)
+        for stale in (good_dir / "svg").glob("*.svg"):
+            stale.unlink()
+        for p, svg in zip(pages, svgs):
+            (good_dir / "svg" / f"{name}-p{p.page:02d}.svg").write_text(svg, encoding="utf-8")
+        try:
+            write_pdf(svgs, good_dir / f"{name}.pdf")
+        except ImportError:
+            print("cairosvg is not installed: no PDF, the pages are in", good_dir / "svg")
+    else:
+        write_pdf([page_svg(p, mountains) for p in pages], good_dir / f"{name}.pdf")
+        write_yaml(good_dir / f"{name}.yaml", name, pages, f"{note}, drawn correctly.")
     s = template.solid
     with (good_dir / "truth" / f"{name}.obj").open("w") as fh:
         fh.write(f"# {note} (bench/objtemplate.py), mm\n")
@@ -471,6 +636,18 @@ def generate(out: Path, template: "ObjTemplate", name: str, plan, note: str) -> 
             w.writerows(flawed.rows)
         faults = f"; {len(flawed.rows)} faults in {bad_dir}/flaws.csv"
     print(f"{len(pages)} pages, {len(template.pieces)} pieces, {len(s.faces)} faces{faults}")
+    cards = {}
+    for p in pages:
+        cards[p.style["material"]] = cards.get(p.style["material"], 0) + 1
+    print("pages per card:", ", ".join(f"{m} {n}" for m, n in cards.items()))
+    if template.untabbed:
+        print(f"warning: {len(template.untabbed)} cut edges without a glue tab:", " ".join(template.untabbed))
+
+
+def _card_text(template: "ObjTemplate", page: Page) -> str:
+    card = page.style["material"]
+    kd = template.solid.colour.get(card)
+    return card + (" (#" + "".join(f"{round(255 * c):02X}" for c in kd) + ")" if kd else "")
 
 
 def main() -> None:
@@ -481,12 +658,17 @@ def main() -> None:
     parser.add_argument("--size-mm", type=float, default=250.0, help="longest side of the OBJ's box")
     parser.add_argument("--max-faces", type=int, default=10, help="most faces per piece")
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--mirror", action="store_true", help="cut both sides of x = mid the same way (mirror twins)")
+    parser.add_argument("--print", dest="printing", action="store_true",
+                        help="a template to print and build: black lines, card header, SVG pages")
     parser.add_argument("--faults", default="", help="comma list for a flawed copy, from " + ", ".join(FAULTS)
                         + "; 'numbers' for " + ", ".join(NUMBER_FAULTS))
     args = parser.parse_args()
     name = args.name or args.obj.stem
     kinds = NUMBER_FAULTS if args.faults == "numbers" else [k for k in args.faults.split(",") if k]
-    template = ObjTemplate(args.obj, name, args.size_mm, args.max_faces, args.seed)
+    if args.printing and kinds:
+        parser.error("--faults makes a copy for the reader, which does not read --print templates")
+    template = ObjTemplate(args.obj, name, args.size_mm, args.max_faces, args.seed, args.mirror, args.printing)
     generate(args.out, template, name, template.flaw_plan(kinds) if kinds else [], f"Template from {args.obj.name}")
 
 

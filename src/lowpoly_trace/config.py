@@ -26,6 +26,37 @@ class Material:
 
 
 @dataclass(frozen=True)
+class FoldStyle:
+    """How one kind of fold line is drawn, in mm: dash length, gap between marks, and for
+    dash-dot the dot between two dashes."""
+    dash: float
+    gap: float
+    dot: float | None = None
+
+
+def _fold_style(raw, path: Path) -> dict[str, FoldStyle]:
+    """folds: style: {dashed: {dash, gap}, dash_dot: {dash, gap, dot}} (mm), checked."""
+    if not isinstance(raw, dict) or set(raw) != {"dashed", "dash_dot"}:
+        raise ValueError(f"{path}: folds: style must describe both dashed and dash_dot")
+    style = {}
+    for kind, keys in [("dashed", {"dash", "gap"}), ("dash_dot", {"dash", "gap", "dot"})]:
+        sizes = raw[kind]
+        if not isinstance(sizes, dict) or set(sizes) != keys:
+            raise ValueError(f"{path}: folds: style: {kind} needs exactly {', '.join(sorted(keys))} (mm)")
+        try:
+            sizes = {k: float(v) for k, v in sizes.items()}
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{path}: folds: style: {kind}: lengths must be numbers in mm") from error
+        if min(sizes.values()) <= 0:
+            raise ValueError(f"{path}: folds: style: {kind}: lengths must be above 0 mm")
+        style[kind] = FoldStyle(**sizes)
+    if style["dash_dot"].dash <= style["dashed"].dash:
+        raise ValueError(f"{path}: folds: style: the dash-dot dash must be longer than the plain dash, "
+                         "which is how the two are told apart")
+    return style
+
+
+@dataclass(frozen=True)
 class Project:
     name: str
     pdf: Path
@@ -35,6 +66,8 @@ class Project:
     # How the template draws each fold. Pepakura's default: dash-dot = mountain, dashed = valley.
     folds: dict[str, FoldKind] = field(default_factory=lambda: {"dash_dot": FoldKind.MOUNTAIN,
                                                                 "dashed": FoldKind.VALLEY})
+    # How those lines look (folds: style), or None for the dash lengths the trace was tuned on (Bowser's).
+    fold_style: dict[str, FoldStyle] | None = None
 
     @classmethod
     def load(cls, path: Path) -> "Project":
@@ -53,8 +86,11 @@ class Project:
                 sheet_size=str(output["default_sheet"]).lower(),
                 materials=materials,
             )
-            if "folds" in raw:
-                folds = {str(style): FoldKind(str(kind).lower()) for style, kind in raw["folds"].items()}
+            if raw.get("folds") is not None:
+                raw_folds = dict(raw["folds"])
+                if "style" in raw_folds:
+                    object.__setattr__(project, "fold_style", _fold_style(raw_folds.pop("style"), path))
+                folds = {str(style): FoldKind(str(kind).lower()) for style, kind in raw_folds.items()}
                 if set(folds) != {"dash_dot", "dashed"}:
                     raise ValueError(f"{path}: folds must name both dash_dot and dashed")
                 object.__setattr__(project, "folds", folds)

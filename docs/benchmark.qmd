@@ -90,3 +90,59 @@ if (!is.null(cors)) {
     theme_hi()
 }
 ```
+
+## Round trip: the toad
+
+Can a template be traced back into the model it was made from, even with a few deliberate
+misdirections? The toad mask is a fan-made low poly mushroom head inspired by Toad from Super
+Mario (256 faces, mirror-symmetric, four card colours, two eye openings). We made the OBJ
+ourselves and print it as a template PDF twice (`make toad`): once correctly, once with
+mislabelled, missing and barely legible edge numbers. Both PDFs are traced, both traces are
+folded back into 3D by [lowpoly-fold](https://hi-idn.github.io/lowpoly-fold/), and each folded
+model is fitted onto the original mesh to measure how far its surface is from it
+(`make roundtrip`; the *Toad round trip* GitHub Action runs it on every change, and this page
+shows its latest result on `main`). If the method is right, all three toads look the same.
+
+```{r}
+#| label: roundtrip-setup
+#| include: false
+rt <- "roundtrip/toad-roundtrip"
+rt_results <- if (file.exists(file.path(rt, "results.csv"))) read_csv(file.path(rt, "results.csv"), show_col_types = FALSE)
+rt_flaws <- if (file.exists("roundtrip/toad-flawed/flaws-caught.csv")) read_csv("roundtrip/toad-flawed/flaws-caught.csv", show_col_types = FALSE)
+```
+
+```{r}
+#| label: roundtrip-figure
+#| output: asis
+if (file.exists(file.path(rt, "roundtrip.png"))) {
+  cat(sprintf("![The original mesh and the two folded traces, front (top) and side (bottom), each fitted onto the original.](%s){width=100%%}\n",
+              file.path(rt, "roundtrip.png")))
+} else {
+  cat("The round trip has not run on `main` yet (no *toad-roundtrip* artifact).\n")
+}
+```
+
+```{r}
+#| label: roundtrip-table
+if (!is.null(rt_results)) {
+  rt_results |>
+    rename(Model = model, Faces = faces, Fit = fit, `Mean (mm)` = mean_mm, `RMS (mm)` = rms_mm,
+           `95 % (mm)` = p95_mm, `Max (mm)` = max_mm, `Size (mm)` = size_mm) |>
+    knitr::kable()
+}
+```
+
+Distances are between points spread evenly over both surfaces, in both directions, after the
+best rigid fit (a mirror image is allowed: the template is printed on the inside). The
+mislabelled copy's faults and whether the reader reported them:
+
+```{r}
+#| label: roundtrip-flaws
+if (!is.null(rt_flaws)) {
+  rt_flaws |> select(flaw, page, numbers, reported, fixed, how) |> knitr::kable()
+}
+```
+
+Toad and Super Mario are trademarks of Nintendo. The toad mask is a fan-made tribute, not
+affiliated with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of this
+site's other example data.

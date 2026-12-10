@@ -20,6 +20,8 @@
 #   make install    install Python dependencies (Poppler's pdftoppm comes from the OS)
 #   make example    regenerate data/example/example.pdf from bench/synth.py (needs scipy, shapely, cairosvg)
 #   make obj OBJ=path/model.obj  template PDF from any OBJ, with a flawed copy (FAULTS=numbers) to score
+#   make toad       the same for the shipped toad mask (bench/toad/toad.obj), with mirror twins
+#   make roundtrip  fold both toad traces back to 3D and compare them with the original mesh
 #   make reproduce  everything that can be shared, from a clean clone: example and bench
 #   make clean      remove generated files (keeps the PDF and YAML)
 
@@ -102,6 +104,26 @@ obj:
 	$(MAKE) CONFIG=data/$(NAME)/$(NAME).yaml
 	@if [ -d data/$(NAME)-flawed ]; then $(MAKE) CONFIG=data/$(NAME)-flawed/$(NAME)-flawed.yaml && \
 	  $(PYTHON) -m bench.numbers --data data --model $(NAME) --bench /dev/null --out data/$(NAME)-flawed/numbers.tex; fi
+
+# The shipped toad mask (bench/toad/toad.obj + toad.mtl, 256 faces, mirror-symmetric, five materials of
+# four colours, two eye openings): its template with mirror twins and a flawed copy, traced and
+# scored like `make obj`, in bench/toad/ and bench/toad-flawed/. 363 mm tall, the size of a worn mask.
+.PHONY: toad
+toad:
+	$(PYTHON) -m bench.objtemplate --obj bench/toad/toad.obj --name toad --size-mm 363 --mirror --faults "$(FAULTS)" --out bench
+	$(MAKE) CONFIG=bench/toad/toad.yaml
+	@if [ -d bench/toad-flawed ]; then $(MAKE) CONFIG=bench/toad-flawed/toad-flawed.yaml && \
+	  $(PYTHON) -m bench.numbers --data bench --model toad --bench /dev/null --out bench/toad-flawed/numbers.tex; fi
+
+# Round trip of the toad (after make toad): fold both traces back into 3D with lowpoly-fold
+# (pip install "lowpoly-fold @ git+https://github.com/HI-IDN/lowpoly-fold") and compare each with
+# the original mesh: bench/toad-roundtrip/results.md and front/side renders (CI: roundtrip.yml).
+.PHONY: roundtrip
+roundtrip:
+	-$(PYTHON) -m lowpoly_fold.fold3d --config bench/toad/toad.yaml --cold
+	-$(PYTHON) -m lowpoly_fold.fold3d --config bench/toad-flawed/toad-flawed.yaml --cold
+	$(PYTHON) -m bench.roundtrip --original bench/toad/truth/toad.obj --colours bench/toad/toad.mtl \
+	  --model clean=bench/toad/fold3d.obj --model mislabelled=bench/toad-flawed/fold3d.obj --out bench/toad-roundtrip
 
 # Everything that can be shared, in order (the paper's Bowser numbers come from a template that is
 # free for personal use and not redistributed here). Run from a clean clone or tagged release after

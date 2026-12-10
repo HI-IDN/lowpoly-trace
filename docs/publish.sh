@@ -4,6 +4,12 @@
 # root: sh docs/publish.sh
 set -eu
 root=$(pwd)
+# The Benchmark page shows the latest toad round trip from main (the roundtrip.yml artifact).
+run=$(gh run list --workflow roundtrip.yml --branch main --status success --limit 1 \
+      --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)
+rm -rf docs/roundtrip
+if [ -n "$run" ]; then gh run download "$run" --name toad-roundtrip --dir docs/roundtrip; \
+else echo "no toad round trip on main yet: the Benchmark page says so"; fi
 quarto render docs
 url=$(git remote get-url origin)
 work=$(mktemp -d)

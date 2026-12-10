@@ -25,6 +25,12 @@ from .render import PageImage
 from .skeleton import paths_from_skeleton, simplify, thin
 
 DASH_DOT_SHARE = 0.25   # share of long dash runs from which a fold reads as dash-dot
+# A dash run at least this long (mm, as traced) is a dash-dot dash. Tuned on Bowser at 180 dpi,
+# where a 1.0 mm dash traces ~11 px and a 2.1 mm dash-dot dash ~19 px: 15 px is halfway.
+DASH_DOT_RUN_MM = 15 / 7.09
+# How much longer a dash traces than it is printed (line ends, antialiasing and the tolerant
+# dilation), so that Bowser's printed dashes, 1.0 and 2.1 mm, give DASH_DOT_RUN_MM again.
+DASH_THICKENING_MM = DASH_DOT_RUN_MM - (1.0 + 2.1) / 2
 
 
 @dataclass
@@ -72,10 +78,16 @@ def _kernel(size: int) -> np.ndarray:
 
 
 class PageDetector:
-    def __init__(self, settings: DetectorSettings | None = None, folds: dict[str, FoldKind] | None = None):
+    def __init__(self, settings: DetectorSettings | None = None, folds: dict[str, FoldKind] | None = None,
+                 fold_style: dict | None = None):
         self.s = settings or DetectorSettings()
         # Which fold each line style means; set per template in the project YAML.
         self.folds = folds or {"dash_dot": FoldKind.MOUNTAIN, "dashed": FoldKind.VALLEY}
+        # How long those dashes are (YAML folds: style, config.FoldStyle): a dash run halfway
+        # between the two printed dash lengths, plus the thickening, reads as dash-dot.
+        self.dash_dot_mm = DASH_DOT_RUN_MM
+        if fold_style:
+            self.dash_dot_mm = (fold_style["dashed"].dash + fold_style["dash_dot"].dash) / 2 + DASH_THICKENING_MM
         self._fold_scans = {}
 
     def _masks(self, page: PageImage):
@@ -620,11 +632,11 @@ class PageDetector:
         edges = np.flatnonzero(np.diff(np.concatenate(([0], samples, [0]))))
         runs = (edges[1::2] - edges[::2]) / 2.0          # run lengths in pixels
         interior = runs[1:-1] if len(runs) > 2 else runs  # end runs are often clipped
-        # At 180 dpi a dash measures ~11 px; a dash-dot line alternates
-        # ~19 px dashes with ~7 px runs where the dot merges with its neighbour.
+        # A dashed line has only short runs; a dash-dot line alternates long dashes with
+        # short runs where the dot is.
         if not len(interior):
             return 0.0
-        return float((interior >= 15 * px / 7.09).sum()) / len(interior)
+        return float((interior >= self.dash_dot_mm * px).sum()) / len(interior)
 
     def _fold_kind(self, dashes: np.ndarray, a: Point, b: Point, px: float) -> FoldKind:
         """Dash-dot lines contain short 'dot' runs between the dashes."""
