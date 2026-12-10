@@ -70,8 +70,9 @@ LaTeX macros to `numbers.tex`. A fault counts as reported when one of its number
 up cleanly, a misread is suggested or fixed for it, a trace fault or mirror mismatch lies within
 15 mm, or its page has the wrong piece count.
 
-Example, a 20-face icosahedron in two colours: 36 of 36 numbers pair on the clean PDF; all 3
-number faults are reported on the flawed one, none fixed without asking. Keep models you may
+Example, the 20-face icosahedron in two colours shipped in `bench/models/` (run by
+`make reproduce`): 42 of 42 numbers pair on the clean PDF; all 3 number faults are reported on
+the flawed one, none fixed without asking. Keep models you may
 not share out of the repository.
 
 `make toad` runs the same on the shipped toad mask, `bench/toad/toad.obj` with `toad.mtl`: a

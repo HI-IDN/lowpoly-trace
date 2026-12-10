@@ -15,11 +15,14 @@ Install, the pipeline stages, reviewing in Inkscape and the results are document
 
 ## Reproduce
 
-`make reproduce` rebuilds everything that can be shared, from a clean clone or a tagged release:
-the synthetic example and the benchmark in `bench/`. `make obj OBJ=model.obj` turns any OBJ into
-a template PDF plus a deliberately flawed copy and scores which faults the pipeline reports. The
-Bowser numbers come from a template that cannot be redistributed, so they are not part of this.
-Details: [bench/README.md](bench/README.md).
+`make reproduce` rebuilds everything that can be shared, from a clean clone or a tagged release
+(about 7 minutes): the synthetic example, the methods benchmark in `bench/`, and a template plus a
+deliberately flawed copy (mislabelled, missing and unclear numbers) made from the icosahedron in
+`bench/models/`, scored into LaTeX macros in `bench/summary/numbers.tex`. `make obj OBJ=model.obj`
+does the same for any OBJ of your own. Details: [bench/README.md](bench/README.md).
+
+The paper's numbers come from the Bowser mask template, which is free for personal use and is not
+redistributed here, so they cannot be reproduced from this repository.
 
 ## Sister repositories
 
@@ -30,7 +33,8 @@ This repository was split out of `lowpoly-pdf2svg` (December 2026), with its git
 
 ## How to cite
 
-The method is described in: Helga Ingimundardóttir. *Cut, Fold, Check: Constraint-Guided Vectorization of Papercraft Templates.* Manuscript submitted for publication. Until the paper is published, please cite this repository; GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff).
+A paper describing the PDF-to-SVG method is under review. Until then, please cite this repository
+(see [CITATION.cff](CITATION.cff); GitHub's "Cite this repository" button reads it).
 
 ## Licence
 

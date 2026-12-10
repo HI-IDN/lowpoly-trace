@@ -21,6 +21,7 @@ The first template is the Bowser mask. The [Results](sheets.qmd) pages summarise
 ## The model
 
 The Bowser papercraft mask is by Remy Del Toro (© 2017), made as a Halloween project and free for personal use. This repository does not include or redistribute the PDF; check the designer's current terms before sharing derived files.
+The paper's numbers come from this template, so they cannot be reproduced from the repository; `make reproduce` rebuilds everything that can be shared (synthetic example, benchmark, and a deliberately flawed template made from a simple solid).
 
 ```{=html}
 <div style="position:relative;padding-top:56.25%;margin-bottom:1rem">
@@ -30,6 +31,10 @@ The Bowser papercraft mask is by Remy Del Toro (© 2017), made as a Halloween pr
 </div>
 <p><a href="https://sketchfab.com/3d-models/papercraft-bowser-mask-92627b8a93c941b89dad9f6ab62a8fe9">Papercraft Bowser Mask</a> by Remy Del Toro on Sketchfab</p>
 ```
+
+## How to cite
+
+A paper describing the PDF-to-SVG method is under review. Until then, please cite this repository (see [`CITATION.cff`](https://github.com/HI-IDN/lowpoly-trace/blob/main/CITATION.cff)).
 
 ## Where it stands
 
