@@ -25,9 +25,9 @@ title: "Reference"
 | `make export-check` | Rebuild the synthetic export fixture and check it against the contract |
 | `make check` | Run everything CI runs: Python tests, export-check and the synthetic example |
 | `make install` | Install the Python dependencies |
-| `make report` | Render this site into `report/_site` |
+| `make report` | Render this site into `docs/_site` |
 | `make preview` | Serve this site on localhost and re-render on save |
-| `make report-data` | Write the summary statistics the public site is built from into `report/data/<project>/` |
+| `make report-data` | Write the summary statistics the public site is built from into `docs/data/<project>/` |
 | `make clean` | Remove generated output |
 
 ## Manifest
@@ -128,4 +128,4 @@ that fold to within 2 mm of mirrored, against all tied pairs.
 
 ## 3D fold-up, head fit and re-cutting
 
-Folding the traced pieces into a 3D model (`fold3d.json`, the 3D viewer), the build order and the head fit live in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); re-cutting pieces from the folded mesh lives in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). Both read this repository's review SVG and export.
+Folding the traced pieces into a 3D model (`fold3d.json`, the 3D viewer), live in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); generated tabs, the build order, the head fit and re-cutting pieces from the folded mesh live in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). Both read this repository's review SVG and export.

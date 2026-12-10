@@ -11,7 +11,7 @@ lowpoly-trace               # one command, one subcommand per stage
 
 Your own source PDFs stay local and are not committed; only the synthetic example is.
 
-Install, the pipeline stages, reviewing in Inkscape and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-trace/> (built from `report/`).
+Install, the pipeline stages, reviewing in Inkscape and the results are documented on the project site: <https://hi-idn.github.io/lowpoly-trace/> (built from `docs/`).
 
 ## Reproduce
 
@@ -23,8 +23,8 @@ Details: [bench/README.md](bench/README.md).
 
 ## Sister repositories
 
-- [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold): fold the traced pieces back into the 3D model, the 3D viewer, build order and head fit.
-- [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold): re-cut a template from the folded 3D model.
+- [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold): fold the traced pieces back into the 3D model, check every glue, 3D viewer.
+- [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold): rework the folded model into a new template: generated glue tabs, build order, head fit, re-cut pieces. With it installed, `make export` draws its generated tabs and numbers pieces in build order; without it the export keeps the PDF's tabs in page order.
 
 This repository was split out of `lowpoly-pdf2svg` (December 2026), with its git history.
 

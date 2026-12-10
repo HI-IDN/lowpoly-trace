@@ -22,7 +22,7 @@ No pull request template is established. Use short imperative subjects, such as 
 
 ## Sister repositories
 
-The 3D fold-up, viewer, build order and head fit are in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); re-cutting from the folded mesh is in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold). Both depend on this package (`lowpoly_trace`) and the export contract `lowpoly-export/1`; keep that API stable.
+The 3D fold-up and viewer are in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); generated tabs, build order, head fit and re-cutting are in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold), which plugs into the export through `ExportHooks`. Both depend on this package (`lowpoly_trace`) and the export contract `lowpoly-export/1`; keep that API stable.
 
 ## Licences
 

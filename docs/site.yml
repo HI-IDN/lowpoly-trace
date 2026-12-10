@@ -1,0 +1,28 @@
+title: lowpoly-trace
+description: "Convert low poly papercraft PDF templates into Inkscape and Cricut-ready SVGs."
+repo: lowpoly-trace
+render: ["*.qmd"]   # not the pipeline summary in data/
+pre_render: Rscript R/prepare.R
+navbar:
+  - Home: index.qmd
+  - Install: install.qmd
+  - Quickstart: quickstart.qmd
+  - Guide: usage.qmd
+  - Cricut: cricut.qmd
+  - Method: method.qmd
+  - Results: sheets.qmd
+  - Reference: reference.qmd
+sidebar:
+  - index.qmd
+  - section: Getting started
+    contents: [install.qmd, quickstart.qmd]
+  - section: Guide
+    contents: [usage.qmd, cricut.qmd]
+  - section: Method
+    contents: [method.qmd]
+  - section: Results
+    contents: [sheets.qmd, glue-pairs.qmd]
+  - section: Research
+    contents: [benchmark.qmd, wip.qmd]
+  - section: Reference
+    contents: [reference.qmd, export-contract.qmd]

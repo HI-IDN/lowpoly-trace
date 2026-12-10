@@ -18,7 +18,7 @@ cd lowpoly-trace
 make install         # python -m pip install -e .
 ```
 
-Extras: `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`). The folded 3D model is in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold), re-cutting in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold).
+Extras: `".[bench]"` for the benchmark, `".[dev]"` for the tests (`pytest`). The folded 3D model is in [lowpoly-fold](https://github.com/HI-IDN/lowpoly-fold); generated tabs, build order, head fit and re-cutting in [lowpoly-unfold](https://github.com/HI-IDN/lowpoly-unfold).
 
 This installs one command with a subcommand per stage; `lowpoly-trace` alone lists them, and `lowpoly-trace <stage> --help` shows the options of one stage. For example, `lowpoly-trace trace --config data/example/example.yaml` is the same as `make`. The Makefile targets keep working without installing.
 
@@ -29,8 +29,8 @@ If a program is not on `PATH`, the converter stops with a message saying which o
 The results pages are built with [Quarto](https://quarto.org/) and R (tidyverse, xml2, DT):
 
 ```bash
-make report          # render report/_site
+make report          # render docs/_site
 make preview         # serve on localhost, re-render on save
 ```
 
-The public site on GitHub Pages is rebuilt on every push to `main` from summary statistics only: counts and binned distributions in `report/data/<project>/`, written by `make report-data`, plus the benchmark results in `bench/`. No traced geometry, per-edge table, PDF or scan goes on the public site; the traced sheets and full tables appear only in a local build (`make preview`).
+The public site on GitHub Pages is built with `sh docs/publish.sh`, which renders the site and pushes it to the `docs` branch. It uses summary statistics only: counts and binned distributions in `docs/data/<project>/`, written by `make report-data`, plus the benchmark results in `bench/`. No traced geometry, per-edge table, PDF or scan goes on the public site; the traced sheets and full tables appear only in a local build (`make preview`).
