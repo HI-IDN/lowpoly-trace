@@ -33,11 +33,8 @@ build/
 dist/
 *.egg-info/
 
-# make toad output: the template PDFs and traced pattern are regenerated (bench/toad/template/ is kept)
-bench/toad*/*.pdf
-bench/toad*/*.svg
-bench/toad*/*.png
-bench/toad*/previews/
-bench/toad*/pieces/
-bench/toad*/cache/
-bench/toad*/check-page.json
+# make toad output: everything but the model is regenerated (template, flawed copy, traced pattern)
+bench/toad/*
+!bench/toad/toad.obj
+!bench/toad/toad.mtl
+bench/toad-flawed/
