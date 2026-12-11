@@ -55,6 +55,12 @@ class DetectorSettings:
     min_corner_deg: float = 4.0     # an outline that turns less than this is still one straight edge
     fitted_corner_mm: float = 2.0
     corner_mm: float = 1.2          # cut edges shorter than this between long edges are rounded corners
+    slit_cap_mm: float = 3.0        # longest cap where a slit's two cut lines merge before its tip
+    slit_edge_mm: float = 5.0       # shortest slit side
+    slit_max_deg: float = 35.0      # widest slit opening
+    cut_width_mm: float = 0.3       # printed cut line width
+    slit_inside_mm: float = 2.0     # a closed slit's tip lies at least this far inside the piece
+    slit_min_mm: float = 5.0        # shortest closed slit cut back in: over twice a fold dash, which can merge with a corner
 
 
 def _intersect(p0, p1, p2, p3):
@@ -141,7 +147,7 @@ class PageDetector:
         # The right margin holds the credit and "Print on ... paper"; it is read, not traced.
         footer_x = gray.shape[1] - round(self.s.footer_mm * px)
         regions = [r for r in self._piece_regions(solid, glyph, px) if cv2.boundingRect(r)[0] < footer_x]
-        outlines, holes = self._outlines(regions, solid)
+        outlines, holes = self._outlines(regions, solid, dash)
         pieces: list[Piece] = []
         owner = np.zeros(gray.shape, np.int32)  # 1-based piece index per pixel
         for index, (region, outline) in enumerate(zip(regions, outlines)):
@@ -327,7 +333,7 @@ class PageDetector:
         return [cv2.morphologyEx((seeds == i).astype(np.uint8), cv2.MORPH_OPEN, _kernel(3))
                 for i in range(1, count + 1)]
 
-    def _outlines(self, regions: list[np.ndarray], solid: np.ndarray):
+    def _outlines(self, regions: list[np.ndarray], solid: np.ndarray, dash: np.ndarray | None = None):
         """Outer cut polygon per region; regions enclosed by another piece become its holes."""
         polygons = []
         on_cut = cv2.dilate(solid, _kernel(5))  # within 2 px of a printed cut line
@@ -349,6 +355,9 @@ class PageDetector:
             polygon = self._merge_close(polygon, self.s.min_edge_mm * self.px)
             # Fitted edges are reliable, so a clipped acute tip can be restored from further away.
             polygon = self._sharpen(polygon, self.s.fitted_corner_mm)
+            polygon = self._slit_tips(polygon, on_cut, cv2.dilate(solid, _kernel(3)))
+            if dash is not None:
+                polygon = self._closed_slits(polygon, solid, dash)
             # Fitting can leave a vertex where the cut barely turns; corners where a fold meets the cut come back later.
             polygon = self._drop_flat(polygon)
             polygons.append(polygon.astype(np.float32).reshape(-1, 1, 2))
@@ -543,6 +552,147 @@ class PageDetector:
                 changed = True
                 break
         return polygon
+
+    def _slit_tips(self, polygon: np.ndarray, on_cut: np.ndarray, ink: np.ndarray, good: float = 0.9) -> np.ndarray:
+        """Run slits on to their tips. Near its tip a slit's two cut lines lie closer than the
+        gap the piece fill closes, so the outline turns back early with a short cap where the
+        lines merge. The two long edges either side of the cap are fitted to the printed cut,
+        and where their lines meet is near the tip; it is kept only when printed cut runs along
+        both lines all the way there. A slit only a few degrees wide puts that meeting point
+        millimetres out for a fraction of a pixel of fit, so the tip is then moved along the
+        slit to where its merged ink ends. A slit tip is the centre of a fan of folds, so a short
+        one also loses the folds that should end on it."""
+        cap_mm, min_edge, max_deg = self.s.slit_cap_mm, self.s.slit_edge_mm * self.px, self.s.slit_max_deg
+        changed = True
+        while changed and len(polygon) > 4:
+            changed = False
+            n = len(polygon)
+            for i in range(n):
+                for k in range(1, 4):  # vertices i .. i+k form the cap
+                    j = (i + k) % n
+                    if k >= n - 2:
+                        break
+                    cap = [polygon[(i + m) % n] for m in range(k + 1)]
+                    if sum(np.linalg.norm(q - p) for p, q in zip(cap, cap[1:])) > cap_mm * self.px:
+                        continue
+                    before, after = polygon[(i - 1) % n], polygon[(j + 1) % n]
+                    d1, d2 = polygon[i] - before, polygon[j] - after   # both run towards the tip
+                    if min(np.linalg.norm(d1), np.linalg.norm(d2)) < min_edge or _angle(d1, d2) > math.radians(max_deg):
+                        continue
+                    tip = _intersect(before, polygon[i], after, polygon[j])
+                    if tip is None or (tip - polygon[i]) @ d1 <= 0 or (tip - polygon[j]) @ d2 <= 0:
+                        continue
+                    if min(np.linalg.norm(tip - p) for p in cap) < self.s.min_edge_mm * self.px:
+                        continue  # already at the tip
+                    if min(self._support(polygon[i], tip, on_cut), self._support(polygon[j], tip, on_cut)) < good:
+                        continue
+                    polygon = self._replace(polygon, i, k, self._ink_end(tip, d1 / np.linalg.norm(d1) + d2 / np.linalg.norm(d2), ink))
+                    changed = True
+                    break
+                if changed:
+                    break
+        # A slit traced to one sharp corner short of its tip: its merged ink runs on past it.
+        n = len(polygon)
+        for i in range(n):
+            d1, d2 = polygon[i] - polygon[i - 1], polygon[i] - polygon[(i + 1) % n]
+            if min(np.linalg.norm(d1), np.linalg.norm(d2)) < min_edge or _angle(d1, d2) > math.radians(max_deg):
+                continue
+            tip = self._ink_end(polygon[i], d1 / np.linalg.norm(d1) + d2 / np.linalg.norm(d2), ink)
+            if (tip - polygon[i]) @ d1 > self.s.min_edge_mm / 2 * self.px:
+                polygon[i] = tip
+        return polygon
+
+    def _closed_slits(self, polygon: np.ndarray, solid: np.ndarray, dash: np.ndarray) -> np.ndarray:
+        """Cut back in the slits the piece fill closed along their whole length (a slit narrower
+        than the gap it bridges all the way to its mouth). The outline then runs straight past
+        where the slit starts, and the slit itself is a thin straight spur of cut ink that runs
+        from there into the piece; the slit is put back as an edge out to the spur's end and
+        back. A fold's first dash that merges with the cut at a corner is a spur too, but one
+        no longer than a dash, and its fold carries on in dashes past the spur's end."""
+        dashes = cv2.dilate(dash, _kernel(3))
+        inside = np.zeros(solid.shape, np.uint8)
+        cv2.fillPoly(inside, [np.round(polygon).astype(np.int32)], 1)
+        margin = max(2, round(self.s.cut_width_mm * self.px)) + 2
+        spurs = solid & cv2.erode(inside, _kernel(2 * margin + 1))
+        count, labels = cv2.connectedComponents(spurs, connectivity=8)
+        found = []
+        n = len(polygon)
+        for c in range(1, count):
+            ys, xs = np.nonzero(labels == c)
+            points = np.column_stack([xs, ys]).astype(np.float64)
+            # where the spur meets the outline: a corner, or a point along an edge
+            best = None
+            for i in range(n):
+                a, b = polygon[i], polygon[(i + 1) % n]
+                edge = b - a
+                t = np.clip((points - a) @ edge / max(float(edge @ edge), 1e-9), 0, 1)
+                gaps = np.linalg.norm(points - (a + t[:, None] * edge), axis=1)
+                m = int(np.argmin(gaps))
+                if best is None or gaps[m] < best[0]:
+                    best = (float(gaps[m]), i, a + t[m] * edge)
+            gap, i, mouth = best
+            if gap > margin + self.s.min_edge_mm * self.px:
+                continue  # does not start on the outline
+            near = [v for v in (i, (i + 1) % n) if np.linalg.norm(polygon[v] - mouth) < self.s.min_edge_mm * self.px]
+            if near:
+                mouth = polygon[near[0]]
+            tip = points[int(np.argmax(np.linalg.norm(points - mouth, axis=1)))]
+            length = float(np.linalg.norm(tip - mouth))
+            if length < self.s.slit_min_mm * self.px:
+                continue
+            u = (tip - mouth) / length
+            vx, vy, x0, y0 = cv2.fitLine(points.astype(np.float32), cv2.DIST_L2, 0, 0.01, 0.01).ravel()
+            across = np.abs((points - (x0, y0)) @ np.array([-vy, vx]))
+            # at its mouth a closed slit is still two lines up to the closed gap apart
+            if across.max() > margin + self.s.gap_close_mm * self.px or len(points) > 2 * margin * length:
+                continue  # not a thin straight line (a number touching the cut, say)
+            contour = polygon.astype(np.float32).reshape(-1, 1, 2)
+            if cv2.pointPolygonTest(contour, (float(tip[0]), float(tip[1])), True) < self.s.slit_inside_mm * self.px:
+                continue  # runs along the outline, not into the piece
+            onward = [tip + u * t * self.px for t in np.arange(0.5, 5.0, 0.1)]
+            h, w = dash.shape
+            if np.mean([0 <= x < w and 0 <= y < h and dashes[y, x] > 0
+                        for x, y in np.round(onward).astype(int)]) > 0.25:
+                continue  # a fold runs on: the spur is its first dash
+            # The tip is where the ink along the spur's axis ends, less half a line width: fold
+            # dashes merged with the tip leave the axis at once.
+            axis = np.array([vx, vy]) if (np.array([vx, vy]) @ u) > 0 else -np.array([vx, vy])
+            along = (points - (x0, y0)) @ axis
+            tip = np.array([x0, y0]) + axis * (along[across <= 1.5].max() - self.s.cut_width_mm / 2 * self.px)
+            if near:   # after corner near[0]: out to the tip and back to the corner
+                found.append((near[0], 0.0, [tip, mouth]))
+            else:      # after corner i, on its edge: the mouth, the tip, the mouth again
+                found.append((i, float(np.linalg.norm(mouth - polygon[i])), [mouth, tip, mouth]))
+        for i, _, points in sorted(found, key=lambda f: (-f[0], -f[1])):
+            polygon = np.insert(polygon, i + 1, points, axis=0)
+        return polygon
+
+    def _ink_end(self, point: np.ndarray, direction: np.ndarray, ink: np.ndarray, reach_mm: float = 3.0) -> np.ndarray:
+        """Where the ink through point ends, going along direction (back first if point is off the ink)."""
+        u = direction / np.linalg.norm(direction)
+        h, w = ink.shape
+
+        def on(t: float) -> bool:
+            x, y = np.round(point + u * t).astype(int)
+            return bool(0 <= x < w and 0 <= y < h and ink[y, x] > 0)
+
+        step, reach = 0.25, reach_mm * self.px
+        t = 0.0
+        while not on(t) and t > -reach:
+            t -= step
+        if not on(t):
+            return point
+        while on(t + step) and t < reach:
+            t += step
+        # the ink ends half a printed line width past the tip
+        return point + u * (t - self.s.cut_width_mm / 2 * self.px)
+
+    @staticmethod
+    def _replace(polygon: np.ndarray, i: int, k: int, point: np.ndarray) -> np.ndarray:
+        """polygon with vertices i .. i+k (cyclic) replaced by the one point."""
+        n = len(polygon)
+        rest = [polygon[(i + k + 1 + m) % n] for m in range(n - k - 1)]
+        return np.array([point, *rest], np.float64)
 
     # -- folds ------------------------------------------------------------------
 
