@@ -7,7 +7,7 @@ counts as caught when the pipeline reports it: a number of the fault that does n
 cleanly (any status but ok), a misread fixed or suggested for it, a trace fault or mirror
 mismatch within REACH_MM of it, or a page whose piece count differs from the truth.
 
-    python -m bench.numbers --data data --model ico --out data/ico-flawed/numbers.tex
+    python -m bench.numbers --data bench --model toad --bench /dev/null --out bench/toad-flawed/numbers.tex
 """
 
 from __future__ import annotations

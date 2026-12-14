@@ -17,8 +17,8 @@ Install, the pipeline stages, reviewing in Inkscape and the results are document
 
 `make reproduce` rebuilds everything that can be shared, from a clean clone or a tagged release
 (about 7 minutes): the synthetic example, the methods benchmark in `bench/`, and a template plus a
-deliberately flawed copy (mislabelled, missing and unclear numbers) made from the icosahedron in
-`bench/models/`, scored into LaTeX macros in `bench/summary/numbers.tex`. `make obj OBJ=model.obj`
+deliberately flawed copy (mislabelled, missing and unclear numbers) made from the fan-made toad
+mask in `bench/toad/`, scored into LaTeX macros in `bench/summary/numbers.tex`. `make obj OBJ=model.obj`
 does the same for any OBJ of your own. Details: [bench/README.md](bench/README.md).
 
 The paper's numbers come from the Bowser mask template, which is free for personal use and is not
