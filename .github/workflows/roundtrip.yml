@@ -13,6 +13,7 @@ on:
       - 'Makefile'
       - 'pyproject.toml'
       - '.github/workflows/roundtrip.yml'
+      - '.github/constraints.txt'
   pull_request:
     paths:
       - 'src/**'
@@ -20,14 +21,24 @@ on:
       - 'Makefile'
       - 'pyproject.toml'
       - '.github/workflows/roundtrip.yml'
+      - '.github/constraints.txt'
   workflow_dispatch:
+    inputs:
+      fold_ref:
+        description: lowpoly-fold commit or branch to fold with (default, the pinned one)
+        required: false
 
 permissions:
   contents: read
 
+# The experiment environment (AGENTS.md, "Experiments"): a fixed runner image, the packages in
+# .github/constraints.txt and this lowpoly-fold commit.
+env:
+  LOWPOLY_FOLD_REF: 192cd5f4b2411538901df82408a68f532ba10393
+
 jobs:
   roundtrip:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +52,22 @@ jobs:
 
       - name: Install lowpoly-trace (this branch) and lowpoly-fold
         run: |
-          python -m pip install -e ".[bench]" pypdf matplotlib
-          python -m pip install "lowpoly-fold @ git+https://github.com/HI-IDN/lowpoly-fold"
+          python -m pip install -c .github/constraints.txt -e ".[bench]" pypdf matplotlib
+          python -m pip install -c .github/constraints.txt "lowpoly-fold @ git+https://github.com/HI-IDN/lowpoly-fold@${FOLD_REF}"
+        env:
+          FOLD_REF: ${{ inputs.fold_ref || env.LOWPOLY_FOLD_REF }}
+
+      - name: Record the environment
+        run: |
+          mkdir -p environment
+          { echo "lowpoly-trace $(git rev-parse HEAD)"
+            echo "lowpoly-fold ${FOLD_REF}"
+            echo "runner ${ImageOS} ${ImageVersion}, $(nproc) cores"
+            python --version
+            dpkg-query -W poppler-utils tesseract-ocr libcairo2 fonts-dejavu-core
+            python -m pip freeze; } | tee environment/versions.txt
+        env:
+          FOLD_REF: ${{ inputs.fold_ref || env.LOWPOLY_FOLD_REF }}
 
       - name: Template, mislabelled copy, trace both (make toad)
         run: make toad PYTHON=python
@@ -55,7 +80,8 @@ jobs:
         run: |
           { echo "## Toad round trip"; echo; cat bench/toad-roundtrip/results.md 2>/dev/null || echo "no results";
             echo; echo "Faults in the mislabelled copy:"; echo; echo '```';
-            cat bench/toad-flawed/flaws-caught.csv 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            cat bench/toad-flawed/flaws-caught.csv 2>/dev/null; echo '```';
+            echo; echo "Environment:"; echo; echo '```'; cat environment/versions.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload results
         if: always()
@@ -66,4 +92,5 @@ jobs:
             bench/toad-roundtrip/
             bench/toad-flawed/flaws-caught.csv
             bench/toad-flawed/numbers.tex
+            environment/versions.txt
           if-no-files-found: warn

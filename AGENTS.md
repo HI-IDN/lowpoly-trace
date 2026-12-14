@@ -16,6 +16,14 @@ Use descriptive lowercase kebab-case filenames, such as example-page-01.svg. Kee
 
 Run `python -m pytest` (Python tests in `tests/`) and `make export-check` (export contract fixture); the Tests workflow runs all of these plus `make` on the synthetic example on every push and pull request. Beyond that, check that each SVG opens, has correct physical dimensions, and preserves the source artwork. Confirm each item remains a single movable group with distinct cut, dashed score, and pen-label operations; its number labels match the intended folds or piece; and its cardstock color is retained. Check that same-color groups fit the selected sheet without overlap or clipping, and compare the result with the PDF before cutting.
 
+## Experiments
+
+Run experiments on GitHub Actions, not on a local machine: the toad round trip (`roundtrip.yml`) and `make reproduce` (`reproduce.yml`). Both run on every pull request that touches `src/`, `bench/`, the Makefile or the environment, on every such push to `main`, and by hand (`gh workflow run roundtrip.yml --ref <branch>`, with `-f fold_ref=<commit>` to try a lowpoly-fold change).
+
+Their environment is fixed: the runner image in the workflow, the Python packages in `.github/constraints.txt` and, for the round trip, the lowpoly-fold commit in `LOWPOLY_FOLD_REF`. Each round trip records what it ran in `environment/versions.txt` (job summary and artifact); the Ubuntu packages (Poppler, Tesseract, Cairo) are recorded, not pinned. Change the environment in a pull request of its own, never together with a code change.
+
+Report before and after from the same environment: before is the latest run on `main`, after is the pull request's run. Never compare a runner's numbers with a local run, they differ by several mm. Local runs are for quick checks while developing, and for templates that cannot be redistributed (Bowser), which never go to a runner.
+
 ## Commits and Pull Requests
 
 No pull request template is established. Use short imperative subjects, such as Add PDF to SVG conversion. Pull requests should describe the workflow stage changed, affected files, validation performed, and include an SVG or nesting preview when useful.
