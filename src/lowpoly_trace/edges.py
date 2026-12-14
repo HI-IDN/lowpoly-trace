@@ -160,6 +160,29 @@ class EdgeTable:
         return sorted(found, key=lambda f: (float(f["length_diff_mm"]), f["piece"]))
 
     @staticmethod
+    def _same_length(records: list[dict], suggested: list[dict]) -> list[dict]:
+        """For lines no rule has a suggestion for: every unpaired line of the same length on the
+        other side, whatever its number reads. Length alone never says which, so none is applied."""
+        covered = {(f["piece"], f["x_mm"], f["y_mm"]) for f in suggested}
+        covered |= {(f["partner_piece"], f["partner_x_mm"], f["partner_y_mm"]) for f in suggested}
+        lone = [r for r in records if r["status"] == "unpaired" and (r["piece"], r["x_mm"], r["y_mm"]) not in covered]
+        found = []
+        for a in (r for r in lone if r["side"] == "edge"):
+            for b in (r for r in lone if r["side"] == "tab"):
+                diff = abs(a["_row"].length_mm - b["_row"].length_mm)
+                if diff > LENGTH_TOLERANCE_MM:
+                    continue
+                wrong, right = (b, a) if b["_row"].label.conf < a["_row"].label.conf else (a, b)
+                found.append({"piece": wrong["piece"], "x_mm": wrong["x_mm"], "y_mm": wrong["y_mm"],
+                              "side": wrong["side"], "length_mm": wrong["length_mm"],
+                              "read": wrong["number"], "ocr_conf": wrong["ocr_conf"], "suggested": right["number"],
+                              "partner_piece": right["piece"], "partner_x_mm": right["x_mm"],
+                              "partner_y_mm": right["y_mm"], "partner_side": right["side"],
+                              "partner_length_mm": right["length_mm"], "length_diff_mm": f"{diff:.1f}",
+                              "why": "unpaired line of the same length", "sure": "no"})
+        return sorted(found, key=lambda f: (f["piece"], f["read"], float(f["length_diff_mm"])))
+
+    @staticmethod
     def _sure(rank: int, diff: float, options_a: int, options_b: int, wrong: dict, right: dict, clean: set) -> bool:
         """Clear-cut enough to apply without asking: OCR itself offered the suggested number,
         the lines agree within SURE_MM, neither copy has another candidate, and either the read
@@ -174,6 +197,7 @@ class EdgeTable:
         found = self.misreads()
         listed = {(f["piece"], f["x_mm"], f["y_mm"]) for f in found}
         found += [f for f in extra if (f["piece"], f["x_mm"], f["y_mm"]) not in listed]
+        found += self._same_length(self.records(), found)
         with path.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, MISREAD_COLUMNS, extrasaction="ignore")
             writer.writeheader()
