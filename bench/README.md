@@ -81,6 +81,21 @@ mirror check has real twins to compare. Only the model is in git; the template, 
 cleanly; all 3 number faults are reported on the flawed one, 1 of them fixed without asking.
 `make roundtrip` then folds both traces back into 3D and measures how far each is from the mesh.
 
+### Which stage goes wrong
+
+The round trip is a chain: template, trace, fold. Two targets take it apart, after `make toad`:
+
+```sh
+make stages      # perfect trace, the real trace against it, and the perfect trace folded
+make variants    # planted faults and an artificial scan, traced and folded (about an hour)
+```
+
+| module | what |
+|---|---|
+| `truth_svg.py` | the review SVG and tables a flawless trace would give, from the template's geometry; folding it tests lowpoly-fold alone |
+| `svgdiff.py` | pieces, corners, folds and numbers of a traced SVG against that one; `bench/toad-stages/trace-diff.txt` |
+| `variants.py` | `toad-scan` (skewed, blurred, noisy, JPEG, then flattened to white paper keeping grey), `toad-faults` (the faults above, a number that exists nowhere and a fake tab) and `toad-faults-scan` |
+
 Toad and Super Mario are trademarks of Nintendo. This model is a fan-made tribute, not affiliated
 with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of the other example data.
 

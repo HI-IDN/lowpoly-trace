@@ -39,4 +39,7 @@ bench/toad/*
 !bench/toad/toad.mtl
 bench/toad-flawed/
 bench/toad-roundtrip/
+bench/toad-truth/
+bench/toad-stages/
+bench/toad-variants/
 docs/roundtrip/

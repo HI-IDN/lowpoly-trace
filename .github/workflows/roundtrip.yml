@@ -50,12 +50,18 @@ jobs:
       - name: Fold both back and compare (make roundtrip)
         run: make roundtrip PYTHON=python
 
+      - name: Which stage goes wrong (make stages)
+        run: make stages PYTHON=python
+
       - name: Summary
         if: always()
         run: |
           { echo "## Toad round trip"; echo; cat bench/toad-roundtrip/results.md 2>/dev/null || echo "no results";
             echo; echo "Faults in the mislabelled copy:"; echo; echo '```';
-            cat bench/toad-flawed/flaws-caught.csv 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            cat bench/toad-flawed/flaws-caught.csv 2>/dev/null; echo '```';
+            echo; echo "### Perfect trace against the real one"; echo;
+            cat bench/toad-stages/results.md 2>/dev/null || echo "no results";
+            echo; echo '```'; head -12 bench/toad-stages/trace-diff.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload results
         if: always()
@@ -64,6 +70,7 @@ jobs:
           name: toad-roundtrip
           path: |
             bench/toad-roundtrip/
+            bench/toad-stages/
             bench/toad-flawed/flaws-caught.csv
             bench/toad-flawed/numbers.tex
           if-no-files-found: warn

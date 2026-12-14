@@ -39,7 +39,7 @@ DPI     ?= 180
 SOURCES := $(filter-out %/export.py,$(wildcard src/lowpoly_trace/*.py))
 CONVERT  = $(PYTHON) -m lowpoly_trace --config $(CONFIG) --output $(OUT) --dpi $(DPI)
 
-.PHONY: all page redo piece number fix export export-check check example obj reproduce install clean
+.PHONY: all page redo piece number fix export export-check check example obj reproduce install clean stages variants
 
 all: $(OUT)/$(PROJECT).svg
 
@@ -143,6 +143,28 @@ install:
 	$(PYTHON) -m pip install -e .
 
 # The same steps as the Tests workflow (.github/workflows/test.yml), on the synthetic example.
+# Where does the toad round trip go wrong? (after `make toad`)
+# stages: the perfect trace of the template, how the real trace differs from it, and the
+# perfect trace folded back (needs lowpoly-fold).
+stages:
+	@mkdir -p bench/toad-stages
+	$(PYTHON) -m bench.truth_svg --out bench/toad-truth
+	$(PYTHON) -m bench.svgdiff bench/toad-truth bench/toad > bench/toad-stages/trace-diff.txt
+	$(PYTHON) -m lowpoly_fold.fold3d --config bench/toad-truth/toad.yaml --cold
+	$(PYTHON) -m bench.roundtrip --original bench/toad/truth/toad.obj --colours bench/toad/toad.mtl \
+	  --model perfect=bench/toad-truth/fold3d.obj --model clean=bench/toad/fold3d.obj --out bench/toad-stages
+
+# variants: planted faults and an artificial scan, traced and folded (about an hour).
+VARIANTS = toad-scan toad-faults toad-faults-scan
+variants:
+	$(PYTHON) -m bench.variants --out bench/toad-variants
+	for v in $(VARIANTS); do \
+	  $(MAKE) CONFIG=bench/toad-variants/$$v/$$v.yaml || exit 1; \
+	  $(PYTHON) -m lowpoly_fold.fold3d --config bench/toad-variants/$$v/$$v.yaml --cold || exit 1; \
+	done
+	$(PYTHON) -m bench.roundtrip --original bench/toad/truth/toad.obj --colours bench/toad/toad.mtl \
+	  $(foreach v,$(VARIANTS),--model $(v)=bench/toad-variants/$(v)/fold3d.obj) --out bench/toad-variants/roundtrip
+
 check:
 	$(PYTHON) -m pytest -q
 	$(MAKE) export-check
