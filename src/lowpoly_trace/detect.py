@@ -45,6 +45,7 @@ class DetectorSettings:
     fold_join_mm: float = 8.0       # longest gap joining collinear fold pieces (a number printed on a fold)
     snap_mm: float = 1.5            # fold ends closer than this to a cut vertex/edge snap to it
     fold_min_ink: float = 0.6       # share of a fold line that must be printed dashes
+    fold_corner_ink: float = 0.5    # enough when the fold runs corner to corner: a short one can start and end in a gap
     fold_extend_mm: float = 6.0     # folds stretched further than this to reach the cut are flagged
     outline_tolerance_px: float = 1.5
     notch_mm: float = 6.0           # longest bump (a number touching the cut) straightened away
@@ -805,7 +806,9 @@ class PageDetector:
         vertices = polygon[:, 0, :].astype(float)
         reach, extend = self.s.snap_mm * px, self.s.fold_extend_mm * px
         spans: list[tuple[Fold, float]] = []
-        for fold in folds:
+        queue = [(fold, True) for fold in folds]
+        while queue:
+            fold, may_split = queue.pop(0)
             a, b = np.asarray(fold.a), np.asarray(fold.b)
             mid, length = (a + b) / 2, np.linalg.norm(b - a)
             if length == 0 or cv2.pointPolygonTest(polygon, (float(mid[0]), float(mid[1])), False) <= 0:
@@ -817,13 +820,19 @@ class PageDetector:
             if not ahead or not behind:
                 continue
             start, end = mid + u * max(behind), mid + u * min(ahead)
-            if self._coverage(evidence, start, end) < self.s.fold_min_ink:
-                continue
-            ends = []
+            ends, corners = [], 0
             for point in (start, end):
                 distances = np.linalg.norm(vertices - point, axis=1)
                 nearest = int(np.argmin(distances))
+                corners += distances[nearest] <= reach
                 ends.append(vertices[nearest] if distances[nearest] <= reach else point)
+            need = self.s.fold_corner_ink if corners == 2 else self.s.fold_min_ink
+            if self._coverage(evidence, start, end) < need:
+                # Two folds that meet at a corner almost in line were merged into one line,
+                # which then runs past that corner and is mostly blank: try each side of it.
+                if may_split:
+                    queue += [(Fold(p, q, fold.kind), False) for p, q in self._split_at_corners(a, b, vertices, reach)]
+                continue
             stretched = max(abs(max(behind)), min(ahead)) - length / 2
             span = Fold(tuple(ends[0]), tuple(ends[1]), fold.kind, snapped=stretched <= extend)
             if math.dist(span.a, span.b) >= self.s.fold_min_mm * px:
@@ -838,6 +847,20 @@ class PageDetector:
             if not same:
                 kept.append((span, support))
         return [span for span, _ in kept]
+
+    def _split_at_corners(self, a: np.ndarray, b: np.ndarray, vertices: np.ndarray, reach: float):
+        """The parts of the segment a-b between the outline corners it runs through, those
+        long enough to be a fold; nothing when it runs through none."""
+        length = np.linalg.norm(b - a)
+        u = (b - a) / length
+        offsets = vertices - a
+        along, across = offsets @ u, np.abs(offsets @ np.array([-u[1], u[0]]))
+        cuts = sorted(float(t) for t, d in zip(along, across) if d <= reach and reach < t < length - reach)
+        if not cuts:
+            return []
+        stops = [0.0, *cuts, float(length)]
+        return [(tuple(a + s * u), tuple(a + t * u)) for s, t in zip(stops, stops[1:])
+                if t - s >= self.s.fold_min_mm * self.px]
 
     @staticmethod
     def _coverage(mask: np.ndarray, a, b) -> float:
