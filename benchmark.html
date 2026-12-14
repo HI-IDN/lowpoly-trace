@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-6bde25d7129cd6bd8894f75d3b1e97fc.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0ae590e0f3288697f5a8dad9470dc84b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-68a7449e5a70d22cae8d39cc03fe075d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -76,10 +76,11 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
 <link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
-<script src="site_libs/datatables-binding-0.31/datatables.js"></script>
-<script src="site_libs/jquery-3.6.1/jquery-3.6.1.min.js"></script>
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
 <link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
 <script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
@@ -87,8 +88,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/nouislider-7.0.10/jquery.nouislider.min.js"></script>
 <link href="site_libs/selectize-0.12.0/selectize.bootstrap3.css" rel="stylesheet">
 <script src="site_libs/selectize-0.12.0/selectize.min.js"></script>
-<link href="site_libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet">
-<script src="site_libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
@@ -337,6 +338,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#visual-quality-does-not-predict-fabrication-quality" id="toc-visual-quality-does-not-predict-fabrication-quality" class="nav-link active" data-scroll-target="#visual-quality-does-not-predict-fabrication-quality">Visual quality does not predict fabrication quality</a></li>
   <li><a href="#mean-per-method-and-condition" id="toc-mean-per-method-and-condition" class="nav-link" data-scroll-target="#mean-per-method-and-condition">Mean per method and condition</a></li>
   <li><a href="#spearman-correlation-between-visual-and-fabrication-metrics" id="toc-spearman-correlation-between-visual-and-fabrication-metrics" class="nav-link" data-scroll-target="#spearman-correlation-between-visual-and-fabrication-metrics">Spearman correlation between visual and fabrication metrics</a></li>
+  <li><a href="#round-trip-the-toad" id="toc-round-trip-the-toad" class="nav-link" data-scroll-target="#round-trip-the-toad">Round trip: the toad</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/HI-IDN/lowpoly-trace/edit/main/docs/benchmark.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/HI-IDN/lowpoly-trace/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -381,8 +383,8 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="mean-per-method-and-condition">Mean per method and condition</h2>
 <div class="cell page-columns page-full">
 <div class="cell-output-display column-page-right">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-d928ebbd506fe325016a" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-d928ebbd506fe325016a">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.049800038461538\" data-max=\"0.758862153846154\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.0133444\" data-max=\"1.03999546153846\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"1\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"2.19534875\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.249940153846153\" data-max=\"1\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"0.873321153846154\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"2.07605e-05\" data-max=\"0.481791692307693\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"148.769230769231\" data-max=\"9990.38461538462\" data-scale=\"13\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n<\/tr>","data":[["A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct","A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct","A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct"],["clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150"],[0.7588621538461539,0.7273479230769231,0.6782906153846154,0.4583272307692307,0.2722091538461539,0.4579948461538462,0.4583272307692307,0.04980003846153846,0.6279046153846154,0.6344245384615385,0.5544307692307693,0.3924287692307693,0.3584989230769231,0.3925227692307692,0.3924287692307693,0.1129993307692308,0.5944089230769231,0.6152741538461538,0.6595898461538462,0.4413746923076923,0.3081724615384616,0.441031923076923,0.4413746923076923,0.0628339],[0.02310395076923077,0.0133444,0.02084901538461538,0.299144,0.3478492307692308,0.2992973076923077,0.299144,1.039995461538462,0.1504324692307692,0.05838232307692308,0.0928643846153846,0.3312409230769231,0.3518483846153846,0.3312933076923077,0.3312409230769231,0.9010974615384616,0.1655619307692308,0.04100699230769231,0.04429440769230769,0.3181617692307692,0.3615227692307692,0.3182571538461538,0.3181617692307692,1.021643692307692],[0.860531076923077,0.8161172307692308,0.04380340769230769,1,1,0,1,0.842674,0.9793956153846154,0.9293956153846152,0.05662392307692308,1,1,0,1,0.842674,1,0.9473443076923076,0.03846153846153846,1,1,0,1,0.842674],[0.3585905384615385,0.4738992307692308,2.02487675,0,0.3392069230769231,null,0,1.099550153846154,0.5434263846153846,0.704612923076923,2.19534875,0,0.3059535384615384,null,0,1.099550153846154,0.348633,0.659073923076923,0.2062094,0,0.2605192307692308,null,0,1.099550153846154],[0.7852847692307692,0.7021382307692308,0.8420478461538461,0.3502487692307693,0.9987777692307692,1,1,0.2499401538461538,0.7293043076923077,0.6630394615384615,0.7661137692307692,0.3502487692307693,0.9996360769230768,1,1,0.2499401538461538,0.8073446923076923,0.7054840769230769,0.8091829230769231,0.3502487692307693,0.9989692307692308,1,1,0.2499401538461538],[0.5376679230769231,0.7288460769230769,0,0,0,0,0,0,0.779120923076923,0.4593405384615384,0,0,0,0,0,0,0.8733211538461538,0.7374543076923077,0,0,0,0,0,0],[0.1518265384615385,0.1224947923076923,0.2604835384615384,4.019399230769231e-05,0.3503314615384616,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05,0.3892677692307692,0.2791973846153846,0.4817916923076923,4.019399230769231e-05,0.3316174615384616,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05,0.2210695384615385,0.1833626923076923,0.3542040769230769,4.019399230769231e-05,0.3728753076923077,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05],[3920.538461538461,9990.384615384615,2621.307692307692,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308,2216.692307692308,6780.538461538462,1582.692307692308,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308,2658.153846153846,8118.538461538462,1873.615384615384,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308]],"container":"<table class=\"compact stripe\">\n  <thead>\n    <tr>\n      <th>method<\/th>\n      <th>condition<\/th>\n      <th>raster_iou<\/th>\n      <th>chamfer_mm<\/th>\n      <th>F1_closed<\/th>\n      <th>F2_dim_mm<\/th>\n      <th>F3_macro_f1<\/th>\n      <th>F4_duplicate_contours<\/th>\n      <th>F5_match_diff_mm<\/th>\n      <th>controls<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":25,"columnDefs":[{"targets":9,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":8,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":6,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":7,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[2,3,4,5,6,7,8,9]},{"name":"method","targets":0},{"name":"condition","targets":1},{"name":"raster_iou","targets":2},{"name":"chamfer_mm","targets":3},{"name":"F1_closed","targets":4},{"name":"F2_dim_mm","targets":5},{"name":"F3_macro_f1","targets":6},{"name":"F4_duplicate_contours","targets":7},{"name":"F5_match_diff_mm","targets":8},{"name":"controls","targets":9}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render","options.columnDefs.6.render","options.columnDefs.7.render"],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6420210d36ae87e583bb" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6420210d36ae87e583bb">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.049800038461538\" data-max=\"0.758862153846154\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.0133444\" data-max=\"1.03999546153846\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"1\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"2.19534875\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0.249940153846153\" data-max=\"1\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"0\" data-max=\"0.873321153846154\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"2.07605e-05\" data-max=\"0.481791692307693\" data-scale=\"15\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"number\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"148.769230769231\" data-max=\"9990.38461538462\" data-scale=\"13\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n<\/tr>","data":[["A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct","A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct","A-contours","B-potrace","C-centerline","T-folds-as-cuts","T-jitter-0.4mm","T-open-gap","T-oracle","T-scale-2pct"],["clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","clean-300","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","poor-100","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150","scan-150"],[0.7588621538461539,0.7273479230769231,0.6782906153846154,0.4583272307692307,0.2722091538461539,0.4579948461538462,0.4583272307692307,0.04980003846153846,0.6279046153846154,0.6344245384615385,0.5544307692307693,0.3924287692307693,0.3584989230769231,0.3925227692307692,0.3924287692307693,0.1129993307692308,0.5944089230769231,0.6152741538461538,0.6595898461538462,0.4413746923076923,0.3081724615384616,0.441031923076923,0.4413746923076923,0.0628339],[0.02310395076923077,0.0133444,0.02084901538461538,0.299144,0.3478492307692308,0.2992973076923077,0.299144,1.039995461538462,0.1504324692307692,0.05838232307692308,0.0928643846153846,0.3312409230769231,0.3518483846153846,0.3312933076923077,0.3312409230769231,0.9010974615384616,0.1655619307692308,0.04100699230769231,0.04429440769230769,0.3181617692307692,0.3615227692307692,0.3182571538461538,0.3181617692307692,1.021643692307692],[0.860531076923077,0.8161172307692308,0.04380340769230769,1,1,0,1,0.842674,0.9793956153846154,0.9293956153846152,0.05662392307692308,1,1,0,1,0.842674,1,0.9473443076923076,0.03846153846153846,1,1,0,1,0.842674],[0.3585905384615385,0.4738992307692308,2.02487675,0,0.3392069230769231,null,0,1.099550153846154,0.5434263846153846,0.704612923076923,2.19534875,0,0.3059535384615384,null,0,1.099550153846154,0.348633,0.659073923076923,0.2062094,0,0.2605192307692308,null,0,1.099550153846154],[0.7852847692307692,0.7021382307692308,0.8420478461538461,0.3502487692307693,0.9987777692307692,1,1,0.2499401538461538,0.7293043076923077,0.6630394615384615,0.7661137692307692,0.3502487692307693,0.9996360769230768,1,1,0.2499401538461538,0.8073446923076923,0.7054840769230769,0.8091829230769231,0.3502487692307693,0.9989692307692308,1,1,0.2499401538461538],[0.5376679230769231,0.7288460769230769,0,0,0,0,0,0,0.779120923076923,0.4593405384615384,0,0,0,0,0,0,0.8733211538461538,0.7374543076923077,0,0,0,0,0,0],[0.1518265384615385,0.1224947923076923,0.2604835384615384,4.019399230769231e-05,0.3503314615384616,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05,0.3892677692307692,0.2791973846153846,0.4817916923076923,4.019399230769231e-05,0.3316174615384616,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05,0.2210695384615385,0.1833626923076923,0.3542040769230769,4.019399230769231e-05,0.3728753076923077,4.019399230769231e-05,4.019399230769231e-05,2.07605e-05],[3920.538461538461,9990.384615384615,2621.307692307692,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308,2216.692307692308,6780.538461538462,1582.692307692308,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308,2658.153846153846,8118.538461538462,1873.615384615384,148.7692307692308,148.7692307692308,155.3076923076923,148.7692307692308,148.7692307692308]],"container":"<table class=\"compact stripe\">\n  <thead>\n    <tr>\n      <th>method<\/th>\n      <th>condition<\/th>\n      <th>raster_iou<\/th>\n      <th>chamfer_mm<\/th>\n      <th>F1_closed<\/th>\n      <th>F2_dim_mm<\/th>\n      <th>F3_macro_f1<\/th>\n      <th>F4_duplicate_contours<\/th>\n      <th>F5_match_diff_mm<\/th>\n      <th>controls<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":25,"columnDefs":[{"targets":9,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":8,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":6,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":7,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[2,3,4,5,6,7,8,9]},{"name":"method","targets":0},{"name":"condition","targets":1},{"name":"raster_iou","targets":2},{"name":"chamfer_mm","targets":3},{"name":"F1_closed","targets":4},{"name":"F2_dim_mm","targets":5},{"name":"F3_macro_f1","targets":6},{"name":"F4_duplicate_contours","targets":7},{"name":"F5_match_diff_mm","targets":8},{"name":"controls","targets":9}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render","options.columnDefs.6.render","options.columnDefs.7.render"],"jsHooks":[]}</script>
 </div>
 </div>
 </section>
@@ -397,6 +399,120 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+</section>
+<section id="round-trip-the-toad" class="level2">
+<h2 class="anchored" data-anchor-id="round-trip-the-toad">Round trip: the toad</h2>
+<p>Can a template be traced back into the model it was made from, even with a few deliberate misdirections? The toad mask is a fan-made low poly mushroom head inspired by Toad from Super Mario (256 faces, mirror-symmetric, four card colours, two eye openings). We made the OBJ ourselves and print it as a template PDF twice (<code>make toad</code>): once correctly, once with mislabelled, missing and barely legible edge numbers. Both PDFs are traced, both traces are folded back into 3D by <a href="https://hi-idn.github.io/lowpoly-fold/">lowpoly-fold</a>, and each folded model is fitted onto the original mesh to measure how far its surface is from it (<code>make roundtrip</code>; the <em>Toad round trip</em> GitHub Action runs it on every change, and this page shows its latest result on <code>main</code>). If the method is right, all three toads look the same.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="roundtrip/toad-roundtrip/roundtrip.png" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>The original mesh and the two folded traces, front (top) and side (bottom), each fitted onto the original.</figcaption>
+</figure>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 7%">
+<col style="width: 15%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Faces</th>
+<th style="text-align: left;">Fit</th>
+<th style="text-align: right;">Mean (mm)</th>
+<th style="text-align: right;">RMS (mm)</th>
+<th style="text-align: right;">95 % (mm)</th>
+<th style="text-align: right;">Max (mm)</th>
+<th style="text-align: left;">Size (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">original</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: left;">336 x 363 x 336</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">clean</td>
+<td style="text-align: right;">294</td>
+<td style="text-align: left;">mirror image</td>
+<td style="text-align: right;">23.72</td>
+<td style="text-align: right;">31.69</td>
+<td style="text-align: right;">68.69</td>
+<td style="text-align: right;">116.12</td>
+<td style="text-align: left;">358 x 379 x 301</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mislabelled</td>
+<td style="text-align: right;">294</td>
+<td style="text-align: left;">mirror image</td>
+<td style="text-align: right;">35.64</td>
+<td style="text-align: right;">49.68</td>
+<td style="text-align: right;">118.05</td>
+<td style="text-align: right;">166.06</td>
+<td style="text-align: left;">509 x 452 x 280</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Distances are between points spread evenly over both surfaces, in both directions, after the best rigid fit (a mirror image is allowed: the template is printed on the inside). The mislabelled copy’s faults and whether the reader reported them:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">flaw</th>
+<th style="text-align: right;">page</th>
+<th style="text-align: left;">numbers</th>
+<th style="text-align: left;">reported</th>
+<th style="text-align: left;">fixed</th>
+<th style="text-align: left;">how</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">duplicate-number</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">212 104</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">misread fixed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">missing-number</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">96</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">unpaired</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">illegible-number</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">242</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">unpaired</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Toad and Super Mario are trademarks of Nintendo. The toad mask is a fan-made tribute, not affiliated with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of this site’s other example data.</p>
 
 
 </section>

@@ -216,6 +216,18 @@
     ]
   },
   {
+    "objectID": "benchmark.html#round-trip-the-toad",
+    "href": "benchmark.html#round-trip-the-toad",
+    "title": "Benchmark",
+    "section": "Round trip: the toad",
+    "text": "Round trip: the toad\nCan a template be traced back into the model it was made from, even with a few deliberate misdirections? The toad mask is a fan-made low poly mushroom head inspired by Toad from Super Mario (256 faces, mirror-symmetric, four card colours, two eye openings). We made the OBJ ourselves and print it as a template PDF twice (make toad): once correctly, once with mislabelled, missing and barely legible edge numbers. Both PDFs are traced, both traces are folded back into 3D by lowpoly-fold, and each folded model is fitted onto the original mesh to measure how far its surface is from it (make roundtrip; the Toad round trip GitHub Action runs it on every change, and this page shows its latest result on main). If the method is right, all three toads look the same.\n\n\n\nThe original mesh and the two folded traces, front (top) and side (bottom), each fitted onto the original.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nFaces\nFit\nMean (mm)\nRMS (mm)\n95 % (mm)\nMax (mm)\nSize (mm)\n\n\n\n\noriginal\n256\nreference\n0.00\n0.00\n0.00\n0.00\n336 x 363 x 336\n\n\nclean\n294\nmirror image\n23.72\n31.69\n68.69\n116.12\n358 x 379 x 301\n\n\nmislabelled\n294\nmirror image\n35.64\n49.68\n118.05\n166.06\n509 x 452 x 280\n\n\n\n\n\nDistances are between points spread evenly over both surfaces, in both directions, after the best rigid fit (a mirror image is allowed: the template is printed on the inside). The mislabelled copy’s faults and whether the reader reported them:\n\n\n\n\n\nflaw\npage\nnumbers\nreported\nfixed\nhow\n\n\n\n\nduplicate-number\n3\n212 104\nyes\nyes\nmisread fixed\n\n\nmissing-number\n4\n96\nyes\nno\nunpaired\n\n\nillegible-number\n8\n242\nyes\nno\nunpaired\n\n\n\n\n\nToad and Super Mario are trademarks of Nintendo. The toad mask is a fan-made tribute, not affiliated with or endorsed by Nintendo, and is not covered by the CC BY 4.0 licence of this site’s other example data.",
+    "crumbs": [
+      "Home",
+      "Research",
+      "Benchmark"
+    ]
+  },
+  {
     "objectID": "export-contract.html",
     "href": "export-contract.html",
     "title": "Export SVG contract",
@@ -327,7 +339,18 @@
     "href": "index.html#the-model",
     "title": "lowpoly-trace",
     "section": "The model",
-    "text": "The model\nThe Bowser papercraft mask is by Remy Del Toro (© 2017), made as a Halloween project and free for personal use. This repository does not include or redistribute the PDF; check the designer’s current terms before sharing derived files.\n\n\n\nPapercraft Bowser Mask by Remy Del Toro on Sketchfab",
+    "text": "The model\nThe Bowser papercraft mask is by Remy Del Toro (© 2017), made as a Halloween project and free for personal use. This repository does not include or redistribute the PDF; check the designer’s current terms before sharing derived files. The paper’s numbers come from this template, so they cannot be reproduced from the repository; make reproduce rebuilds everything that can be shared (synthetic example, benchmark, and a deliberately flawed template made from a simple solid).\n\n\n\nPapercraft Bowser Mask by Remy Del Toro on Sketchfab",
+    "crumbs": [
+      "Home",
+      "lowpoly-trace"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-cite",
+    "href": "index.html#how-to-cite",
+    "title": "lowpoly-trace",
+    "section": "How to cite",
+    "text": "How to cite\nA paper describing the PDF-to-SVG method is under review. Until then, please cite this repository (see CITATION.cff).",
     "crumbs": [
       "Home",
       "lowpoly-trace"
