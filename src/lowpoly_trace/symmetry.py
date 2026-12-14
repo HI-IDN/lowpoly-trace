@@ -123,6 +123,7 @@ class Symmetry:
         by_number: dict[str, list[dict]] = {}
         for r in records:
             by_number.setdefault(r["number"], []).append(r)
+        paired = {r["number"] for r in records if r["status"] == "ok"}
         found = []
         for r in records:
             if r["status"] == "ok" or id(r["_row"].label) not in self.mirror_line:
@@ -139,7 +140,8 @@ class Symmetry:
             if target_piece == source["piece"] or target is r["_row"].label:
                 continue
             expected = by_label.get(id(target))
-            if not expected or expected["number"] == r["number"]:
+            # A number that already has its pair cannot be what this line says.
+            if not expected or expected["number"] == r["number"] or expected["number"] in paired:
                 continue
             # Sure when the predicted number is the only other copy of what the target line says,
             # sits on the other side, and its line has this line's length.
