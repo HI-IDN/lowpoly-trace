@@ -1,0 +1,75 @@
+# Publish the site: runs docs/publish.sh (render docs/, push it to the `docs` branch that GitHub
+# Pages serves) when the docs change on main and whenever a toad round trip finishes there, so
+# the Benchmark page shows the latest `toad-roundtrip` artifact.
+name: Publish docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/publish.yml'
+  workflow_run:
+    workflows: ["Toad round trip"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read        # download the toad-roundtrip artifact
+  contents: write      # push the docs branch
+  pages: write         # ask Pages to rebuild
+
+concurrency:
+  group: publish-docs
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::knitr
+            any::rmarkdown
+            any::yaml
+            any::dplyr
+            any::forcats
+            any::ggplot2
+            any::purrr
+            any::readr
+            any::scales
+            any::stringr
+            any::tibble
+            any::tidyr
+            any::xml2
+            any::DT
+
+      - name: Render and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # publish.sh clones the docs branch elsewhere: give every clone the token
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --unset-all http.https://github.com/.extraheader || true
+          sh docs/publish.sh
+
+      - name: Rebuild Pages (a push with the workflow token does not)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
